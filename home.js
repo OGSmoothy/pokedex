@@ -46,40 +46,56 @@
       UI.el('td', { textContent: moment(p.t) }), UI.el('td', { textContent: p.n }), UI.el('td', { textContent: UI.euro(p.v) }))));
 
     if (points.length < 2) {
-      box.replaceChildren(UI.el('p', { className: 'empty', textContent: last.history.length ? 'La courbe se dessinera au fil des prochains relevés de prix et ajouts de cartes.' : 'Scannez une première carte pour lancer le suivi.' }));
+      box.replaceChildren(UI.el('p', { className: 'empty', textContent: last.history.length ? 'Le graphique se dessinera au fil des prochains relevés de prix et ajouts de cartes.' : 'Scannez une première carte pour lancer le suivi.' }));
       return;
     }
-    const W = Math.max(260, box.clientWidth), H = 190, L = 4, R = 8, T = 18, B = 24;
-    const values = points.map(p => p.v);
-    let lo = Math.min(...values), hi = Math.max(...values);
-    const pad = (hi - lo) * 0.15 || Math.max(1, hi * 0.05);
-    lo = Math.max(0, lo - pad); hi += pad;
-    const t0 = points[0].t, t1 = points[points.length - 1].t;
-    const x = t => L + (t - t0) / Math.max(1, t1 - t0) * (W - L - R);
-    const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    drawDots(box, points, animate);
+  }
 
-    const root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Courbe de la valeur de la collection, de ' + UI.euro(values[0]) + ' à ' + UI.euro(values[values.length - 1]) });
-    for (const v of [hi, (hi + lo) / 2, lo]) {
-      svg('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' }, root);
-      svg('text', { x: L, y: y(v) - 4, class: 'axis' }, root).textContent = UI.euro(v);
-    }
-    svg('text', { x: L, y: H - 6, class: 'axis' }, root).textContent = t1 - t0 < 86400000 ? moment(t0) : day(t0);
-    svg('text', { x: W - R, y: H - 6, class: 'axis', 'text-anchor': 'end' }, root).textContent = t1 - t0 < 86400000 ? moment(t1) : day(t1);
-    const path = points.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
-    svg('path', { d: path, class: 'line' + (animate ? ' draw' : ''), pathLength: 1 }, root);
-    const end = points[points.length - 1];
-    svg('circle', { cx: x(end.t), cy: y(end.v), r: 5, class: 'dot' }, root);
-    const cross = svg('line', { y1: T, y2: H - B, class: 'cross' }, root);
-    const mark = svg('circle', { r: 6, class: 'dot hover' }, root);
+  // Une colonne de points par instant : sa hauteur est l'écart avec la valeur du début de période.
+  function drawDots(box, points, animate) {
+    const W = Math.max(240, box.clientWidth), STEP = 8, ROWS = 14, T = 20, B = 22;
+    const cols = Math.floor(W / STEP), left = (W - cols * STEP) / 2 + STEP / 2;
+    const t0 = points[0].t, t1 = points[points.length - 1].t, start = points[0].v;
+    // La dernière valeur connue reste valable jusqu'au relevé suivant.
+    let k = 0;
+    const columns = Array.from({ length: cols }, (_, i) => {
+      const t = i === cols - 1 ? t1 : t0 + (t1 - t0) * i / (cols - 1);
+      while (k < points.length - 1 && points[k + 1].t <= t) k++;
+      return { t, p: points[k], d: Math.round((points[k].v - start) * 100) / 100 };
+    });
+    const high = Math.max(0, ...points.map(p => p.v - start)), low = Math.max(0, ...points.map(p => start - p.v));
+    const span = high + low;
+    // Même échelle au-dessus et au-dessous de zéro.
+    const above = span ? Math.round(ROWS * high / span) : ROWS / 2;
+    const unit = span / ROWS || 1;
+    const zero = T + above * STEP + STEP / 2;
+    const H = T + (ROWS + 1) * STEP + B;
+    const end = points[points.length - 1].v;
+    const root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Évolution de la valeur de la collection, de ' + UI.euro(start) + ' à ' + UI.euro(end) });
+    const groups = columns.map((c, i) => {
+      const x = left + i * STEP;
+      const g = svg('g', { class: 'col' + (animate ? ' grow' : '') }, root);
+      g.style.transformOrigin = '0 ' + zero + 'px';
+      g.style.animationDelay = (i * 12) + 'ms';
+      svg('circle', { cx: x, cy: zero, r: 1.8, class: 'base' }, g);
+      const n = c.d ? Math.max(1, Math.round(Math.abs(c.d) / unit)) : 0;
+      for (let j = 1; j <= n; j++) svg('circle', { cx: x, cy: zero - Math.sign(c.d) * j * STEP, r: 2.6, class: c.d > 0 ? 'rise' : 'fall' }, g);
+      return g;
+    });
+    if (high) svg('text', { x: 0, y: 11, class: 'axis' }, root).textContent = 'Plus haut : +' + UI.euro(high);
+    if (low) svg('text', { x: W, y: 11, class: 'axis', 'text-anchor': 'end' }, root).textContent = 'Plus bas : −' + UI.euro(low);
+    svg('text', { x: 0, y: H - 5, class: 'axis' }, root).textContent = t1 - t0 < 86400000 ? moment(t0) : day(t0);
+    svg('text', { x: W, y: H - 5, class: 'axis', 'text-anchor': 'end' }, root).textContent = t1 - t0 < 86400000 ? moment(t1) : day(t1);
     const tip = UI.el('div', { className: 'tip', hidden: true });
     const move = e => {
       const px = e.clientX - root.getBoundingClientRect().left;
-      const p = points.reduce((a, b) => Math.abs(x(b.t) - px) < Math.abs(x(a.t) - px) ? b : a);
-      cross.setAttribute('x1', x(p.t)); cross.setAttribute('x2', x(p.t));
-      mark.setAttribute('cx', x(p.t)); mark.setAttribute('cy', y(p.v));
+      const i = Math.max(0, Math.min(cols - 1, Math.round((px - left) / STEP)));
+      const c = columns[i];
+      groups.forEach((g, j) => g.classList.toggle('on', j === i));
       box.classList.add('hovering'); tip.hidden = false;
-      tip.replaceChildren(UI.el('b', { textContent: UI.euro(p.v) }), UI.el('span', { textContent: moment(p.t) + ' · ' + p.n + ' carte(s)' }));
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, x(p.t) - tip.offsetWidth / 2)) + 'px';
+      tip.replaceChildren(UI.el('b', { textContent: UI.euro(c.p.v) + ' (' + signed(c.d) + ')' }), UI.el('span', { textContent: moment(c.t) + ' · ' + c.p.n + ' carte(s)' }));
+      tip.style.left = Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, left + i * STEP - tip.offsetWidth / 2)) + 'px';
     };
     const leave = () => { box.classList.remove('hovering'); tip.hidden = true; };
     root.addEventListener('pointerdown', move);
@@ -118,8 +134,8 @@
     const top = [...sets.values()].map(l => ({ name: l[0].setName, value: value(l) })).sort((a, b) => b.value - a.value).slice(0, 4);
     const max = top.length ? top[0].value || 1 : 1;
     $('#top-sets').replaceChildren(...(top.length ? top.map(s => {
-      const bar = UI.el('i'); bar.style.width = Math.max(2, s.value / max * 100) + '%';
-      return UI.el('li', {}, UI.el('div', {}, UI.el('span', { textContent: s.name }), UI.el('b', { textContent: UI.euro(s.value) })), bar);
+      const bar = UI.el('i'); bar.style.width = Math.max(3, s.value / max * 100) + '%';
+      return UI.el('li', {}, UI.el('div', {}, UI.el('span', { textContent: s.name }), UI.el('b', { textContent: UI.euro(s.value) })), UI.el('span', { className: 'meter', ariaHidden: 'true' }, bar));
     }) : [UI.el('li', {}, UI.el('span', { textContent: 'Vos éditions apparaîtront ici.' }))]));
     drawChart(animate);
   }

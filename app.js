@@ -74,11 +74,11 @@
   const VIEWS = ['home', 'scan', 'tcg', 'collection'];
   function show(next) {
     view = next;
-    VIEWS.forEach((v, i) => {
+    VIEWS.forEach(v => {
       $('#view-' + v).hidden = v !== view;
       const tab = $('#tab-' + v);
       tab.classList.toggle('active', v === view);
-      if (v === view) { tab.setAttribute('aria-current', 'page'); $('nav').style.setProperty('--tab', i); }
+      if (v === view) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
     });
     if (view !== 'scan') stopCam();
@@ -209,7 +209,7 @@
       gyro.onclick = () => { if (gyro.ariaPressed === 'true') { tilt.stopGyro(); setGyro(false); } else startGyro(); };
       const touch = matchMedia('(pointer: coarse)').matches;
       box.replaceChildren(...[
-        stage,
+        el('div', { className: 'showcase mesh violet' }, stage),
         touch && window.DeviceOrientationEvent ? gyro : null,
         hint,
         el('h2', { textContent: card.name }),
@@ -223,7 +223,7 @@
       ].filter(Boolean));
       tilt = Tilt.attach(stage);
       if (touch && tilt.wanted) startGyro();
-      $('#sheet').scrollTop = 0;
+      box.scrollTop = 0;
     } catch (e) {
       if (mine === sheetToken) box.replaceChildren(el('p', { textContent: e.message }));
     }

@@ -3,48 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a1534">
+<meta name="theme-color" content="#ececee">
 <meta name="apple-mobile-web-app-title" content="Pokédex">
 <title>Pokédex</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
-<header><span class="lens" aria-hidden="true"></span><h1>Pokédex</h1><span class="leds" aria-hidden="true"><i></i><i></i><i></i></span></header>
+<header><span class="round mark" aria-hidden="true"><i class="orb"></i></span><h1>Pokédex</h1><span class="leds" aria-hidden="true"><i></i><i></i><i></i></span></header>
 <main>
   <section id="view-home" class="bento">
-    <article class="tile-glass hero wide">
+    <h2 class="title wide"><span>Votre collection,</span> en un coup d’œil.</h2>
+    <article class="panel mesh violet hero wide">
       <div class="head"><small>Ma collection vaut</small>
-        <button id="sync" type="button" aria-label="Actualiser les prix"><span aria-hidden="true">↻</span></button></div>
+        <button id="sync" class="round glass" type="button" aria-label="Actualiser les prix"><span aria-hidden="true">↻</span></button></div>
       <p id="total">0,00 €</p>
       <span id="delta" class="pill"></span>
       <p id="updated" role="status"></p>
     </article>
-    <article class="tile-glass wide">
+    <article class="panel mesh blue stat">
+      <span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="11" height="15" rx="2.5"/><path d="M9 3h8a2.5 2.5 0 0 1 2.5 2.500V17"/></svg></span>
+      <small>Cartes</small><strong id="count" class="big">0</strong><span id="unique"></span></article>
+    <article class="panel mesh coral stat">
+      <span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span>
+      <small>Éditions</small><strong id="editions" class="big">0</strong><span>représentées</span></article>
+    <article class="panel wide">
       <div class="head"><h2>Évolution de la valeur</h2></div>
-      <div id="ranges" role="group" aria-label="Période">
+      <div id="ranges" class="segmented" role="group" aria-label="Période">
         <button type="button" data-days="7" aria-pressed="false">7 j</button>
         <button type="button" data-days="30" aria-pressed="true">30 j</button>
         <button type="button" data-days="365" aria-pressed="false">1 an</button>
         <button type="button" data-days="0" aria-pressed="false">Tout</button>
       </div>
       <div id="chart"></div>
+      <p class="key"><i class="up"></i>Hausse <i class="down"></i>Baisse <span>depuis le début de la période</span></p>
       <p id="market" class="note"></p>
       <details class="values"><summary>Voir les valeurs</summary>
         <div><table><thead><tr><th>Date</th><th>Cartes</th><th>Valeur</th></tr></thead><tbody id="table"></tbody></table></div></details>
     </article>
-    <article class="tile-glass red"><small>Cartes</small><strong id="count" class="big">0</strong><span id="unique"></span></article>
-    <article class="tile-glass blue"><small>Éditions</small><strong id="editions" class="big">0</strong><span>représentées</span></article>
-    <button id="best" class="tile-glass" type="button"></button>
-    <button id="go-scan" class="tile-glass yellow" type="button"><span class="viewfinder" aria-hidden="true"><i></i></span><strong>Scanner une carte</strong></button>
-    <article class="tile-glass wide"><div class="head"><h2>Éditions les plus précieuses</h2></div><ul id="top-sets"></ul></article>
+    <button id="best" class="panel" type="button"></button>
+    <button id="go-scan" class="panel mesh amber" type="button"><span class="viewfinder" aria-hidden="true"><i></i></span><strong>Scanner une carte</strong></button>
+    <article class="panel wide"><div class="head"><h2>Éditions les plus précieuses</h2></div><ul id="top-sets"></ul></article>
     <p class="legal wide">Projet personnel non officiel, sans lien avec Nintendo ni The Pokémon Company. Prix indicatifs : Cardmarket via TCGdex.</p>
   </section>
 
   <section id="view-scan" hidden>
+    <h2 class="title"><span>Scannez,</span> la carte se range toute seule.</h2>
     <div id="camera">
       <video id="video" playsinline muted></video>
       <div id="frame"><i></i></div>
@@ -65,12 +72,13 @@
 
   <section id="view-tcg" hidden>
     <div id="tcg-list">
+      <h2 class="title"><span>Tous les sets,</span> en français.</h2>
       <input id="tcg-filter" type="search" placeholder="Chercher un set ou une série" aria-label="Chercher un set ou une série">
       <div id="tcg-series"></div>
     </div>
     <div id="tcg-set" hidden>
       <button id="set-back" type="button">‹ Tous les sets</button>
-      <div id="set-head" class="tile-glass"></div>
+      <div id="set-head" class="panel mesh blue"></div>
       <div id="set-filters" class="segmented" role="group" aria-label="Filtrer les cartes">
         <button type="button" data-filter="all" aria-pressed="true">Toutes</button>
         <button type="button" data-filter="owned" aria-pressed="false">Possédées</button>
@@ -82,7 +90,8 @@
   </section>
 
   <section id="view-collection" hidden>
-    <p id="summary"></p>
+    <h2 class="title"><span>Vos cartes,</span> classées par édition.</h2>
+    <p id="summary" class="panel mesh violet"></p>
     <input id="filter" type="search" placeholder="Filtrer par carte ou édition">
     <div class="actions">
       <button id="refresh" type="button">Actualiser les prix</button>
@@ -94,11 +103,10 @@
   </section>
 </main>
 <nav aria-label="Navigation">
-  <span class="slider" aria-hidden="true"></span>
-  <button id="tab-home" class="active" type="button">Accueil</button>
-  <button id="tab-scan" type="button">Scanner</button>
-  <button id="tab-tcg" type="button">TCG</button>
-  <button id="tab-collection" type="button">Collection</button>
+  <button id="tab-home" class="active" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1Z"/></svg><span>Accueil</span></button>
+  <button id="tab-tcg" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.500" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.500" width="6.5" height="6.5" rx="2"/><rect x="13.500" y="13.500" width="6.5" height="6.5" rx="2"/></svg><span>TCG</span></button>
+  <button id="tab-scan" type="button"><i class="orb" aria-hidden="true"></i><span>Scanner</span></button>
+  <button id="tab-collection" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="12" height="14" rx="2.5"/><path d="M8.500 3.500H17A3 3 0 0 1 20 6.500V17"/></svg><span>Collection</span></button>
 </nav>
 <dialog id="sheet"><button id="close" type="button" aria-label="Fermer">×</button><div id="sheet-body"></div></dialog>
 <div id="toast" hidden></div>
