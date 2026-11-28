@@ -1,0 +1,151 @@
+// Galerie TCG : toutes les séries et tous les sets disponibles en français.
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  let series = null, current = null, filter = 'all', token = 0, loading = false, listScroll = 0;
+
+  const owned = () => new Set(UI.collection().map(c => c.id));
+  function ownedBySet() {
+    const m = new Map();
+    for (const c of UI.collection()) { if (!m.has(c.setId)) m.set(c.setId, new Set()); m.get(c.setId).add(c.id); }
+    return m;
+  }
+
+  function logo(base, name) {
+    const u = UI.safeUrl(base);
+    // Sans logo disponible : les initiales du set.
+    const text = () => UI.el('span', { className: 'logo-text', ariaHidden: 'true', textContent: (/[\s-]/.test(name) ? name.split(/[\s-]+/).map(w => w[0]).join('') : name).slice(0, 3).toUpperCase() });
+    if (!u) return text();
+    const img = UI.el('img', { src: u + '.webp', alt: '', loading: 'lazy' });
+    img.onerror = () => img.replaceWith(text());
+    return img;
+  }
+  function progress(have, total) {
+    const bar = UI.el('i'); bar.style.width = (total ? Math.min(100, have / total * 100) : 0) + '%';
+    return UI.el('span', { className: 'progress', ariaHidden: 'true' }, bar);
+  }
+  const retry = (message, fn) => UI.el('div', { className: 'retry' }, UI.el('p', { textContent: message }),
+    UI.el('button', { type: 'button', textContent: 'Réessayer', onclick: fn }));
+
+  // ---------- Liste des sets ----------
+  async function loadSeries() {
+    if (series || loading) return renderList();
+    loading = true;
+    $('#tcg-series').replaceChildren(UI.el('p', { className: 'wait', textContent: 'Chargement des sets…' }));
+    try {
+      series = await Api.series();
+      renderList();
+    } catch (e) {
+      $('#tcg-series').replaceChildren(retry(e.message, loadSeries));
+    } finally { loading = false; }
+  }
+
+  function renderList() {
+    if (!series) return;
+    const q = Logic.normName($('#tcg-filter').value), have = ownedBySet();
+    const blocks = series.map(serie => {
+      const sets = serie.sets.filter(s => !q || Logic.normName(s.name + serie.name).includes(q));
+      if (!sets.length) return null;
+      return UI.el('section', { className: 'serie' }, UI.el('h2', { textContent: serie.name }),
+        UI.el('div', { className: 'set-grid' }, ...sets.map(s => {
+          const total = (s.cardCount || {}).total || 0, n = (have.get(s.id) || new Set()).size;
+          const b = UI.el('button', { type: 'button', className: 'set-tile' + (n ? ' mine' : ''), onclick: () => openSet(s.id) },
+            UI.el('span', { className: 'logo' }, logo(s.logo, s.name)),
+            UI.el('strong', { textContent: s.name }),
+            UI.el('span', { textContent: n + ' / ' + total + ' cartes' }),
+            progress(n, total));
+          b.dataset.set = s.id;
+          return b;
+        })));
+    }).filter(Boolean);
+    $('#tcg-series').replaceChildren(...(blocks.length ? blocks : [UI.el('p', { className: 'wait', textContent: 'Aucun set ne correspond.' })]));
+  }
+
+  // ---------- Un set ----------
+  function showList() {
+    token++; current = null;
+    $('#tcg-set').hidden = true; $('#tcg-list').hidden = false;
+    renderList();
+    scrollTo(0, listScroll);
+  }
+
+  async function openSet(id, fromHistory) {
+    const mine = ++token;
+    if (!fromHistory) { listScroll = scrollY; history.pushState({ set: id }, ''); }
+    current = null;
+    $('#tcg-list').hidden = true; $('#tcg-set').hidden = false;
+    $('#set-head').replaceChildren(); $('#set-cards').replaceChildren(UI.el('p', { className: 'wait', textContent: 'Chargement des cartes…' }));
+    scrollTo(0, 0);
+    try {
+      const set = await Api.set(id);
+      if (mine !== token) return;
+      if (!set) throw new Error('Set introuvable.');
+      current = set;
+      renderSet();
+    } catch (e) {
+      if (mine === token) $('#set-cards').replaceChildren(retry(e.message, () => openSet(id, true)));
+    }
+  }
+
+  function renderSet() {
+    const cards = (current.cards || []).slice().sort((a, b) => String(a.localId).localeCompare(String(b.localId), 'fr', { numeric: true }));
+    const date = current.releaseDate ? new Date(current.releaseDate) : null;
+    $('#set-head').replaceChildren(
+      UI.el('span', { className: 'logo' }, logo(current.logo, current.name)),
+      UI.el('h2', { textContent: current.name }),
+      UI.el('p', { textContent: [(current.serie || {}).name, date && !isNaN(date) ? 'sortie le ' + date.toLocaleDateString('fr-FR') : ''].filter(Boolean).join(' · ') }),
+      UI.el('p', { id: 'set-count' }),
+      UI.el('div', { id: 'set-progress' }));
+    $('#set-cards').replaceChildren(...cards.map(c => {
+      const b = UI.el('button', { type: 'button', className: 'card-cell', onclick: () => UI.open(c.id) });
+      b.dataset.id = c.id; b.dataset.name = c.name;
+      const face = UI.el('span', { className: 'face' });
+      const empty = () => UI.el('span', { className: 'noimg', textContent: c.name });
+      const u = UI.safeUrl(c.image);
+      if (u) {
+        const img = UI.el('img', { src: u + '/low.webp', alt: '', loading: 'lazy', width: 245, height: 337 });
+        img.onerror = () => img.replaceWith(empty());
+        face.append(img);
+      } else face.append(empty());
+      b.append(face, UI.el('span', { className: 'num', textContent: c.localId }));
+      return b;
+    }));
+    if (!cards.length) $('#set-cards').append(UI.el('p', { className: 'wait', textContent: 'Les cartes françaises de ce set ne sont pas encore disponibles.' }));
+    mark();
+  }
+
+  // Met à jour couleurs, compteurs et filtre sans recharger les images.
+  function mark() {
+    if (!current) return;
+    const have = owned(), cells = [...document.querySelectorAll('.card-cell')];
+    let n = 0;
+    for (const b of cells) {
+      const yes = have.has(b.dataset.id); if (yes) n++;
+      b.classList.toggle('missing', !yes);
+      b.setAttribute('aria-label', b.dataset.name + (yes ? ', dans votre collection' : ', manquante'));
+      b.hidden = filter === 'owned' ? !yes : filter === 'missing' ? yes : false;
+    }
+    const value = UI.collection().filter(c => c.setId === current.id).reduce((s, c) => s + (c.price || 0) * c.qty, 0);
+    $('#set-count').textContent = n + ' / ' + cells.length + ' cartes · ' + UI.euro(value);
+    $('#set-progress').replaceChildren(progress(n, cells.length));
+    $('#set-empty').hidden = !cells.length || cells.some(b => !b.hidden);
+  }
+
+  $('#tcg-filter').oninput = renderList;
+  $('#set-back').onclick = () => { if (history.state && history.state.set) history.back(); else showList(); };
+  document.querySelectorAll('#set-filters button').forEach(b => b.onclick = () => {
+    filter = b.dataset.filter;
+    document.querySelectorAll('#set-filters button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    mark();
+  });
+  addEventListener('popstate', e => {
+    if (e.state && e.state.set) openSet(e.state.set, true);
+    else if (!$('#tcg-set').hidden) showList();
+  });
+  Tilt.hover($('#set-cards'), '.card-cell');
+
+  window.TCG = {
+    show() { if (series) { if (!current) renderList(); else mark(); } else loadSeries(); },
+    refresh() { if (current) mark(); else renderList(); }
+  };
+})();

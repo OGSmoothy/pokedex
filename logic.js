@@ -1,0 +1,89 @@
+// Logique pure : lecture du numéro, comparaison des noms, prix. Testable sans navigateur.
+(function (root) {
+  'use strict';
+
+  // Confusions fréquentes de l'OCR, appliquées uniquement aux zones censées être des chiffres.
+  const fixDigits = s => s.replace(/[OoQD]/g, '0').replace(/[Il|!i]/g, '1').replace(/[Zz]/g, '2').replace(/S/g, '5').replace(/B/g, '8');
+  const D = '[0-9OoQDIl|!iZzSB]';
+  const NUMBER_RE = new RegExp('(?:(TG|GG|SV|RC|SH)\\s?)?(' + D + '{1,3})\\s*[\\/⁄]\\s*(?:(TG|GG|SV|RC|SH)\\s?)?(' + D + '{2,3})(?![0-9])', 'g');
+
+  function parseNumbers(text) {
+    const out = [];
+    for (const m of String(text || '').matchAll(NUMBER_RE)) {
+      // Au moins un vrai chiffre de chaque côté, sinon c'est un mot.
+      if (!/\d/.test(m[2]) || !/\d/.test(m[4])) continue;
+      const prefix = m[1] || m[3] || '';
+      const num = fixDigits(m[2]);
+      const total = parseInt(fixDigits(m[4]), 10);
+      if (!/^\d+$/.test(num) || !total || !parseInt(num, 10)) continue;
+      if (!out.some(o => o.prefix === prefix && o.num === num && o.total === total)) out.push({ prefix, num, total });
+    }
+    return out;
+  }
+
+  // "025" et "25" désignent la même carte ; "TG05" et "TG5" aussi.
+  const normId = id => String(id).toUpperCase().replace(/^([A-Z]*)0+(?=\d)/, '$1');
+
+  const normName = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  // Meilleure ressemblance (0 à 1) entre le nom et n'importe quel passage du texte lu.
+  function nameScore(name, text) {
+    const n = normName(name), t = normName(text);
+    if (!n || !t) return 0;
+    let prev = new Array(t.length + 1).fill(0);
+    for (let i = 1; i <= n.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= t.length; j++) {
+        cur[j] = Math.min(prev[j - 1] + (n[i - 1] === t[j - 1] ? 0 : 1), prev[j] + 1, cur[j - 1] + 1);
+      }
+      prev = cur;
+    }
+    return Math.max(0, 1 - Math.min(...prev) / n.length);
+  }
+
+  const positive = v => (typeof v === 'number' && v > 0 ? v : null);
+
+  // finish : 'normal', 'holo' ou 'reverse'. Les champs "-holo" servent à la reverse.
+  // Pour une carte qui n'existe qu'en holo, le prix principal s'applique.
+  function priceFor(card, finish) {
+    const cm = card && card.pricing && card.pricing.cardmarket;
+    if (!cm) return null;
+    const pick = suffix => ({
+      trend: positive(cm['trend' + suffix]),
+      low: positive(cm['low' + suffix]),
+      avg30: positive(cm['avg30' + suffix])
+    });
+    let p = pick(finish === 'reverse' ? '-holo' : '');
+    const empty = x => x.trend === null && x.low === null && x.avg30 === null;
+    if (empty(p) && finish === 'holo') p = pick('-holo');
+    if (empty(p)) return null;
+    const value = p.trend !== null ? p.trend : (p.avg30 !== null ? p.avg30 : p.low);
+    return { value, trend: p.trend, low: p.low, avg30: p.avg30, updated: cm.updated || null };
+  }
+
+  function finishesOf(card) {
+    const v = (card && card.variants) || {};
+    const list = ['normal', 'holo', 'reverse'].filter(k => v[k]);
+    return list.length ? list : ['normal'];
+  }
+
+  // Zone de brillance d'une version : 'none', 'art' (illustration), 'reverse' (tout sauf l'illustration) ou 'full'.
+  // C'est une approximation : la base de cartes ne fournit pas le motif exact de chaque impression.
+  function foilFor(card, finish) {
+    const r = normName(card && card.rarity);
+    if (finish === 'reverse') return 'reverse';
+    if (/ultra|illustration|secr|hyper|double|magnifique|chromatique|shiny|arcenciel|radieu|amazing|incroyable|vmax|vstar|holorarev|fullart|megaattack|legende/.test(r)) return 'full';
+    if (finish === 'holo') return card && card.category === 'Dresseur' ? 'full' : 'art';
+    return 'none';
+  }
+
+  function csvCell(v) {
+    let s = v === null || v === undefined ? '' : String(v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s; // évite l'exécution de formules dans un tableur
+    return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  const api = { parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Logic = api;
+})(this);
