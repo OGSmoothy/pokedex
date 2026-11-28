@@ -51,6 +51,7 @@
     });
     const ok = persist();
     renderHome(false);
+    renderSettings();
     if (view === 'tcg') TCG.refresh();
     return ok;
   }
@@ -71,8 +72,17 @@
   const status = msg => { $('#status').textContent = msg || ''; };
 
   // ---------- Navigation ----------
-  const VIEWS = ['home', 'scan', 'tcg', 'collection'];
+  const VIEWS = ['home', 'scan', 'tcg', 'collection', 'settings'];
+  // La pastille de la barre glisse sous l'onglet actif (le bouton Scanner a son propre style).
+  function placeMarker() {
+    const tab = $('#tab-' + view), mark = $('#nav-on');
+    mark.classList.toggle('off', view === 'scan');
+    if (view === 'scan') return;
+    mark.style.width = tab.offsetWidth + 'px';
+    mark.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
+  }
   function show(next) {
+    const changed = next !== view;
     view = next;
     VIEWS.forEach(v => {
       $('#view-' + v).hidden = v !== view;
@@ -85,7 +95,42 @@
     if (view === 'collection') renderCollection();
     if (view === 'tcg') TCG.show();
     renderHome(true);
+    renderSettings();
+    placeMarker();
     scrollTo(0, 0);
+    if (changed) Reveal.replay($('#view-' + view));
+  }
+
+  // ---------- Apparence ----------
+  const THEME_COLOR = { light: '#e4f2ff', dark: '#0f1030' };
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    $('meta[name=theme-color]').content = THEME_COLOR[theme];
+    $('#dark').setAttribute('aria-checked', String(theme === 'dark'));
+  }
+  function toggleTheme() {
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    remember('pokedex.theme', theme);
+    // Fondu entre les deux thèmes quand le navigateur le permet.
+    if (document.startViewTransition && !calm.matches) document.startViewTransition(() => setTheme(theme));
+    else setTheme(theme);
+  }
+
+  // ---------- Petites joies ----------
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function burst() {
+    if (calm.matches) return;
+    const colors = ['#63d2ff', '#7a74ff', '#c35ff0', '#ff8fc8', '#ffd59c'];
+    const box = el('div', { className: 'burst', ariaHidden: 'true' });
+    for (let i = 0; i < 22; i++) {
+      const dot = el('i'), angle = i / 22 * Math.PI * 2, far = 70 + (i % 3) * 38;
+      dot.style.setProperty('--x', Math.round(Math.cos(angle) * far * 1.5) + 'px');
+      dot.style.setProperty('--y', Math.round(Math.sin(angle) * far - 60) + 'px');
+      dot.style.background = colors[i % colors.length];
+      box.append(dot);
+    }
+    document.body.append(box);
+    setTimeout(() => box.remove(), 1100);
   }
 
   // ---------- Scan ----------
@@ -238,7 +283,7 @@
       gyro.onclick = () => { if (gyro.ariaPressed === 'true') { tilt.stopGyro(); setGyro(false); } else startGyro(); };
       const touch = matchMedia('(pointer: coarse)').matches;
       box.replaceChildren(...[
-        el('div', { className: 'showcase mesh violet' }, stage),
+        el('div', { className: 'showcase' }, stage),
         touch && window.DeviceOrientationEvent ? gyro : null,
         hint,
         el('h2', { textContent: card.name }),
@@ -268,7 +313,7 @@
       setDate: (set && set.releaseDate) || '', setTotal: (card.set.cardCount || {}).official || 0,
       price: p ? p.value : null, priceDate: new Date().toISOString()
     });
-    if (save()) { toast(card.name + ' ajoutée.'); $('#sheet').close(); }
+    if (save()) { toast(card.name + ' ajoutée.'); $('#sheet').close(); burst(); }
   }
 
   // ---------- Collection ----------
@@ -287,9 +332,11 @@
       const s = list[0];
       list.sort((a, b) => a.localId.localeCompare(b.localId, 'fr', { numeric: true }));
       const owned = new Set(collection.filter(c => c.setId === s.setId).map(c => c.id)).size;
+      // Les cartes ne rebondissent qu'à l'ouverture de l'édition, pas à chaque mise à jour.
+      const head = el('summary', { onclick: () => d.classList.toggle('opening', !d.open) }, el('strong', { textContent: s.setName }),
+        el('span', { textContent: owned + (s.setTotal ? '/' + s.setTotal : '') + ' · ' + euro(value(list)) }));
       const d = el('details', { className: 'set', open: openSets.has(s.setId) || !!q },
-        el('summary', {}, el('strong', { textContent: s.setName }),
-          el('span', { textContent: owned + (s.setTotal ? '/' + s.setTotal : '') + ' · ' + euro(value(list)) })),
+        head,
         ...list.map(c => el('div', { className: 'row' },
           picture(c.image, c.name),
           el('button', { type: 'button', className: 'info', onclick: () => openCard(c.id) },
@@ -300,6 +347,7 @@
             el('button', { type: 'button', textContent: '−', ariaLabel: 'Retirer un exemplaire', onclick: () => change(c, -1) }),
             el('span', { textContent: c.qty }),
             el('button', { type: 'button', textContent: '+', ariaLabel: 'Ajouter un exemplaire', onclick: () => change(c, 1) })))));
+      d.dataset.key = 'edition-' + s.setId;
       d.ontoggle = () => d.open ? openSets.add(s.setId) : openSets.delete(s.setId);
       return d;
     }));
@@ -314,10 +362,23 @@
     save(); renderCollection();
   }
 
+  let progressText = '';
+  function renderSettings() {
+    $('#refresh').disabled = refreshing || !collection.length;
+    $('#refresh').classList.toggle('spin', refreshing);
+    $('#refresh-label').textContent = refreshing ? 'Actualisation…' : 'Actualiser les prix';
+    $('#refresh-info').textContent = refreshing ? progressText :
+      !collection.length ? 'Ajoutez une carte pour suivre son prix' :
+      state.lastRefresh ? 'Vérifiés le ' + new Date(state.lastRefresh).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) :
+      'Prix relevés au moment de chaque ajout';
+    $('#csv').disabled = !collection.length;
+  }
+
   async function refresh(manual) {
     if (refreshing || !collection.length) return;
     refreshing = true;
-    const btn = $('#refresh'); btn.disabled = true;
+    progressText = 'Prix 0/' + collection.length;
+    renderSettings();
     renderHome(false);
     let done = 0, updated = 0, failed = 0;
     const items = [...collection];
@@ -327,10 +388,11 @@
         if (!p) failed++;
         else if (collection.includes(c)) { setPrice(c, p.value); updated++; }
       } catch { failed++; }
-      btn.textContent = 'Prix ' + (++done) + '/' + items.length;
+      progressText = 'Prix ' + (++done) + '/' + items.length;
+      renderSettings();
     });
     refreshing = false;
-    btn.disabled = false; btn.textContent = 'Actualiser les prix';
+    renderSettings();
     if (updated) { state.lastRefresh = Date.now(); save(); } else renderHome(false);
     if (view === 'collection') renderCollection();
     if (manual) toast(failed ? failed + ' prix non actualisé(s).' : 'Prix actualisés.');
@@ -378,6 +440,14 @@
   $('#sheet').addEventListener('close', () => { sheetToken++; if (tilt) { tilt.destroy(); tilt = null; } });
   $('#tab-scan').onclick = () => show('scan');
   $('#tab-collection').onclick = () => show('collection');
+  $('#tab-settings').onclick = () => show('settings');
+  $('#dark').onclick = toggleTheme;
+  addEventListener('resize', placeMarker);
+  if (document.fonts) document.fonts.ready.then(placeMarker);
+  // Toucher le nom de l'application relance son animation.
+  $('#brand').onclick = () => {
+    const b = $('#brand'); b.classList.remove('wave'); void b.offsetWidth; b.classList.add('wave');
+  };
   $('#start').onclick = () => startCam();
   $('#shoot').onclick = async () => {
     if (!$('#video').videoWidth) return status('La caméra démarre, réessayez.');
@@ -416,6 +486,10 @@
   setInterval(autoRefresh, 15 * 60 * 1000);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  const date = () => { $('#today').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }); };
+  date();
+  document.addEventListener('visibilitychange', date);
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   if (collection.length && !state.history.length) save();
   show('home');
   autoRefresh();

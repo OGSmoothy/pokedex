@@ -1,6 +1,6 @@
 // Garde l'interface disponible hors ligne. Les prix viennent toujours du réseau.
-const CACHE = 'pokedex-v6';
-const FILES = ['./', 'index.html', 'style.css', 'inter.woff2', 'inter-ext.woff2', 'logic.js', 'history.js', 'home.js', 'tilt.js', 'tcg.js', 'crop.js', 'api.js', 'scanner.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'pokedex-v7';
+const FILES = ['./', 'index.html', 'style.css', 'inter.woff2', 'inter-ext.woff2', 'logic.js', 'history.js', 'home.js', 'tilt.js', 'tcg.js', 'crop.js', 'reveal.js', 'api.js', 'scanner.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

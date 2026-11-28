@@ -52,9 +52,9 @@
     drawDots(box, points, animate);
   }
 
-  // Une colonne de points par instant : sa hauteur est l'écart avec la valeur du début de période.
+  // Une barre arrondie par instant : sa hauteur est l'écart avec la valeur du début de période.
   function drawDots(box, points, animate) {
-    const W = Math.max(240, box.clientWidth), STEP = 8, ROWS = 14, T = 20, B = 22;
+    const W = Math.max(240, box.clientWidth), STEP = 9, ROWS = 12, T = 20, B = 22;
     const cols = Math.floor(W / STEP), left = (W - cols * STEP) / 2 + STEP / 2;
     const t0 = points[0].t, t1 = points[points.length - 1].t, start = points[0].v;
     // La dernière valeur connue reste valable jusqu'au relevé suivant.
@@ -80,7 +80,7 @@
       g.style.animationDelay = (i * 12) + 'ms';
       svg('circle', { cx: x, cy: zero, r: 1.8, class: 'base' }, g);
       const n = c.d ? Math.max(1, Math.round(Math.abs(c.d) / unit)) : 0;
-      for (let j = 1; j <= n; j++) svg('circle', { cx: x, cy: zero - Math.sign(c.d) * j * STEP, r: 2.6, class: c.d > 0 ? 'rise' : 'fall' }, g);
+      if (n) svg('rect', { x: x - 3, y: c.d > 0 ? zero - n * STEP - 3 : zero + 4, width: 6, height: n * STEP - 1, rx: 3, class: c.d > 0 ? 'rise' : 'fall' }, g);
       return g;
     });
     if (high) svg('text', { x: 0, y: 11, class: 'axis' }, root).textContent = 'Plus haut : +' + UI.euro(high);

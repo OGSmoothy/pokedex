@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ececee">
+<meta name="theme-color" content="#e4f2ff">
+<script>try{if(localStorage.getItem('pokedex.theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0f1030'}}catch(e){}</script>
 <meta name="apple-mobile-web-app-title" content="Pokédex">
 <title>Pokédex</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,7 +14,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><span class="round mark" aria-hidden="true"><i class="orb"></i></span><h1>Pokédex</h1><span class="leds" aria-hidden="true"><i></i><i></i><i></i></span></header>
+<div id="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<header><h1 id="brand" aria-label="Pokédex"><svg viewBox="73 -922 4561 946" aria-hidden="true"><defs><linearGradient id="holo" gradientUnits="userSpaceOnUse" x1="73" y1="0" x2="4634" y2="0"><stop class="h1" offset="0"/><stop class="h2" offset=".36"/><stop class="h3" offset=".68"/><stop class="h4" offset="1"/></linearGradient></defs><path class="l" fill="url(#holo)" d="M81 0V-716H333Q402 -716 457 -687.5Q512 -659 544.5 -608Q577 -557 577 -490Q577 -423 544.5 -371.5Q512 -320 457 -291.5Q402 -263 333 -263H216V0ZM216 -391H337Q372 -391 396 -405Q420 -419 432 -441.5Q444 -464 444 -490Q444 -516 432 -538Q420 -560 396 -574Q372 -588 337 -588H216Z"/><g class="l lens"><circle class="ring" stroke="url(#holo)" cx="1015" cy="-358" r="297.3" stroke-width="153.3"/><circle class="glint" cx="1109.2" cy="-452.2" r="71.1"/></g><path class="l" fill="url(#holo)" d="M1503 0V-716H1638V-395L1908 -716H2071V-708L1813 -410L2098 -8V0H1933L1720 -303L1638 -207V0Z"/><path class="l" fill="url(#holo)" d="M2176 0V-716H2630V-588H2311V-422H2598V-294H2311V-128H2630V0ZM2350 -780 2392 -914H2545L2455 -780Z"/><path class="l" fill="url(#holo)" d="M2750 0V-716H2992Q3106 -716 3188.5 -670.5Q3271 -625 3315.5 -544.5Q3360 -464 3360 -358Q3360 -252 3315.5 -171Q3271 -90 3188.5 -45Q3106 0 2992 0ZM2885 -128H2986Q3065 -128 3118 -156.5Q3171 -185 3197.5 -237Q3224 -289 3224 -358Q3224 -428 3197.5 -479.5Q3171 -531 3118 -559.5Q3065 -588 2986 -588H2885Z"/><path class="l" fill="url(#holo)" d="M3474 0V-716H3928V-588H3609V-422H3896V-294H3609V-128H3928V0Z"/><path class="l" fill="url(#holo)" d="M3988 -716H4155L4294 -482H4302L4440 -716H4608L4391 -374L4626 0H4458L4302 -258H4294L4138 0H3970L4204 -374Z"/></svg></h1><span class="today" id="today"></span></header>
 <main>
   <section id="view-home" class="bento">
     <h2 class="title wide"><span>Votre collection,</span> en un coup d’œil.</h2>
@@ -24,10 +26,10 @@
       <span id="delta" class="pill"></span>
       <p id="updated" role="status"></p>
     </article>
-    <article class="panel mesh blue stat">
+    <article class="panel mesh sky stat">
       <span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="11" height="15" rx="2.5"/><path d="M9 3h8a2.5 2.5 0 0 1 2.5 2.500V17"/></svg></span>
       <small>Cartes</small><strong id="count" class="big">0</strong><span id="unique"></span></article>
-    <article class="panel mesh coral stat">
+    <article class="panel mesh lilac stat">
       <span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span>
       <small>Éditions</small><strong id="editions" class="big">0</strong><span>représentées</span></article>
     <article class="panel wide">
@@ -45,13 +47,13 @@
         <div><table><thead><tr><th>Date</th><th>Cartes</th><th>Valeur</th></tr></thead><tbody id="table"></tbody></table></div></details>
     </article>
     <button id="best" class="panel" type="button"></button>
-    <button id="go-scan" class="panel mesh amber" type="button"><span class="viewfinder" aria-hidden="true"><i></i></span><strong>Scanner une carte</strong></button>
+    <button id="go-scan" class="panel scan-card" type="button"><span class="holo-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></span><strong>Scanner une carte</strong><span>Visez, elle se range</span></button>
     <article class="panel wide"><div class="head"><h2>Éditions les plus précieuses</h2></div><ul id="top-sets"></ul></article>
-    <p class="legal wide">Projet personnel non officiel, sans lien avec Nintendo ni The Pokémon Company. Prix indicatifs : Cardmarket via TCGdex.</p>
   </section>
 
   <section id="view-scan" hidden>
     <h2 class="title"><span>Scannez,</span> la carte se range toute seule.</h2>
+    <div class="scan-art" aria-hidden="true"><span class="holo-orb"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></span></div>
     <div id="camera">
       <video id="video" playsinline muted></video>
       <div id="frame"><i></i></div>
@@ -88,7 +90,7 @@
     </div>
     <div id="tcg-set" hidden>
       <button id="set-back" type="button">‹ Tous les sets</button>
-      <div id="set-head" class="panel mesh blue"></div>
+      <div id="set-head" class="panel mesh sky"></div>
       <div id="set-filters" class="segmented" role="group" aria-label="Filtrer les cartes">
         <button type="button" data-filter="all" aria-pressed="true">Toutes</button>
         <button type="button" data-filter="owned" aria-pressed="false">Possédées</button>
@@ -103,20 +105,38 @@
     <h2 class="title"><span>Vos cartes,</span> classées par édition.</h2>
     <p id="summary" class="panel mesh violet"></p>
     <input id="filter" type="search" placeholder="Filtrer par carte ou édition">
-    <div class="actions">
-      <button id="refresh" type="button">Actualiser les prix</button>
-      <button id="csv" type="button">Export tableur</button>
-      <button id="backup" type="button">Sauvegarder</button>
-      <label class="button">Restaurer<input id="restore" type="file" accept=".json,application/json" hidden></label>
-    </div>
     <div id="sets"></div>
+  </section>
+  <section id="view-settings" hidden>
+    <h2 class="title"><span>Réglages,</span> à votre façon.</h2>
+    <div class="group">
+      <h3>Apparence</h3>
+      <button class="option" id="dark" type="button" role="switch" aria-checked="false"><span class="icon violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></svg></span><span class="text"><strong>Mode sombre</strong><small>Un fond foncé, plus doux le soir</small></span><span class="switch" aria-hidden="true"><i></i></span></button>
+    </div>
+    <div class="group">
+      <h3>Prix</h3>
+      <button class="option" id="refresh" type="button"><span class="icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 3.500v4h-4"/></svg></span><span class="text"><strong id="refresh-label">Actualiser les prix</strong><small id="refresh-info">Jamais actualisés</small></span><span class="go" aria-hidden="true">›</span></button>
+    </div>
+    <div class="group">
+      <h3>Mes données</h3>
+      <button class="option" id="backup" type="button"><span class="icon coral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7.500 11 4.500 4.500 4.500-4.500"/><path d="M5 20h14"/></svg></span><span class="text"><strong>Sauvegarder</strong><small>Télécharger un fichier de sauvegarde</small></span><span class="go" aria-hidden="true">›</span></button>
+      <label class="option"><span class="icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5"/><path d="m7.500 9.500 4.500-4.500 4.500 4.500"/><path d="M5 20h14"/></svg></span><span class="text"><strong>Restaurer</strong><small>Reprendre un fichier de sauvegarde</small></span><span class="go" aria-hidden="true">›</span><input id="restore" type="file" accept=".json,application/json" hidden></label>
+      <button class="option" id="csv" type="button"><span class="icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M4 15h16M10 10v10"/></svg></span><span class="text"><strong>Export tableur</strong><small>Fichier CSV pour Excel ou Google Sheets</small></span><span class="go" aria-hidden="true">›</span></button>
+      <p>Votre collection reste sur cet appareil. Pensez à la sauvegarder de temps en temps.</p>
+    </div>
+    <div class="group">
+      <h3>À propos</h3>
+      <p>Projet personnel non officiel, sans lien avec Nintendo ni The Pokémon Company. Prix indicatifs : Cardmarket via TCGdex.</p>
+    </div>
   </section>
 </main>
 <nav aria-label="Navigation">
+  <i id="nav-on" aria-hidden="true"></i>
   <button id="tab-home" class="active" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1Z"/></svg><span>Accueil</span></button>
   <button id="tab-tcg" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.500" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.500" width="6.5" height="6.5" rx="2"/><rect x="13.500" y="13.500" width="6.5" height="6.5" rx="2"/></svg><span>TCG</span></button>
-  <button id="tab-scan" type="button"><i class="orb" aria-hidden="true"></i><span>Scanner</span></button>
+  <button id="tab-scan" type="button"><i class="orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></i><span>Scanner</span></button>
   <button id="tab-collection" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="12" height="14" rx="2.5"/><path d="M8.500 3.500H17A3 3 0 0 1 20 6.500V17"/></svg><span>Collection</span></button>
+  <button id="tab-settings" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.22 5.02L10.60 2.71L13.40 2.71L13.78 5.02L15.67 5.81L17.58 4.43L19.57 6.42L18.19 8.33L18.98 10.22L21.29 10.60L21.29 13.40L18.98 13.78L18.19 15.67L19.57 17.58L17.58 19.57L15.67 18.19L13.78 18.98L13.40 21.29L10.60 21.29L10.22 18.98L8.33 18.19L6.42 19.57L4.43 17.58L5.81 15.67L5.02 13.78L2.71 13.40L2.71 10.60L5.02 10.22L5.81 8.33L4.43 6.42L6.42 4.43L8.33 5.81Z"/><circle cx="12" cy="12" r="3.100"/></svg><span>Réglages</span></button>
 </nav>
 <dialog id="sheet"><button id="close" type="button" aria-label="Fermer">×</button><div id="sheet-body"></div></dialog>
 <dialog id="crop" aria-label="Cadrer la carte">
@@ -138,6 +158,7 @@
 <script src="tilt.js"></script>
 <script src="tcg.js"></script>
 <script src="crop.js"></script>
+<script src="reveal.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
