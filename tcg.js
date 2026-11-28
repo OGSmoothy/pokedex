@@ -1,4 +1,4 @@
-// Galerie TCG : toutes les séries et tous les sets disponibles en français.
+// Galerie TCG : toutes les séries et tous les sets, en français quand la base les connaît.
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -11,13 +11,14 @@
     return m;
   }
 
-  function logo(base, name) {
-    const u = UI.safeUrl(base);
+  function logo(set) {
+    const name = set.name, list = Images.logos(set.id, set.logo);
     // Sans logo disponible : les initiales du set.
     const text = () => UI.el('span', { className: 'logo-text', ariaHidden: 'true', textContent: (/[\s-]/.test(name) ? name.split(/[\s-]+/).map(w => w[0]).join('') : name).slice(0, 3).toUpperCase() });
-    if (!u) return text();
-    const img = UI.el('img', { src: u + '.webp', alt: '', loading: 'lazy' });
-    img.onerror = () => img.replaceWith(text());
+    if (!list.length) return text();
+    let i = 0;
+    const img = UI.el('img', { src: list[0], alt: '', loading: 'lazy' });
+    img.onerror = () => { if (++i < list.length) img.src = list[i]; else img.replaceWith(text()); };
     return img;
   }
   function progress(have, total) {
@@ -50,9 +51,9 @@
         UI.el('div', { className: 'set-grid' }, ...sets.map(s => {
           const total = (s.cardCount || {}).total || 0, n = (have.get(s.id) || new Set()).size;
           const b = UI.el('button', { type: 'button', className: 'set-tile' + (n ? ' mine' : ''), onclick: () => openSet(s.id) },
-            UI.el('span', { className: 'logo' }, logo(s.logo, s.name)),
+            UI.el('span', { className: 'logo' }, logo(s)),
             UI.el('strong', { textContent: s.name }),
-            UI.el('span', { textContent: n + ' / ' + total + ' cartes' }),
+            UI.el('span', { textContent: n + ' / ' + total + ' cartes' + (s.lang === 'en' ? ' · EN' : '') }),
             progress(n, total));
           b.dataset.set = s.id;
           return b;
@@ -91,26 +92,25 @@
     const cards = (current.cards || []).slice().sort((a, b) => String(a.localId).localeCompare(String(b.localId), 'fr', { numeric: true }));
     const date = current.releaseDate ? new Date(current.releaseDate) : null;
     $('#set-head').replaceChildren(
-      UI.el('span', { className: 'logo' }, logo(current.logo, current.name)),
+      UI.el('span', { className: 'logo' }, logo(current)),
       UI.el('h2', { textContent: current.name }),
       UI.el('p', { textContent: [(current.serie || {}).name, date && !isNaN(date) ? 'sortie le ' + date.toLocaleDateString('fr-FR') : ''].filter(Boolean).join(' · ') }),
+      current.lang === 'en' ? UI.el('p', { textContent: 'Set disponible en anglais seulement dans la base.' }) : '',
       UI.el('p', { id: 'set-count' }),
       UI.el('div', { id: 'set-progress' }));
     $('#set-cards').replaceChildren(...cards.map(c => {
       const b = UI.el('button', { type: 'button', className: 'card-cell', onclick: () => UI.open(c.id) });
       b.dataset.id = c.id; b.dataset.name = c.name;
       const face = UI.el('span', { className: 'face' });
-      const empty = () => UI.el('span', { className: 'noimg', textContent: c.name });
-      const u = UI.safeUrl(c.image);
-      if (u) {
-        const img = UI.el('img', { src: u + '/low.webp', alt: '', loading: 'lazy', width: 245, height: 337 });
-        img.onerror = () => img.replaceWith(empty());
-        face.append(img);
-      } else face.append(empty());
+      const empty = () => { face.classList.remove('foreign'); return UI.el('span', { className: 'noimg', textContent: c.name }); };
+      face.append(UI.cardImage(c, { width: 245, height: 337 }, empty,
+        // Repère les visuels et les fiches qui ne sont pas en français.
+        lang => face.classList.toggle('foreign', lang !== 'fr')));
+      if (c.lang === 'en') face.classList.add('foreign');
       b.append(face, UI.el('span', { className: 'num', textContent: c.localId }));
       return b;
     }));
-    if (!cards.length) $('#set-cards').append(UI.el('p', { className: 'wait', textContent: 'Les cartes françaises de ce set ne sont pas encore disponibles.' }));
+    if (!cards.length) $('#set-cards').append(UI.el('p', { className: 'wait', textContent: 'Les cartes de ce set ne sont pas encore disponibles.' }));
     mark();
   }
 

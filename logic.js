@@ -106,7 +106,54 @@
     return aa && bb ? ab / Math.sqrt(aa * bb) : 0;
   }
 
-  const api = { mapToPhoto, correlation, parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
+  // Le jeu mobile "Pocket" : des cartes numériques, absentes d'une collection réelle.
+  const isPocket = id => /^([AB]\d[a-z]?|P-[AB])(-|$)/.test(String(id));
+
+  // Complète une liste française avec les éléments qui n'existent qu'en anglais (marqués lang: 'en'),
+  // chacun placé après son voisin pour garder l'ordre chronologique.
+  function mergeLists(fr, en, keep) {
+    const out = (fr || []).slice(), seen = new Set(out.map(x => x.id));
+    let after = null;
+    for (const e of en || []) {
+      if (seen.has(e.id)) { after = e.id; continue; }
+      if (keep && !keep(e, seen)) continue;
+      out.splice(after === null ? 0 : out.findIndex(x => x.id === after) + 1, 0, { ...e, lang: 'en' });
+      seen.add(e.id); after = e.id;
+    }
+    return out;
+  }
+
+  // Ce qui manque à la fiche française d'un set ou d'une série et que l'anglaise possède.
+  function completed(fr, en) {
+    const out = { ...fr };
+    if (en.logo && !out.logo) out.logo = en.logo;
+    const a = fr.cardCount, b = en.cardCount;
+    if (a && b && b.total > a.total) out.cardCount = { ...a, total: b.total };
+    return out;
+  }
+
+  function mergeSet(fr, en) {
+    if (!fr) return en ? { ...en, lang: 'en', cards: (en.cards || []).map(c => ({ ...c, lang: 'en' })) } : null;
+    if (!en) return fr;
+    const other = new Map((en.cards || []).map(c => [c.id, c]));
+    const cards = mergeLists(fr.cards, en.cards).map(c => {
+      const e = other.get(c.id);
+      return !c.image && e && e.image ? { ...c, image: e.image } : c;
+    });
+    const out = completed(fr, en);
+    out.cards = cards;
+    if (out.cardCount && cards.length > out.cardCount.total) out.cardCount = { ...out.cardCount, total: cards.length };
+    return out;
+  }
+
+  // Sets d'une série. Un set anglais est ignoré quand sa version propre à la France existe ("2018sm-fr").
+  function mergeSets(fr, en) {
+    const other = new Map((en || []).map(s => [s.id, s]));
+    const list = (fr || []).map(s => other.has(s.id) ? completed(s, other.get(s.id)) : s);
+    return mergeLists(list, en, (s, seen) => !seen.has(s.id + '-fr') && !isPocket(s.id));
+  }
+
+  const api = { isPocket, mergeLists, mergeSet, mergeSets, mapToPhoto, correlation, parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);

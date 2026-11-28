@@ -12,14 +12,21 @@
     n.append(...children.filter(c => c !== null && c !== undefined && c !== false));
     return n;
   }
-  const safeUrl = u => typeof u === 'string' && u.startsWith('https://assets.tcgdex.net/') ? u : null;
-  function picture(base, alt) {
-    const u = safeUrl(base);
-    if (!u) return el('div', { className: 'noimg', textContent: alt || 'Sans image' });
-    return el('img', { src: u + '/low.webp', alt: alt || '', loading: 'lazy' });
+  const later = (source, fn) => source.wait ? setTimeout(fn, source.wait) : fn();
+  // <img> qui essaie les visuels d'une carte l'un après l'autre, puis laisse la place à empty().
+  function cardImage(card, props, empty, shown) {
+    const list = Images.attempts(card);
+    if (!list.length) return empty();
+    let i = 0;
+    const img = el('img', { alt: '', loading: 'lazy', ...props, src: list[0].low });
+    img.onload = () => { if (shown) shown(list[i].lang); };
+    img.onerror = () => { if (++i < list.length) later(list[i], () => { img.src = list[i].low; }); else img.replaceWith(empty()); };
+    return img;
   }
+  const picture = (card, alt) => cardImage(card, { alt: alt || '' },
+    () => el('div', { className: 'noimg', textContent: alt || 'Sans image' }));
 
-  window.UI = { el, euro, picture, safeUrl, collection: () => collection, open: id => openCard(id) };
+  window.UI = { el, euro, picture, cardImage, collection: () => collection, open: id => openCard(id) };
   let collection = load();
   function load() {
     try { const d = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(d) ? d : []; } catch { return []; }
@@ -225,9 +232,9 @@
       const setId = c.id.slice(0, c.id.lastIndexOf('-'));
       const s = await Api.set(setId).catch(() => null);
       return el('button', { className: 'tile', type: 'button', onclick: () => openCard(c.id) },
-        picture(c.image, c.name),
+        picture(c, c.name),
         el('strong', { textContent: c.name }),
-        el('span', { textContent: (s ? s.name : setId) + ' · n° ' + c.localId }));
+        el('span', { textContent: (s ? s.name : setId) + ' · n° ' + c.localId + (c.lang === 'en' ? ' · EN' : '') }));
     });
     $('#results').replaceChildren(...tiles);
     if (list.length > shown.length) $('#results').append(el('p', { textContent: (list.length - shown.length) + ' autres résultats : ajoutez le numéro pour préciser.' }));
@@ -235,16 +242,27 @@
 
   // ---------- Fiche carte ----------
   let tilt = null, sheetToken = 0;
-  function bigCard(card) {
-    const u = safeUrl(card.image);
+  function bigCard(card, shown) {
+    const list = Images.attempts(card);
     const face = el('div', { className: 'card3d' });
-    if (u) {
+    const empty = () => el('div', { className: 'noimg', textContent: card.name });
+    if (list.length) {
+      let i = 0, small = false;
+      const img = el('img', { alt: card.name, draggable: false });
       // La petite image s'affiche tout de suite, la grande la recouvre dès qu'elle arrive.
-      face.style.backgroundImage = 'url("' + encodeURI(u + '/low.webp') + '")';
-      const img = el('img', { src: u + '/high.webp', alt: card.name, draggable: false });
-      img.onerror = () => { img.onerror = () => img.replaceWith(el('div', { className: 'noimg', textContent: card.name })); img.src = u + '/low.webp'; };
+      const load = () => {
+        face.style.backgroundImage = 'url("' + encodeURI(list[i].low) + '")';
+        small = false; img.src = list[i].high;
+      };
+      img.onload = () => shown(list[i].lang);
+      img.onerror = () => {
+        if (!small) { small = true; img.src = list[i].low; }
+        else if (++i < list.length) later(list[i], load);
+        else { face.style.backgroundImage = ''; img.replaceWith(empty()); }
+      };
+      load();
       face.append(img);
-    } else face.append(el('div', { className: 'noimg', textContent: card.name }));
+    } else face.append(empty());
     const foil = el('i', { className: 'foil' });
     face.append(foil, el('i', { className: 'glare' }));
     return { stage: el('div', { className: 'stage' }, face), foil };
@@ -273,7 +291,11 @@
       const finishes = Logic.finishesOf(card);
       const select = el('select', { id: 'finish' }, ...finishes.map(f => el('option', { value: f, textContent: FINISH[f] })));
       if (have.length && finishes.includes(have[0].finish)) select.value = have[0].finish;
-      const { stage, foil } = bigCard(card);
+      const language = el('p', { className: 'note', id: 'language', hidden: card.lang !== 'en',
+        textContent: 'Fiche en anglais : cette carte n’existe pas en français dans la base.' });
+      const { stage, foil } = bigCard(card, lang => {
+        if (lang !== 'fr' && card.lang !== 'en') { language.textContent = 'Visuel anglais : pas de visuel français disponible.'; language.hidden = false; }
+      });
       const prices = el('div', { className: 'prices' });
       const draw = () => {
         foil.dataset.kind = Logic.foilFor(card, select.value);
@@ -298,6 +320,7 @@
       const touch = matchMedia('(pointer: coarse)').matches;
       box.replaceChildren(...[
         el('div', { className: 'showcase' }, stage),
+        language,
         touch && window.DeviceOrientationEvent ? gyro : null,
         hint,
         el('h2', { textContent: card.name }),
@@ -352,7 +375,7 @@
       const d = el('details', { className: 'set', open: openSets.has(s.setId) || !!q },
         head,
         ...list.map(c => el('div', { className: 'row' },
-          picture(c.image, c.name),
+          picture(c, c.name),
           el('button', { type: 'button', className: 'info', onclick: () => openCard(c.id) },
             el('strong', { textContent: c.name }),
             el('span', { textContent: 'n° ' + c.localId + ' · ' + FINISH[c.finish] }),
@@ -398,7 +421,9 @@
     const items = [...collection];
     await Api.pool(items, 4, async c => {
       try {
-        const p = Logic.priceFor(await Api.card(c.id, { fresh: true }), c.finish);
+        const fresh = await Api.card(c.id, { fresh: true });
+        if (fresh && fresh.image && !c.image) c.image = fresh.image;
+        const p = Logic.priceFor(fresh, c.finish);
         if (!p) failed++;
         else if (collection.includes(c)) { setPrice(c, p.value); updated++; }
       } catch { failed++; }

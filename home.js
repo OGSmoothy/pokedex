@@ -128,7 +128,7 @@
     star.disabled = !best;
     star.onclick = best ? () => data.open(best.id) : null;
     star.replaceChildren(UI.el('small', { textContent: 'Carte la plus cotée' }),
-      ...(best ? [UI.el('div', { className: 'holo' }, UI.picture(best.image, best.name)), UI.el('strong', { textContent: best.name }), UI.el('b', { textContent: UI.euro(best.price) })]
+      ...(best ? [UI.el('div', { className: 'holo' }, UI.picture(best, best.name)), UI.el('strong', { textContent: best.name }), UI.el('b', { textContent: UI.euro(best.price) })]
         : [UI.el('div', { className: 'holo' }, UI.el('div', { className: 'noimg', textContent: '?' })), UI.el('span', { textContent: 'Aucune pour le moment' })]));
 
     const top = [...sets.values()].map(l => ({ name: l[0].setName, value: value(l) })).sort((a, b) => b.value - a.value).slice(0, 4);
