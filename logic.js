@@ -83,7 +83,30 @@
     return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
-  const api = { parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
+  // La vidéo est un recadrage centré de la photo : place une zone de la vidéo sur la photo.
+  // "wider" > 1 quand la photo couvre un champ plus large que la vidéo (zoom ignoré par la prise de vue).
+  function mapToPhoto(rect, video, photo, wider = 1) {
+    const k = Math.min(photo.width / video.width, photo.height / video.height) / wider;
+    return {
+      x: (photo.width - video.width * k) / 2 + rect.x * k,
+      y: (photo.height - video.height * k) / 2 + rect.y * k,
+      width: rect.width * k,
+      height: rect.height * k
+    };
+  }
+
+  // Ressemblance de deux images en niveaux de gris (1 = identiques), insensible à la luminosité.
+  function correlation(a, b) {
+    const n = Math.min(a.length, b.length);
+    let ma = 0, mb = 0;
+    for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; }
+    ma /= n; mb /= n;
+    let ab = 0, aa = 0, bb = 0;
+    for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; ab += x * y; aa += x * x; bb += y * y; }
+    return aa && bb ? ab / Math.sqrt(aa * bb) : 0;
+  }
+
+  const api = { mapToPhoto, correlation, parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);

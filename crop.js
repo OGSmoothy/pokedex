@@ -47,10 +47,12 @@
     const a = area.getBoundingClientRect(), f = frame.getBoundingClientRect();
     const fx = f.left - a.left, fy = f.top - a.top;
     const c = document.createElement('canvas');
-    c.width = Math.round(clamp(f.width / s, 600, 1600));
+    c.width = Math.round(clamp(f.width / s, 600, 2400));
     c.height = Math.round(c.width * f.height / f.width);
     const k = c.width / (f.width / s);
+    c.native = Math.round(f.width / s);
     const g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
     g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
     g.setTransform(k, 0, 0, k, -(fx - x) / s * k, -(fy - y) / s * k);
     g.drawImage(image, 0, 0);

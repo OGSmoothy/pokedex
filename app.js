@@ -140,6 +140,16 @@
   const recall = k => { try { return localStorage.getItem(k); } catch { return null; } };
   let zoom = Number(recall('pokedex.zoom')) || 2;
 
+  const px = n => n.toLocaleString('fr-FR');
+  // Définition réellement exploitée, pour savoir ce que l'appareil photo apporte.
+  function quality(text) { $('#quality').textContent = text; $('#quality').hidden = !text; }
+  function cardQuality(canvas) {
+    if (!canvas.native) return quality('');
+    const from = canvas.source === 'photo' ? 'photo pleine définition' : canvas.source === 'video' ? 'image vidéo' : 'votre photo';
+    quality('Carte lue sur ' + px(canvas.native) + ' px de large (' + from + ').' +
+      (canvas.native < 700 ? ' C’est peu : cadrez la carte plus grande ou utilisez « Prendre une photo ».' : ''));
+  }
+
   async function applyZoom(level) {
     zoom = level;
     document.querySelectorAll('#zooms button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.zoom) === zoom)));
@@ -154,6 +164,8 @@
       await applyZoom(zoom);
       $('#lens').hidden = (await Scanner.lenses()).length < 2;
       status('Tenez la carte à environ 25 cm. Image floue ? Reculez, touchez l’écran, ou changez d’objectif.');
+      const r = Scanner.resolution();
+      quality(r ? 'Vidéo de la caméra : ' + px(r.width) + ' × ' + px(r.height) + ' px.' : '');
     } catch (e) {
       stopCam();
       status('Caméra non accessible. Autorisez-la dans le navigateur, ou utilisez « Prendre une photo ».');
@@ -161,6 +173,7 @@
   }
   function stopCam() {
     Scanner.stopCamera();
+    if ($('#camera').classList.contains('on') && !busy) quality('');
     $('#camera').classList.remove('on');
     $('#shoot').hidden = true; $('#start').hidden = false; $('#take').classList.add('primary', 'full');
   }
@@ -183,6 +196,7 @@
   async function analyse(canvas) {
     if (busy) return;
     busy = true; $('#camera').classList.add('busy'); $('#shoot').disabled = true; $('#results').replaceChildren();
+    cardQuality(canvas);
     try {
       const { name, numbers } = await Scanner.read(canvas, status);
       if (!numbers.length) {
@@ -453,7 +467,9 @@
     if (!$('#video').videoWidth) return status('La caméra démarre, réessayez.');
     if (busy || $('#shoot').disabled) return;
     $('#shoot').disabled = true; status('Ne bougez plus…');
-    const shot = await Scanner.captureSharpest($('#video'), $('#frame'));
+    let shot = null;
+    try { shot = await Scanner.capture($('#video'), $('#frame')); }
+    catch { status('La prise de vue a échoué, réessayez.'); }
     $('#shoot').disabled = false;
     if (shot) analyse(shot);
   };

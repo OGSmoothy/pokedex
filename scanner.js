@@ -2,7 +2,17 @@
 (function () {
   'use strict';
   const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
-  let workerPromise = null, stream = null, session = 0;
+  let workerPromise = null, stream = null, session = 0, zoomed = 1, stillFailed = false;
+  // Plus grand côté conservé d'une photo (limite des images sur iPhone) et largeur maximale d'une carte à lire.
+  const PHOTO_SIDE = 4096, CARD_WIDTH = 2400;
+
+  function canvasOf(width, height, options) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(width)); c.height = Math.max(1, Math.round(height));
+    const g = c.getContext('2d', options);
+    g.imageSmoothingQuality = 'high';
+    return [c, g];
+  }
 
   function loadScript(src) {
     return new Promise((ok, ko) => {
@@ -34,7 +44,8 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Caméra indisponible ici.');
     stopCamera();
     const mine = ++session;
-    const size = { width: { ideal: 2560 }, height: { ideal: 1440 } };
+    // La meilleure définition vidéo proposée par l'appareil, jusqu'à la 4K.
+    const size = { width: { ideal: 3840 }, height: { ideal: 2160 } };
     const open = which => navigator.mediaDevices.getUserMedia({ audio: false, video: { ...which, ...size } });
     let next;
     try { next = await open(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: { ideal: 'environment' } }); }
@@ -45,6 +56,8 @@
     // La caméra a été fermée ou relancée pendant l'ouverture.
     if (mine !== session) { next.getTracks().forEach(t => t.stop()); return false; }
     stream = next;
+    zoomed = 1;
+    stillFailed = false;
     video.srcObject = stream;
     await video.play();
     if (focusModes().includes('continuous')) await apply({ focusMode: 'continuous' });
@@ -71,7 +84,9 @@
     // Certains appareils comptent à partir de 1, d'autres ont une autre échelle.
     const unit = z.min > 1 ? z.min : 1;
     const target = Math.min(z.max, Math.max(z.min, level * unit));
-    return await apply({ zoom: target }) ? Math.max(1, level * unit / target) : level;
+    if (!await apply({ zoom: target })) return level;
+    zoomed = target / unit;
+    return Math.max(1, level * unit / target);
   }
 
   // Relance la mise au point sur le point touché, quand l'appareil le permet.
@@ -104,7 +119,7 @@
   }
 
   // Prend plusieurs images rapprochées et garde la plus nette.
-  async function captureSharpest(video, frame, count = 7) {
+  async function captureSharpest(video, frame, count = 5) {
     let best = null, score = -1;
     for (let i = 0; i < count && stream; i++) {
       const c = captureFrame(video, frame), v = sharpness(c);
@@ -114,18 +129,88 @@
     return best;
   }
 
-  // Découpe exactement ce qui se trouve dans le cadre affiché à l'écran (vidéo en "object-fit: cover").
-  function captureFrame(video, frame) {
+  // Zone du cadre affiché à l'écran, en pixels de la vidéo (affichée en "object-fit: cover").
+  function frameRect(video, frame) {
     const v = video.getBoundingClientRect(), f = frame.getBoundingClientRect();
     const scale = Math.max(v.width / video.videoWidth, v.height / video.videoHeight);
     const offX = (video.videoWidth * scale - v.width) / 2;
     const offY = (video.videoHeight * scale - v.height) / 2;
-    const c = document.createElement('canvas');
-    c.width = Math.round(f.width / scale); c.height = Math.round(f.height / scale);
-    c.getContext('2d').drawImage(video, (f.left - v.left + offX) / scale, (f.top - v.top + offY) / scale,
-      c.width, c.height, 0, 0, c.width, c.height);
+    return { x: (f.left - v.left + offX) / scale, y: (f.top - v.top + offY) / scale, width: f.width / scale, height: f.height / scale };
+  }
+
+  function cut(src, r, maxWidth) {
+    const k = Math.min(1, maxWidth / r.width);
+    const [c, g] = canvasOf(r.width * k, r.height * k);
+    g.drawImage(src, r.x, r.y, r.width, r.height, 0, 0, c.width, c.height);
+    c.native = Math.round(r.width);
     return c;
   }
+  const captureFrame = (video, frame) => cut(video, frameRect(video, frame), CARD_WIDTH);
+
+  const within = (promise, ms) => Promise.race([promise, new Promise((_, ko) => setTimeout(() => ko(new Error('délai')), ms))]);
+
+  // Vraie photo à la définition du capteur, quand le navigateur le permet. Sinon null.
+  async function takeStill() {
+    const t = track();
+    if (!t || !window.ImageCapture || stillFailed) return null;
+    try {
+      const shooter = new ImageCapture(t);
+      const options = {};
+      const caps = shooter.getPhotoCapabilities ? await within(shooter.getPhotoCapabilities(), 1500).catch(() => null) : null;
+      if (caps && caps.imageWidth && caps.imageHeight && caps.imageWidth.max && caps.imageHeight.max) {
+        const k = Math.min(1, PHOTO_SIDE / Math.max(caps.imageWidth.max, caps.imageHeight.max));
+        options.imageWidth = Math.round(caps.imageWidth.max * k);
+        options.imageHeight = Math.round(caps.imageHeight.max * k);
+      }
+      // Le flash ferait des reflets sur les cartes brillantes.
+      if (caps && caps.fillLightMode && caps.fillLightMode.includes('off')) options.fillLightMode = 'off';
+      const blob = await within(shooter.takePhoto(options), 6000)
+        .catch(e => (e.message === 'délai' ? Promise.reject(e) : within(shooter.takePhoto(), 6000)));
+      return await fileToCanvas(blob);
+    } catch {
+      // Inutile de faire attendre à chaque carte : la vidéo suffira jusqu'à la prochaine ouverture de la caméra.
+      stillFailed = true;
+      return null;
+    }
+  }
+
+  function thumbnail(src) {
+    const [c, g] = canvasOf(48, 67, { willReadFrequently: true });
+    g.drawImage(src, 0, 0, c.width, c.height);
+    const p = g.getImageData(0, 0, c.width, c.height).data, gray = new Float32Array(c.width * c.height);
+    for (let i = 0; i < gray.length; i++) gray[i] = p[i * 4] * 0.3 + p[i * 4 + 1] * 0.59 + p[i * 4 + 2] * 0.11;
+    return gray;
+  }
+
+  // La carte telle que cadrée à l'écran : découpée dans la photo si elle correspond et apporte plus de détails,
+  // sinon dans la meilleure image de la vidéo.
+  async function capture(video, frame) {
+    const mine = session;
+    const rect = frameRect(video, frame);
+    const size = { width: video.videoWidth, height: video.videoHeight };
+    const seen = await captureSharpest(video, frame);
+    if (!seen) return null;
+    const photo = await takeStill();
+    // Caméra fermée ou relancée pendant la prise de vue.
+    if (mine !== session) return null;
+    if (photo) {
+      const reference = thumbnail(seen);
+      let best = null, score = 0.7;
+      for (const wider of zoomed > 1.01 ? [1, zoomed] : [1]) {
+        const r = Logic.mapToPhoto(rect, size, photo, wider);
+        const c = cut(photo, r, CARD_WIDTH), v = Logic.correlation(reference, thumbnail(c));
+        if (v > score) { best = c; score = v; }
+      }
+      if (best && best.native > seen.native * 1.1 && sharpness(best) > sharpness(seen) * 0.5) {
+        best.source = 'photo';
+        return best;
+      }
+    }
+    seen.source = 'video';
+    return seen;
+  }
+
+  const resolution = () => { const s = track() ? track().getSettings() : {}; return s.width ? { width: s.width, height: s.height } : null; };
 
   async function fileToCanvas(file) {
     const url = URL.createObjectURL(file);
@@ -133,10 +218,9 @@
       const img = new Image();
       img.src = url;
       await img.decode();
-      const k = Math.min(1, 3000 / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const k = Math.min(1, PHOTO_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+      const [c, g] = canvasOf(img.naturalWidth * k, img.naturalHeight * k);
+      g.drawImage(img, 0, 0, c.width, c.height);
       return c;
     } finally {
       URL.revokeObjectURL(url);
@@ -146,9 +230,7 @@
   // Zone en proportions de la carte, agrandie, en gris contrasté (inversable pour texte clair).
   function region(src, [x, y, w, h], invert) {
     const sw = src.width * w, sh = src.height * h;
-    const c = document.createElement('canvas');
-    c.width = 1400; c.height = Math.max(1, Math.round(1400 * sh / sw));
-    const g = c.getContext('2d', { willReadFrequently: true });
+    const [c, g] = canvasOf(1400, 1400 * sh / sw, { willReadFrequently: true });
     g.drawImage(src, src.width * x, src.height * y, sw, sh, 0, 0, c.width, c.height);
     const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
     let min = 255, max = 0;
@@ -188,5 +270,5 @@
     return { name, numbers: [] };
   }
 
-  window.Scanner = { startCamera, stopCamera, captureSharpest, sharpness, lenses, currentLens, setZoom, refocus, fileToCanvas, read };
+  window.Scanner = { startCamera, stopCamera, capture, captureSharpest, resolution, sharpness, lenses, currentLens, setZoom, refocus, fileToCanvas, read };
 })();

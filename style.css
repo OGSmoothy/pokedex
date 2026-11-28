@@ -173,6 +173,7 @@ h2{margin:0;font-size:1.05rem;font-weight:600;letter-spacing:-.025em}
 .key i.down{background:var(--dot-down);margin-left:6px}
 .note{margin:8px 0 0;font-size:.8rem;color:var(--soft)}
 .note:empty{display:none}
+#quality{margin:-4px 0 12px;text-align:center}
 .values summary{padding:10px 0 0;cursor:pointer;font-size:.82rem;font-weight:500}
 .values div{max-height:220px;overflow:auto}
 table{width:100%;border-collapse:collapse;font-size:.8rem;font-variant-numeric:tabular-nums}
