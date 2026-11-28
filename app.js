@@ -81,7 +81,7 @@
       if (v === view) tab.setAttribute('aria-current', 'page');
       else tab.removeAttribute('aria-current');
     });
-    if (view !== 'scan') stopCam();
+    if (view !== 'scan') { stopCam(); if ($('#crop').open) $('#crop').close(); }
     if (view === 'collection') renderCollection();
     if (view === 'tcg') TCG.show();
     renderHome(true);
@@ -90,20 +90,49 @@
 
   // ---------- Scan ----------
   let busy = false;
-  async function startCam() {
+  // Zoom et objectif choisis sont retenus d'une fois sur l'autre.
+  const remember = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  const recall = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  let zoom = Number(recall('pokedex.zoom')) || 2;
+
+  async function applyZoom(level) {
+    zoom = level;
+    document.querySelectorAll('#zooms button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.zoom) === zoom)));
+    const rest = await Scanner.setZoom(zoom);
+    if (zoom === level) $('#video').style.transform = rest > 1.01 ? 'scale(' + rest + ')' : '';
+  }
+  async function startCam(lens) {
     try {
-      await Scanner.startCamera($('#video'));
+      if (!await Scanner.startCamera($('#video'), lens || recall('pokedex.objectif'))) return;
       $('#camera').classList.add('on');
-      $('#shoot').hidden = false; $('#start').hidden = true;
-      status('Placez la carte dans le cadre, bien à plat et sans reflet.');
+      $('#shoot').hidden = false; $('#start').hidden = true; $('#take').classList.remove('primary', 'full');
+      await applyZoom(zoom);
+      $('#lens').hidden = (await Scanner.lenses()).length < 2;
+      status('Tenez la carte à environ 25 cm. Image floue ? Reculez, touchez l’écran, ou changez d’objectif.');
     } catch (e) {
-      status('Caméra non accessible. Autorisez-la dans le navigateur, ou utilisez « Importer une photo ».');
+      stopCam();
+      status('Caméra non accessible. Autorisez-la dans le navigateur, ou utilisez « Prendre une photo ».');
     }
   }
   function stopCam() {
     Scanner.stopCamera();
     $('#camera').classList.remove('on');
-    $('#shoot').hidden = true; $('#start').hidden = false;
+    $('#shoot').hidden = true; $('#start').hidden = false; $('#take').classList.add('primary', 'full');
+  }
+  async function nextLens() {
+    const list = await Scanner.lenses();
+    if (list.length < 2) return;
+    const next = list[(list.indexOf(Scanner.currentLens()) + 1) % list.length];
+    remember('pokedex.objectif', next);
+    await startCam(next);
+    status('Objectif ' + (list.indexOf(next) + 1) + ' sur ' + list.length + '. Gardez celui qui reste net.');
+  }
+  async function fromFile(input) {
+    const f = input.files[0]; input.value = '';
+    if (!f) return;
+    stopCam();
+    try { Crop.open(await Scanner.fileToCanvas(f), c => { analyse(c); $('#status').scrollIntoView({ block: 'center' }); }); }
+    catch { status('Image non lisible.'); }
   }
 
   async function analyse(canvas) {
@@ -112,7 +141,7 @@
     try {
       const { name, numbers } = await Scanner.read(canvas, status);
       if (!numbers.length) {
-        status('Numéro illisible. Rapprochez-vous, évitez les reflets, ou cherchez par nom ci-dessous.');
+        status('Numéro illisible. Reprenez une photo nette, sans reflet, avec la carte bien dans le cadre, ou cherchez par nom ci-dessous.');
         return;
       }
       status('Recherche de la carte…');
@@ -349,16 +378,23 @@
   $('#sheet').addEventListener('close', () => { sheetToken++; if (tilt) { tilt.destroy(); tilt = null; } });
   $('#tab-scan').onclick = () => show('scan');
   $('#tab-collection').onclick = () => show('collection');
-  $('#start').onclick = startCam;
-  $('#shoot').onclick = () => {
+  $('#start').onclick = () => startCam();
+  $('#shoot').onclick = async () => {
     if (!$('#video').videoWidth) return status('La caméra démarre, réessayez.');
-    analyse(Scanner.captureFrame($('#video'), $('#frame')));
+    if (busy || $('#shoot').disabled) return;
+    $('#shoot').disabled = true; status('Ne bougez plus…');
+    const shot = await Scanner.captureSharpest($('#video'), $('#frame'));
+    $('#shoot').disabled = false;
+    if (shot) analyse(shot);
   };
-  $('#photo').onchange = async e => {
-    const f = e.target.files[0]; e.target.value = '';
-    if (!f) return;
-    try { await analyse(await Scanner.fileToCanvas(f)); } catch { status('Image non lisible.'); }
+  document.querySelectorAll('#zooms button').forEach(b => b.onclick = () => { remember('pokedex.zoom', b.dataset.zoom); applyZoom(Number(b.dataset.zoom)); });
+  $('#lens').onclick = nextLens;
+  $('#video').onclick = async e => {
+    const r = $('#camera').getBoundingClientRect();
+    if (await Scanner.refocus((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)) status('Mise au point…');
   };
+  $('#photo').onchange = e => fromFile(e.target);
+  $('#camera-photo').onchange = e => fromFile(e.target);
   $('#search').onsubmit = async e => {
     e.preventDefault();
     const name = $('#q-name').value.trim(), number = $('#q-number').value.trim();

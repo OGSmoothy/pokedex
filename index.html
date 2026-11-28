@@ -56,12 +56,22 @@
       <video id="video" playsinline muted></video>
       <div id="frame"><i></i></div>
     </div>
+    <div id="cam-tools">
+      <div id="zooms" role="group" aria-label="Zoom">
+        <button type="button" data-zoom="1">1×</button>
+        <button type="button" data-zoom="1.5">1,5×</button>
+        <button type="button" data-zoom="2">2×</button>
+        <button type="button" data-zoom="3">3×</button>
+      </div>
+      <button id="lens" type="button" hidden>Changer d’objectif</button>
+    </div>
     <div class="actions">
-      <button id="start" class="primary" type="button">Activer la caméra</button>
-      <button id="shoot" class="primary" type="button" hidden>Scanner la carte</button>
+      <button id="shoot" class="primary full" type="button" hidden>Scanner la carte</button>
+      <label id="take" class="button primary full">Prendre une photo<input id="camera-photo" type="file" accept="image/*" capture="environment" hidden></label>
+      <button id="start" type="button">Scanner en direct</button>
       <label class="button">Importer une photo<input id="photo" type="file" accept="image/*" hidden></label>
     </div>
-    <p id="status" role="status">Pour une photo importée, cadrez la carte au plus près, bien droite.</p>
+    <p id="status" role="status">« Prendre une photo » ouvre l’appareil de votre téléphone, qui fait la mise au point.</p>
     <form id="search">
       <input id="q-name" placeholder="Nom (ex. Pikachu)" autocomplete="off">
       <input id="q-number" placeholder="N° (ex. 025/165)" autocomplete="off">
@@ -109,6 +119,16 @@
   <button id="tab-collection" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="12" height="14" rx="2.5"/><path d="M8.500 3.500H17A3 3 0 0 1 20 6.500V17"/></svg><span>Collection</span></button>
 </nav>
 <dialog id="sheet"><button id="close" type="button" aria-label="Fermer">×</button><div id="sheet-body"></div></dialog>
+<dialog id="crop" aria-label="Cadrer la carte">
+  <p>Placez la carte dans le cadre : glissez et pincez la photo.</p>
+  <div id="crop-area"><div id="crop-frame"></div></div>
+  <input id="crop-zoom" type="range" min="-0.7" max="1.8" step="0.01" value="0" aria-label="Zoom de la photo">
+  <div class="actions">
+    <button id="crop-ok" class="primary full" type="button">Lire la carte</button>
+    <button id="crop-rotate" type="button">Pivoter</button>
+    <button id="crop-cancel" type="button">Annuler</button>
+  </div>
+</dialog>
 <div id="toast" hidden></div>
 <script src="logic.js"></script>
 <script src="history.js"></script>
@@ -117,6 +137,7 @@
 <script src="home.js"></script>
 <script src="tilt.js"></script>
 <script src="tcg.js"></script>
+<script src="crop.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
