@@ -119,12 +119,23 @@
       <h3>Prix</h3>
       <button class="option" id="refresh" type="button"><span class="icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 3.500v4h-4"/></svg></span><span class="text"><strong id="refresh-label">Actualiser les prix</strong><small id="refresh-info">Jamais actualisés</small></span><span class="go" aria-hidden="true">›</span></button>
     </div>
+    <div class="group" id="cloud">
+      <h3>Sauvegarde en ligne</h3>
+      <button class="option" id="cloud-toggle" type="button" role="switch" aria-checked="false"><span class="icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.960A5.500 5.500 0 0 1 17 9.500a4.250 4.250 0 0 1 0 8.500Z"/></svg></span><span class="text"><strong id="cloud-label">Sauvegarde automatique</strong><small id="cloud-info">Désactivée</small></span><span class="switch" aria-hidden="true"><i></i></span></button>
+      <div id="cloud-key" hidden>
+        <p>Votre clé de sauvegarde. Notez-la quelque part : elle seule permet de retrouver la collection sur un autre téléphone.</p>
+        <code id="cloud-code"></code>
+        <button class="option" id="cloud-copy" type="button"><span class="text"><strong>Copier la clé</strong></span></button>
+      </div>
+      <button class="option" id="cloud-restore" type="button"><span class="icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5"/><path d="m7.500 9.500 4.500-4.500 4.500 4.500"/><path d="M5 20h14"/></svg></span><span class="text"><strong>Retrouver avec une clé</strong><small>Reprendre une sauvegarde en ligne</small></span><span class="go" aria-hidden="true">›</span></button>
+      <p id="cloud-error" hidden></p>
+    </div>
     <div class="group">
       <h3>Mes données</h3>
       <button class="option" id="backup" type="button"><span class="icon coral"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7.500 11 4.500 4.500 4.500-4.500"/><path d="M5 20h14"/></svg></span><span class="text"><strong>Sauvegarder</strong><small>Télécharger un fichier de sauvegarde</small></span><span class="go" aria-hidden="true">›</span></button>
       <label class="option"><span class="icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5"/><path d="m7.500 9.500 4.500-4.500 4.500 4.500"/><path d="M5 20h14"/></svg></span><span class="text"><strong>Restaurer</strong><small>Reprendre un fichier de sauvegarde</small></span><span class="go" aria-hidden="true">›</span><input id="restore" type="file" accept=".json,application/json" hidden></label>
       <button class="option" id="csv" type="button"><span class="icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M4 15h16M10 10v10"/></svg></span><span class="text"><strong>Export tableur</strong><small>Fichier CSV pour Excel ou Google Sheets</small></span><span class="go" aria-hidden="true">›</span></button>
-      <p>Votre collection reste sur cet appareil. Pensez à la sauvegarder de temps en temps.</p>
+      <p>Sans sauvegarde en ligne, votre collection reste sur cet appareil : pensez à la sauvegarder de temps en temps.</p>
     </div>
     <div class="group">
       <h3>À propos</h3>
@@ -156,6 +167,7 @@
 <script src="history.js"></script>
 <script src="secours.js"></script>
 <script src="images.js"></script>
+<script src="sync.js"></script>
 <script src="api.js"></script>
 <script src="scanner.js"></script>
 <script src="home.js"></script>

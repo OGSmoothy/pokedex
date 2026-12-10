@@ -48,6 +48,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify(collection));
       localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      Sync.schedule();
       return true;
     } catch { toast('Enregistrement impossible : stockage plein ou bloqué.'); return false; }
   }
@@ -431,6 +432,7 @@
 
   let progressText = '';
   function renderSettings() {
+    renderCloud();
     $('#refresh').disabled = refreshing || !collection.length;
     $('#refresh').classList.toggle('spin', refreshing);
     $('#refresh-label').textContent = refreshing ? 'Actualisation…' : 'Actualiser les prix';
@@ -484,22 +486,57 @@
       collection.map(c => [c.setName, c.localId, c.name, FINISH[c.finish], c.qty, c.price === null ? '' : c.price.toFixed(2).replace('.', ',')]));
     download('collection.csv', '﻿' + rows.map(r => r.map(Logic.csvCell).join(';')).join('\n'), 'text/csv');
   }
+  // Valide puis applique une sauvegarde (fichier ou en ligne). Renvoie false si elle est refusée.
+  function applyBackup(file_) {
+    // Les sauvegardes de la première version ne contenaient que la liste des cartes.
+    const data = Array.isArray(file_) ? file_ : file_ && file_.collection;
+    const ok = Array.isArray(data) && data.every(c => c && typeof c.id === 'string' && typeof c.name === 'string' && typeof c.setId === 'string' &&
+      typeof c.setName === 'string' && typeof c.localId === 'string' && FINISH[c.finish] && Number.isInteger(c.qty) && c.qty > 0 &&
+      (c.price === null || typeof c.price === 'number'));
+    if (!ok || data.some(c => c.setDate && typeof c.setDate !== 'string')) throw new Error();
+    if (collection.length && !confirm('Remplacer la collection actuelle par cette sauvegarde ?')) return false;
+    collection = data;
+    state = file_.history && History_.valid(file_.history)
+      ? { history: file_.history, market: Number(file_.market) || 0, lastRefresh: 0 }
+      : { history: [], market: 0, lastRefresh: 0 };
+    save(); renderCollection();
+    return true;
+  }
   async function restore(file) {
+    try { if (applyBackup(JSON.parse(await file.text()))) toast('Sauvegarde restaurée.'); }
+    catch { toast('Fichier de sauvegarde non reconnu.'); }
+  }
+
+  // ---------- Sauvegarde en ligne ----------
+  function renderCloud() {
+    const { key, last, error } = Sync.info();
+    $('#cloud-toggle').setAttribute('aria-checked', String(!!key));
+    $('#cloud-info').textContent = !key ? 'Désactivée' :
+      last ? 'Activée · dernière le ' + new Date(last).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) :
+      'Activée · envoi en cours…';
+    $('#cloud-key').hidden = !key;
+    $('#cloud-code').textContent = key ? Sync.format(key) : '';
+    $('#cloud-error').hidden = !error; $('#cloud-error').textContent = error;
+  }
+  async function toggleCloud() {
+    if (Sync.info().key) {
+      if (confirm('Désactiver la sauvegarde en ligne ? La copie déjà envoyée reste en ligne, mais ne sera plus mise à jour.')) Sync.disable();
+    } else Sync.enable();
+    renderCloud();
+  }
+  async function restoreCloud() {
+    const key = Sync.parse(prompt('Collez votre clé de sauvegarde (32 caractères) :'));
+    if (!key) { toast('Clé non reconnue.'); return; }
     try {
-      const file_ = JSON.parse(await file.text());
-      // Les sauvegardes de la première version ne contenaient que la liste des cartes.
-      const data = Array.isArray(file_) ? file_ : file_.collection;
-      const ok = Array.isArray(data) && data.every(c => c && typeof c.id === 'string' && typeof c.name === 'string' && typeof c.setId === 'string' &&
-        typeof c.setName === 'string' && typeof c.localId === 'string' && FINISH[c.finish] && Number.isInteger(c.qty) && c.qty > 0 &&
-        (c.price === null || typeof c.price === 'number'));
-      if (!ok || data.some(c => c.setDate && typeof c.setDate !== 'string')) throw new Error();
-      if (collection.length && !confirm('Remplacer la collection actuelle par cette sauvegarde ?')) return;
-      collection = data;
-      state = file_.history && History_.valid(file_.history)
-        ? { history: file_.history, market: Number(file_.market) || 0, lastRefresh: 0 }
-        : { history: [], market: 0, lastRefresh: 0 };
-      save(); renderCollection(); toast('Sauvegarde restaurée.');
-    } catch { toast('Fichier de sauvegarde non reconnu.'); }
+      const found = await Sync.fetchBackup(key);
+      if (!found) { toast('Aucune sauvegarde pour cette clé.'); return; }
+      if (applyBackup(found.data)) { Sync.adopt(key); renderCloud(); toast('Collection retrouvée.'); }
+    } catch (e) { toast(e.message || 'Sauvegarde non reconnue.'); }
+  }
+  async function copyKey() {
+    const { key } = Sync.info(); if (!key) return;
+    try { await navigator.clipboard.writeText(Sync.format(key)); toast('Clé copiée.'); }
+    catch { toast('Copie impossible : sélectionnez la clé à la main.'); }
   }
 
   // ---------- Branchements ----------
@@ -512,6 +549,9 @@
   $('#tab-collection').onclick = () => show('collection');
   $('#tab-settings').onclick = () => show('settings');
   $('#dark').onclick = toggleTheme;
+  $('#cloud-toggle').onclick = toggleCloud;
+  $('#cloud-restore').onclick = restoreCloud;
+  $('#cloud-copy').onclick = copyKey;
   addEventListener('resize', placeMarker);
   if (document.fonts) document.fonts.ready.then(placeMarker);
   // Toucher le nom de l'application relance son animation.
@@ -562,6 +602,7 @@
   date();
   document.addEventListener('visibilitychange', date);
   setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  Sync.start({ payload: () => collection.length || state.history.length ? { v: 1, collection, history: state.history, market: state.market } : null, onChange: renderCloud });
   if (collection.length && !state.history.length) save();
   show('home');
   autoRefresh();

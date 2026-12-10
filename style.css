@@ -420,3 +420,9 @@ dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
 .qty{gap:4px}.qty button{width:34px;min-height:34px}.qty button.trash{width:34px}
 button.danger{background:var(--down-bg);color:var(--down);font-weight:600}
 #toast .undo{margin-left:12px;padding:4px 12px;min-height:0;border-radius:99px;background:#fff;color:#14131a;font-weight:600}
+
+/* Sauvegarde en ligne */
+#cloud-key{margin:4px 10px 8px}
+#cloud-key p{margin:6px 0}
+#cloud-code{display:block;padding:12px;border-radius:16px;background:var(--well);font:600 .95rem/1.4 ui-monospace,monospace;letter-spacing:.04em;text-align:center;user-select:all;word-break:break-all}
+#cloud-error{color:var(--down)}
