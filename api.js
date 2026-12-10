@@ -110,5 +110,28 @@
     return out;
   }
 
-  window.Api = { card, set, series, findByNumber, search, pool };
+  // Taux dollar → euro (BCE via Frankfurter, sans clé). Sert seulement aux prix TCGplayer ; échec = pas de conversion.
+  let rateCache = null;
+  function rate() {
+    if (!rateCache) {
+      rateCache = (async () => {
+        try {
+          const saved = JSON.parse(localStorage.getItem('classeur.usd.v1'));
+          if (saved && Date.now() - saved.t < 6 * 3600 * 1000) return saved.r;
+        } catch {}
+        try {
+          const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 8000);
+          const r = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR', { signal: ctrl.signal });
+          const v = r.ok && (await r.json()).rates.EUR;
+          if (!(v > 0)) return null;
+          try { localStorage.setItem('classeur.usd.v1', JSON.stringify({ t: Date.now(), r: v })); } catch {}
+          return v;
+        } catch { return null; }
+      })();
+      rateCache.then(v => { if (v === null) rateCache = null; });
+    }
+    return rateCache;
+  }
+
+  window.Api = { card, set, series, findByNumber, search, pool, rate };
 })();

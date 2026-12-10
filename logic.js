@@ -45,9 +45,32 @@
 
   // finish : 'normal', 'holo' ou 'reverse'. Les champs "-holo" servent à la reverse.
   // Pour une carte qui n'existe qu'en holo, le prix principal s'applique.
-  function priceFor(card, finish) {
-    const cm = card && card.pricing && card.pricing.cardmarket;
-    if (!cm) return null;
+  // Prix Cardmarket : fiche principale, sinon version sans tampon (ex. sans « 1re édition »).
+  function cardmarketOf(card) {
+    const top = card.pricing && card.pricing.cardmarket;
+    if (top) return top;
+    const v = (card.variants_detailed || []).find(x => !x.stamp && x.pricing && x.pricing.cardmarket);
+    return v ? v.pricing.cardmarket : null;
+  }
+
+  // Dernier recours : TCGplayer (dollars), converti en euros avec le taux fourni.
+  function tcgplayerPrice(card, finish, rate) {
+    const tp = card.pricing && card.pricing.tcgplayer;
+    if (!tp || !(rate > 0)) return null;
+    const wanted = { normal: ['normal', 'unlimited'], holo: ['holofoil', 'unlimited-holofoil'], reverse: ['reverse-holofoil'] }[finish] || [];
+    const keys = Object.keys(tp).filter(k => tp[k] && typeof tp[k] === 'object' && !k.startsWith('1st-edition'));
+    const k = wanted.find(w => keys.includes(w)) || (finish === 'reverse' ? null : keys[0]);
+    const e = k && tp[k];
+    const market = e && (positive(e.marketPrice) || positive(e.midPrice));
+    if (!market) return null;
+    const eur = x => { const n = positive(x); return n === null ? null : Math.round(n * rate * 100) / 100; };
+    return { value: eur(market), trend: eur(market), low: eur(e.lowPrice), avg30: null, updated: tp.updated || null, source: 'tcgplayer' };
+  }
+
+  // rate : taux dollar → euro (facultatif, sert seulement quand Cardmarket n'a rien).
+  function priceFor(card, finish, rate) {
+    const cm = card && cardmarketOf(card);
+    if (!cm) return card ? tcgplayerPrice(card, finish, rate) : null;
     const pick = suffix => ({
       trend: positive(cm['trend' + suffix]),
       low: positive(cm['low' + suffix]),
@@ -56,9 +79,9 @@
     let p = pick(finish === 'reverse' ? '-holo' : '');
     const empty = x => x.trend === null && x.low === null && x.avg30 === null;
     if (empty(p) && finish === 'holo') p = pick('-holo');
-    if (empty(p)) return null;
+    if (empty(p)) return tcgplayerPrice(card, finish, rate);
     const value = p.trend !== null ? p.trend : (p.avg30 !== null ? p.avg30 : p.low);
-    return { value, trend: p.trend, low: p.low, avg30: p.avg30, updated: cm.updated || null };
+    return { value, trend: p.trend, low: p.low, avg30: p.avg30, updated: cm.updated || null, source: 'cardmarket' };
   }
 
   function finishesOf(card) {

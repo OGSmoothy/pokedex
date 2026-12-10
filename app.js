@@ -28,6 +28,8 @@
 
   window.UI = { el, euro, picture, cardImage, collection: () => collection, open: id => openCard(id) };
   let collection = load();
+  let usd = null; // taux dollar → euro, chargé à la demande
+  Api.rate().then(r => { usd = r; });
   function load() {
     try { const d = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(d) ? d : []; } catch { return []; }
   }
@@ -72,9 +74,10 @@
   }
 
   let toastTimer;
-  function toast(msg) {
+  function toast(msg, undo) {
     const t = $('#toast'); t.textContent = msg; t.hidden = false;
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+    if (undo) t.append(el('button', { type: 'button', className: 'undo', textContent: 'Annuler', onclick: () => { t.hidden = true; undo(); } }));
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, undo ? 6000 : 3500);
   }
   const status = msg => { $('#status').textContent = msg || ''; };
 
@@ -278,6 +281,7 @@
 
   async function openCard(id) {
     const mine = ++sheetToken;
+
     const box = $('#sheet-body');
     if (tilt) { tilt.destroy(); tilt = null; }
     box.replaceChildren(el('p', { textContent: 'Chargement du prix…' }));
@@ -285,6 +289,7 @@
     try {
       const card = await Api.card(id, { fresh: true });
       if (!card) throw new Error('Carte introuvable.');
+      usd = await Api.rate();
       const set = await Api.set(card.set.id).catch(() => null);
       if (mine !== sheetToken || !$('#sheet').open) return;
       const have = collection.filter(c => c.id === card.id);
@@ -299,12 +304,14 @@
       const prices = el('div', { className: 'prices' });
       const draw = () => {
         foil.dataset.kind = Logic.foilFor(card, select.value);
-        const p = Logic.priceFor(card, select.value);
+        const p = Logic.priceFor(card, select.value, usd);
         if (!p) { prices.replaceChildren(el('p', { textContent: 'Prix indisponible pour cette version.' })); return; }
         const row = (k, v) => el('div', {}, el('span', { textContent: k }), el('b', { textContent: euro(v) }));
         const date = p.updated ? new Date(p.updated) : null;
-        prices.replaceChildren(row('Tendance', p.trend), row('Moyenne 30 j', p.avg30), row('Offre la plus basse', p.low),
-          el('small', { textContent: 'Cardmarket' + (date && !isNaN(date) ? ', relevé du ' + date.toLocaleDateString('fr-FR') : '') + '. Indicatif : varie selon l’état et la langue.' }));
+        const when = date && !isNaN(date) ? ', relevé du ' + date.toLocaleDateString('fr-FR') : '';
+        const src = p.source === 'tcgplayer' ? 'TCGplayer (dollars convertis en euros, pas de prix Cardmarket)' : 'Cardmarket';
+        prices.replaceChildren(...[p.trend !== null && row('Tendance', p.trend), p.avg30 !== null && row('Moyenne 30 j', p.avg30), p.low !== null && row('Offre la plus basse', p.low)].filter(Boolean),
+          el('small', { textContent: src + when + '. Indicatif : varie selon l’état et la langue.' }));
       };
       select.onchange = draw; draw();
       const hint = el('p', { className: 'note', textContent: 'Survolez la carte ou faites glisser le pouce dessus.' });
@@ -330,6 +337,8 @@
         prices,
         details(card),
         el('button', { className: 'primary', type: 'button', textContent: 'Ajouter à ma collection', onclick: () => add(card, set, select.value) }),
+        ...have.map(c => el('button', { type: 'button', className: 'danger', textContent: 'Supprimer de ma collection (' + FINISH[c.finish].toLowerCase() + ', ' + c.qty + ' ex.)',
+          onclick: () => { if (removeCard(c)) $('#sheet').close(); } })),
         el('a', { href: 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + encodeURIComponent(card.name), target: '_blank', rel: 'noopener', textContent: 'Vérifier sur Cardmarket' })
       ].filter(Boolean));
       tilt = Tilt.attach(stage);
@@ -342,7 +351,7 @@
 
   function add(card, set, finish) {
     const found = collection.find(x => x.id === card.id && x.finish === finish);
-    const p = Logic.priceFor(card, finish);
+    const p = Logic.priceFor(card, finish, usd);
     if (found) { if (p) setPrice(found, p.value); found.qty++; }
     else collection.push({
       id: card.id, finish, qty: 1, name: card.name, localId: String(card.localId), image: card.image || null,
@@ -354,6 +363,14 @@
   }
 
   // ---------- Collection ----------
+  const trashIcon = () => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '18'); svg.setAttribute('height', '18'); svg.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6');
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+    svg.append(p); return svg;
+  };
   const openSets = new Set();
   function renderCollection() {
     const q = Logic.normName($('#filter').value);
@@ -383,7 +400,8 @@
           el('div', { className: 'qty' },
             el('button', { type: 'button', textContent: '−', ariaLabel: 'Retirer un exemplaire', onclick: () => change(c, -1) }),
             el('span', { textContent: c.qty }),
-            el('button', { type: 'button', textContent: '+', ariaLabel: 'Ajouter un exemplaire', onclick: () => change(c, 1) })))));
+            el('button', { type: 'button', textContent: '+', ariaLabel: 'Ajouter un exemplaire', onclick: () => change(c, 1) }),
+            el('button', { type: 'button', className: 'trash', ariaLabel: 'Supprimer ' + c.name + ' de la collection', onclick: () => removeCard(c) }, trashIcon())))));
       d.dataset.key = 'edition-' + s.setId;
       d.ontoggle = () => d.open ? openSets.add(s.setId) : openSets.delete(s.setId);
       return d;
@@ -391,12 +409,24 @@
     if (!items.length) $('#sets').append(el('p', { textContent: collection.length ? 'Aucun résultat.' : 'Votre collection est vide. Scannez une première carte.' }));
   }
 
-  function change(c, delta) {
-    if (c.qty + delta <= 0) {
-      if (!confirm('Retirer « ' + c.name + ' » de la collection ?')) return;
-      collection = collection.filter(x => x !== c);
-    } else c.qty += delta;
+  // Supprime toutes les copies d'une version ; « Annuler » la remet à sa place.
+  function removeCard(c) {
+    if (!confirm('Supprimer « ' + c.name + ' » (' + FINISH[c.finish].toLowerCase() + ', ' + c.qty + ' ex.) de la collection ?')) return false;
+    const at = collection.indexOf(c);
+    if (at < 0) return false;
+    collection.splice(at, 1);
     save(); renderCollection();
+    toast(c.name + ' supprimée.', () => {
+      if (collection.includes(c)) return;
+      collection.splice(Math.min(at, collection.length), 0, c);
+      save(); renderCollection();
+    });
+    return true;
+  }
+
+  function change(c, delta) {
+    if (c.qty + delta <= 0) removeCard(c);
+    else { c.qty += delta; save(); renderCollection(); }
   }
 
   let progressText = '';
@@ -417,13 +447,14 @@
     progressText = 'Prix 0/' + collection.length;
     renderSettings();
     renderHome(false);
+    usd = await Api.rate();
     let done = 0, updated = 0, failed = 0;
     const items = [...collection];
     await Api.pool(items, 4, async c => {
       try {
         const fresh = await Api.card(c.id, { fresh: true });
         if (fresh && fresh.image && !c.image) c.image = fresh.image;
-        const p = Logic.priceFor(fresh, c.finish);
+        const p = Logic.priceFor(fresh, c.finish, usd);
         if (!p) failed++;
         else if (collection.includes(c)) { setPrice(c, p.value); updated++; }
       } catch { failed++; }
