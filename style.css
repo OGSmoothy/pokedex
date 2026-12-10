@@ -426,3 +426,23 @@ button.danger{background:var(--down-bg);color:var(--down);font-weight:600}
 #cloud-key p{margin:6px 0}
 #cloud-code{display:block;padding:12px;border-radius:16px;background:var(--well);font:600 .95rem/1.4 ui-monospace,monospace;letter-spacing:.04em;text-align:center;user-select:all;word-break:break-all}
 #cloud-error{color:var(--down)}
+
+/* Lancement */
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);overflow:hidden;transition:opacity .45s ease,transform .45s ease}
+#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#splash .glow{position:absolute;inset:-20%;background:radial-gradient(40% 32% at 22% 24%,#46d4ff66,#0000),radial-gradient(42% 34% at 80% 70%,#e03ea855,#0000),radial-gradient(50% 40% at 60% 20%,#7444ee40,#0000);animation:sp-glow 2.4s ease-out both}
+#splash .stage{position:relative;display:grid;justify-items:center;gap:26px;width:min(70vw,320px)}
+#splash .ball{width:min(38vw,150px);overflow:visible;animation:sp-drop .75s cubic-bezier(.3,1.5,.5,1) both,sp-wobble .5s ease-in-out .8s both;filter:drop-shadow(0 14px 22px #3b1f9a55)}
+#splash .lid{transform-origin:4px 60px;transform-box:view-box;animation:sp-lid .5s cubic-bezier(.3,1.4,.5,1) 1.25s both}
+#splash .shadow{position:absolute;top:calc(min(38vw,150px) + 4px);width:min(30vw,115px);height:14px;border-radius:50%;background:#1b1a4a40;filter:blur(6px);animation:sp-shadow .75s ease-out both}
+#splash .burst{position:absolute;top:calc(min(38vw,150px)/2);left:50%;width:min(38vw,150px);aspect-ratio:1;margin:calc(min(38vw,150px)/-2) 0 0 calc(min(38vw,150px)/-2);border-radius:50%;background:radial-gradient(circle,#fff 0,#9be7ff 28%,#b79bff 52%,#ff9fd200 72%);opacity:0;animation:sp-burst .8s ease-out 1.28s forwards}
+#splash .word{width:100%;opacity:0;animation:sp-word .6s cubic-bezier(.2,.9,.3,1) 1.45s both}
+@keyframes sp-drop{0%{transform:translateY(-55vh) rotate(-200deg) scale(.7);opacity:0}30%{opacity:1}100%{transform:none}}
+@keyframes sp-wobble{0%,100%{transform:none}25%{transform:rotate(-9deg)}60%{transform:rotate(7deg)}}
+@keyframes sp-lid{to{transform:rotate(-38deg) translateY(-10px)}}
+@keyframes sp-shadow{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes sp-burst{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(7)}}
+@keyframes sp-word{from{opacity:0;transform:translateY(14px) scale(.94);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes sp-glow{from{opacity:0}35%{opacity:1}}
+:root[data-theme=dark] #splash .glow{background:radial-gradient(40% 32% at 22% 24%,#46d4ff40,#0000),radial-gradient(42% 34% at 80% 70%,#e03ea833,#0000),radial-gradient(50% 40% at 60% 20%,#7444ee59,#0000)}
+:root[data-theme=dark] #splash .shadow{background:#0008}
