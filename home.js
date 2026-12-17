@@ -123,13 +123,19 @@
     for (const c of list) { if (!sets.has(c.setId)) sets.set(c.setId, []); sets.get(c.setId).push(c); }
     $('#editions').textContent = sets.size;
 
-    const best = list.filter(c => c.price !== null).sort((a, b) => b.price - a.price)[0];
-    const star = $('#best');
-    star.disabled = !best;
-    star.onclick = best ? () => data.open(best.id) : null;
-    star.replaceChildren(UI.el('small', { textContent: 'Carte la plus cotée' }),
-      ...(best ? [UI.el('div', { className: 'holo' }, UI.picture(best, best.name)), UI.el('strong', { textContent: best.name }), UI.el('b', { textContent: UI.euro(best.price) })]
-        : [UI.el('div', { className: 'holo' }, UI.el('div', { className: 'noimg', textContent: '?' })), UI.el('span', { textContent: 'Aucune pour le moment' })]));
+    // Les trois cartes les plus chères (une seule fois par carte, quelle que soit la version).
+    const seen = new Set(), best = [];
+    for (const c of list.filter(c => c.price !== null).sort((a, b) => b.price - a.price)) {
+      if (!seen.has(c.id)) { seen.add(c.id); best.push(c); }
+      if (best.length === 3) break;
+    }
+    $('#best-list').replaceChildren(...(best.length ? best.map((c, i) => UI.el('li', {},
+      UI.el('button', { type: 'button', className: 'top-card', ariaLabel: (i + 1) + 'e : ' + c.name + ', ' + UI.euro(c.price), onclick: () => data.open(c.id) },
+        UI.el('span', { className: 'rank', ariaHidden: 'true', textContent: i + 1 }),
+        UI.el('span', { className: 'holo' }, UI.picture(c, c.name)),
+        UI.el('strong', { textContent: c.name }),
+        UI.el('b', { textContent: UI.euro(c.price) })))) :
+      [UI.el('li', { className: 'none' }, UI.el('span', { textContent: 'Vos cartes les plus précieuses apparaîtront ici.' }))]));
 
     const top = [...sets.values()].map(l => ({ name: l[0].setName, value: value(l) })).sort((a, b) => b.value - a.value).slice(0, 4);
     const max = top.length ? top[0].value || 1 : 1;
