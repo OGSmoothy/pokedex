@@ -5,6 +5,8 @@ Application web mobile pour scanner des cartes Pokémon, les classer par éditio
 Données : [TCGdex](https://tcgdex.dev), en français puis en anglais pour compléter. Prix indicatifs : Cardmarket (fiche principale, puis version sans tampon) ; à défaut TCGplayer en dollars, converti en euros avec le taux de la BCE ([Frankfurter](https://frankfurter.dev), sans clé). La carte indique alors la source.
 
 Visuels : TCGdex, avec en dernier recours images.pokemontcg.io (service en fin de vie : l'API Pokémon TCG ferme le 1er mars 2027, ces images peuvent donc disparaître). La table `secours.js` se régénère avec `outils/visuels.py`.
-La collection est enregistrée uniquement sur l'appareil.
+La collection est enregistrée sur l'appareil, avec en option une sauvegarde en ligne automatique (Supabase, sans compte).
+
+Confort d'usage : variations de prix ▲ ▼ par carte (historique des relevés conservé carte par carte), « Mouvements de la semaine » sur l'accueil, tri de la collection (édition, valeur, récentes, variation), sélection multiple (bouton ou appui long), envies avec budget maximum, courbe de prix sur la fiche, taille du texte et contraste réglables.
 
 Projet personnel non officiel, sans lien avec Nintendo ni The Pokémon Company.

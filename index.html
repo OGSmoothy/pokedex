@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e4f2ff">
-<script>try{if(localStorage.getItem('pokedex.theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0f1030'}}catch(e){}</script>
+<script>try{var d=document.documentElement,g=function(k){return localStorage.getItem(k)};if(g('pokedex.theme')==='dark'){d.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0f1030'}if(g('pokedex.texte')==='l'||g('pokedex.texte')==='xl')d.dataset.text=g('pokedex.texte');if(g('pokedex.contraste')==='1')d.dataset.contrast='high'}catch(e){}</script>
 <meta name="apple-mobile-web-app-title" content="Pokédex">
 <title>Pokédex</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -44,6 +44,7 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
       <p id="total">0,00 €</p>
       <span id="delta" class="pill"></span>
       <p id="updated" role="status"></p>
+      <button id="save-chip" class="save-chip" type="button"></button>
     </article>
     <article class="panel mesh sky stat">
       <span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="11" height="15" rx="2.5"/><path d="M9 3h8a2.5 2.5 0 0 1 2.5 2.500V17"/></svg></span>
@@ -64,6 +65,10 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
       <p id="market" class="note"></p>
       <details class="values"><summary>Voir les valeurs</summary>
         <div><table><thead><tr><th>Date</th><th>Cartes</th><th>Valeur</th></tr></thead><tbody id="table"></tbody></table></div></details>
+    </article>
+    <article class="panel wide" id="movers">
+      <div class="head"><h2>Mouvements de la semaine</h2></div>
+      <div id="movers-list"></div>
     </article>
     <button id="best" class="panel" type="button"></button>
     <button id="go-scan" class="panel scan-card" type="button"><span class="holo-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></span><strong>Scanner une carte</strong><span>Visez, elle se range</span></button>
@@ -124,15 +129,44 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
 
   <section id="view-collection" hidden>
     <h2 class="title"><span>Vos cartes,</span> classées par édition.</h2>
-    <p id="summary" class="panel mesh violet"></p>
-    <input id="filter" type="search" placeholder="Filtrer par carte ou édition">
-    <div id="sets"></div>
+    <div id="col-tabs" class="segmented" role="group" aria-label="Collection ou envies">
+      <button type="button" data-pane="cards" aria-pressed="true">Mes cartes</button>
+      <button type="button" data-pane="wish" aria-pressed="false">Envies <b id="wish-count" hidden></b></button>
+    </div>
+    <div id="pane-cards">
+      <p id="summary" class="panel mesh violet"></p>
+      <div class="searchbar">
+        <input id="filter" type="search" placeholder="Filtrer par carte ou édition" aria-label="Filtrer par carte ou édition">
+        <button id="select-toggle" type="button" aria-pressed="false">Sélectionner</button>
+      </div>
+      <div id="sorts" class="segmented chips" role="group" aria-label="Trier les cartes">
+        <button type="button" data-sort="edition" aria-pressed="true">Éditions</button>
+        <button type="button" data-sort="valeur" aria-pressed="false">Valeur</button>
+        <button type="button" data-sort="recent" aria-pressed="false">Récentes</button>
+        <button type="button" data-sort="variation" aria-pressed="false">Variation</button>
+      </div>
+      <div id="sets"></div>
+    </div>
+    <div id="pane-wish" hidden>
+      <p id="wish-summary" class="panel mesh sky"></p>
+      <div id="wish-list"></div>
+    </div>
   </section>
   <section id="view-settings" hidden>
     <h2 class="title"><span>Réglages,</span> à votre façon.</h2>
     <div class="group">
       <h3>Apparence</h3>
       <button class="option" id="dark" type="button" role="switch" aria-checked="false"><span class="icon violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></svg></span><span class="text"><strong>Mode sombre</strong><small>Un fond foncé, plus doux le soir</small></span><span class="switch" aria-hidden="true"><i></i></span></button>
+    </div>
+    <div class="group">
+      <h3>Accessibilité</h3>
+      <div class="option static"><span class="icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 9.500 5 15 19M6 14.500h7M17 19l2.500-6 2.500 6M17.800 17.500h3.400"/></svg></span><span class="text"><strong>Taille du texte</strong><small>Agrandit les textes de toute l’application</small></span></div>
+      <div id="text-size" class="segmented" role="group" aria-label="Taille du texte">
+        <button type="button" data-size="m" aria-pressed="true">Normal</button>
+        <button type="button" data-size="l" aria-pressed="false">Grand</button>
+        <button type="button" data-size="xl" aria-pressed="false">Très grand</button>
+      </div>
+      <button class="option" id="contrast" type="button" role="switch" aria-checked="false"><span class="icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></span><span class="text"><strong>Contraste renforcé</strong><small>Textes plus foncés et contours plus nets</small></span><span class="switch" aria-hidden="true"><i></i></span></button>
     </div>
     <div class="group">
       <h3>Prix</h3>
@@ -170,7 +204,13 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
   <button id="tab-collection" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="12" height="14" rx="2.5"/><path d="M8.500 3.500H17A3 3 0 0 1 20 6.500V17"/></svg><span>Collection</span></button>
   <button id="tab-settings" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.22 5.02L10.60 2.71L13.40 2.71L13.78 5.02L15.67 5.81L17.58 4.43L19.57 6.42L18.19 8.33L18.98 10.22L21.29 10.60L21.29 13.40L18.98 13.78L18.19 15.67L19.57 17.58L17.58 19.57L15.67 18.19L13.78 18.98L13.40 21.29L10.60 21.29L10.22 18.98L8.33 18.19L6.42 19.57L4.43 17.58L5.81 15.67L5.02 13.78L2.71 13.40L2.71 10.60L5.02 10.22L5.81 8.33L4.43 6.42L6.42 4.43L8.33 5.81Z"/><circle cx="12" cy="12" r="3.100"/></svg><span>Réglages</span></button>
 </nav>
-<dialog id="sheet"><button id="close" type="button" aria-label="Fermer">×</button><div id="sheet-body"></div></dialog>
+<div id="selbar" hidden role="toolbar" aria-label="Sélection">
+  <span id="sel-count" role="status"></span>
+  <button id="sel-all" type="button">Tout</button>
+  <button id="sel-del" type="button" class="danger">Supprimer</button>
+  <button id="sel-cancel" type="button">Fin</button>
+</div>
+<dialog id="sheet"><button id="close" type="button" aria-label="Fermer">×</button><div id="sheet-body"></div><div id="sheet-actions" hidden></div></dialog>
 <dialog id="crop" aria-label="Cadrer la carte">
   <p>Placez la carte dans le cadre : glissez et pincez la photo.</p>
   <div id="crop-area"><div id="crop-frame"></div></div>

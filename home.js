@@ -137,7 +137,29 @@
       const bar = UI.el('i'); bar.style.width = Math.max(3, s.value / max * 100) + '%';
       return UI.el('li', {}, UI.el('div', {}, UI.el('span', { textContent: s.name }), UI.el('b', { textContent: UI.euro(s.value) })), UI.el('span', { className: 'meter', ariaHidden: 'true' }, bar));
     }) : [UI.el('li', {}, UI.el('span', { textContent: 'Vos éditions apparaîtront ici.' }))]));
+    drawMovers(list, data.open);
     drawChart(animate);
+  }
+
+  // Les plus fortes hausses et baisses des 7 derniers jours, avec le visuel de la carte.
+  function drawMovers(list, open) {
+    const box = $('#movers-list');
+    const m = Logic.movers(list, Date.now(), 7, 3);
+    if (!m.up.length && !m.down.length) {
+      box.replaceChildren(UI.el('p', { className: 'note', textContent: list.length
+        ? 'Pas encore de variation : les prix sont comparés à ceux d’il y a 7 jours et se mettent à jour automatiquement.'
+        : 'Vos hausses et baisses de la semaine apparaîtront ici.' }));
+      return;
+    }
+    const item = x => UI.el('li', {}, UI.el('button', { type: 'button', className: 'mover', onclick: () => open(x.card.id) },
+      UI.el('span', { className: 'thumb' }, UI.picture(x.card, x.card.name)),
+      UI.el('span', { className: 'who' }, UI.el('strong', { textContent: x.card.name }), UI.el('small', { textContent: x.card.setName })),
+      UI.el('span', { className: 'now' }, UI.el('b', { textContent: UI.euro(x.card.price) }), UI.chg(x))));
+    const group = (title, cls, rows) => rows.length ? UI.el('section', { className: 'movers ' + cls },
+      UI.el('h3', { textContent: title }), UI.el('ul', {}, ...rows.map(item))) : null;
+    const total = UI.el('p', { className: 'pill ' + (m.total > 0 ? 'up' : m.total < 0 ? 'down' : ''),
+      textContent: 'Impact sur la collection : ' + signed(m.total) });
+    box.replaceChildren(...[total, group('En hausse', 'up', m.up), group('En baisse', 'down', m.down)].filter(Boolean));
   }
 
   document.querySelectorAll('#ranges button').forEach(b => b.onclick = () => {

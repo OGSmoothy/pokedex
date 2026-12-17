@@ -176,7 +176,77 @@
     return mergeLists(list, en, (s, seen) => !seen.has(s.id + '-fr') && !isPocket(s.id));
   }
 
-  const api = { isPocket, mergeLists, mergeSet, mergeSets, mapToPhoto, correlation, parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
+  // ---------- Suivi des prix, tris, envies ----------
+  const DAY = 86400000;
+  const round2 = x => Math.round(x * 100) / 100;
+
+  // Historique d'une carte : [[date, prix], …]. Un point seulement si le prix change
+  // ou si le dernier a plus de 20 h ; 90 points au plus.
+  function recordPrice(hist, t, v) {
+    const h = Array.isArray(hist) ? hist.slice() : [];
+    if (!(v > 0)) return h;
+    const last = h[h.length - 1];
+    if (last && last[1] === v && t - last[0] < 20 * 3600000) return h;
+    h.push([t, v]);
+    return h.length > 90 ? h.slice(h.length - 90) : h;
+  }
+
+  // Variation du prix d'une carte sur `days` jours : { value, percent } ou null.
+  function deltaOf(c, now, days) {
+    const h = c && c.hist;
+    if (!h || h.length < 2 || !(c.price > 0)) return null;
+    const limit = now - (days || 7) * DAY;
+    let base = null;
+    for (const p of h) if (p[0] <= limit) base = p;
+    // Historique plus court que la période : on part du premier relevé, s'il date d'au moins une heure.
+    if (!base) base = h[0][0] < now - 3600000 ? h[0] : null;
+    if (!base || !(base[1] > 0)) return null;
+    const value = round2(c.price - base[1]);
+    if (Math.abs(value) < 0.005) return null;
+    return { value, percent: value / base[1] * 100, from: base[0] };
+  }
+
+  // Plus fortes hausses et baisses (par impact en euros, quantité comprise).
+  function movers(list, now, days, size) {
+    const items = [];
+    for (const c of list) { const d = deltaOf(c, now, days); if (d) items.push({ card: c, ...d, impact: d.value * (c.qty || 1) }); }
+    const n = size || 3;
+    return {
+      up: items.filter(x => x.value > 0).sort((a, b) => b.impact - a.impact).slice(0, n),
+      down: items.filter(x => x.value < 0).sort((a, b) => a.impact - b.impact).slice(0, n),
+      total: round2(items.reduce((s, x) => s + x.impact, 0))
+    };
+  }
+
+  // Tri à plat de la collection : 'valeur', 'recent' ou 'variation'.
+  function sortCards(list, mode, now) {
+    const out = list.slice();
+    const worth = c => (c.price || 0) * c.qty;
+    if (mode === 'valeur') out.sort((a, b) => worth(b) - worth(a) || a.name.localeCompare(b.name, 'fr'));
+    else if (mode === 'recent') out.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0) || a.name.localeCompare(b.name, 'fr'));
+    else if (mode === 'variation') {
+      const move = c => { const d = deltaOf(c, now, 7); return d ? Math.abs(d.value) * c.qty : -1; };
+      out.sort((a, b) => move(b) - move(a) || a.name.localeCompare(b.name, 'fr'));
+    }
+    return out;
+  }
+
+  // Raretés qui méritent une petite fête à l'ajout.
+  const isRare = rarity => /ultra|illustration|secr|hyper|double|magnifique|chromatique|shiny|arcenciel|radieu|amazing|incroyable|vmax|vstar|fullart|legende/.test(normName(rarity));
+
+  // Une envie est « atteinte » quand son prix passe sous le budget fixé.
+  const wishHit = w => !!w && typeof w.target === 'number' && w.target > 0 && typeof w.price === 'number' && w.price <= w.target;
+
+  // « il y a 2 min », « il y a 3 h »…
+  function ago(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    if (s < 45) return 'à l’instant';
+    if (s < 3600) return 'il y a ' + Math.max(1, Math.round(s / 60)) + ' min';
+    if (s < 86400) return 'il y a ' + Math.round(s / 3600) + ' h';
+    return 'il y a ' + Math.round(s / 86400) + ' j';
+  }
+
+  const api = { recordPrice, deltaOf, movers, sortCards, isRare, wishHit, ago, isPocket, mergeLists, mergeSet, mergeSets, mapToPhoto, correlation, parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);

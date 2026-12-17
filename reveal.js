@@ -1,7 +1,7 @@
 // Les éléments apparaissent en rebondissant au fil du défilement.
 (function () {
   'use strict';
-  const TARGETS = '.title, .bento > .panel, #tcg-filter, .serie > h2, .set-tile, #set-head, #set-filters, .card-cell, #summary, #filter, #sets > *, #results > *, .group';
+  const TARGETS = '.title, .bento > .panel, #tcg-filter, .serie > h2, .set-tile, #set-head, #set-filters, .card-cell, #summary, #filter, #sets > *, #results > *, .group, #wish-summary, #wish-list > *';
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   if (!('IntersectionObserver' in window)) { window.Reveal = { replay() {} }; return; }
   // Éléments déjà montrés : un nouvel affichage de la même liste ne les fait pas rejouer.

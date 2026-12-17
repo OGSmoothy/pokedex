@@ -26,8 +26,45 @@
   const picture = (card, alt) => cardImage(card, { alt: alt || '' },
     () => el('div', { className: 'noimg', textContent: alt || 'Sans image' }));
 
-  window.UI = { el, euro, picture, cardImage, collection: () => collection, open: id => openCard(id) };
+  // Pastille de variation de prix : ▲ vert ou ▼ rouge avec le pourcentage.
+  const pct = x => Math.abs(x).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
+  function chg(d, days) {
+    if (!d) return null;
+    const up = d.value > 0;
+    return el('i', { className: 'chg ' + (up ? 'up' : 'down'), textContent: (up ? '▲ +' : '▼ −') + pct(d.percent),
+      ariaLabel: (up ? 'Hausse' : 'Baisse') + ' de ' + pct(d.percent) + ' sur ' + (days || 7) + ' jours' });
+  }
+  // Petit état vide illustré : une sphère holographique, un titre, une phrase et, au besoin, un bouton.
+  function emptyState(icon, title, text, label, action) {
+    return el('div', { className: 'empty-state' },
+      el('span', { className: 'holo-orb', ariaHidden: 'true' }, svgIcon(icon)),
+      el('strong', { textContent: title }), el('p', { textContent: text }),
+      label ? el('button', { type: 'button', className: 'primary', textContent: label, onclick: action }) : null);
+  }
+  function svgIcon(d, size) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    if (size) { svg.setAttribute('width', size); svg.setAttribute('height', size); }
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2');
+    p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+    svg.append(p); return svg;
+  }
+  const ICON = {
+    scan: 'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10',
+    heart: 'M12 20s-7.500-4.600-7.500-10.300A4.200 4.200 0 0 1 12 7.200a4.200 4.200 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20Z',
+    search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4',
+    trash: 'M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6'
+  };
+
+  window.UI = { el, euro, picture, cardImage, chg, collection: () => collection, open: id => openCard(id) };
   let collection = load();
+  const WISH_KEY = 'pokedex.envies.v1';
+  const validWish = w => w && typeof w.id === 'string' && typeof w.name === 'string' && typeof w.setId === 'string' && FINISH[w.finish];
+  let wish = loadWish();
+  function loadWish() {
+    try { const d = JSON.parse(localStorage.getItem(WISH_KEY)); return Array.isArray(d) ? d.filter(validWish) : []; } catch { return []; }
+  }
   let usd = null; // taux dollar → euro, chargé à la demande
   Api.rate().then(r => { usd = r; });
   function load() {
@@ -48,6 +85,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify(collection));
       localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      localStorage.setItem(WISH_KEY, JSON.stringify(wish));
       Sync.schedule();
       return true;
     } catch { toast('Enregistrement impossible : stockage plein ou bloqué.'); return false; }
@@ -62,6 +100,10 @@
     const ok = persist();
     renderHome(false);
     renderSettings();
+    renderSaveChip();
+    renderTabDot();
+    renderWishCount();
+    if (view === 'collection' && pane === 'wish') renderWish();
     if (view === 'tcg') TCG.refresh();
     return ok;
   }
@@ -71,7 +113,15 @@
   // Seul l'écart entre deux prix connus compte comme variation du marché.
   function setPrice(c, value) {
     if (c.price !== null) state.market += (value - c.price) * c.qty;
+    track(c, value);
     c.price = value; c.priceDate = new Date().toISOString();
+  }
+  // Historique de prix d'une carte (collection ou envie) : sert aux ▲ ▼ et à la courbe de la fiche.
+  function track(item, value) {
+    const now = Date.now();
+    // Les cartes ajoutées avant ce suivi démarrent avec leur dernier prix connu.
+    if (!item.hist && item.price > 0) item.hist = [[Date.parse(item.priceDate) || now - 86400000, item.price]];
+    item.hist = Logic.recordPrice(item.hist, now, value);
   }
 
   let toastTimer;
@@ -103,7 +153,9 @@
       else tab.removeAttribute('aria-current');
     });
     if (view !== 'scan') { stopCam(); if ($('#crop').open) $('#crop').close(); }
-    if (view === 'collection') renderCollection();
+    if (view !== 'collection' && selecting) { selecting = false; picked.clear(); $('#select-toggle').setAttribute('aria-pressed', 'false'); $('#select-toggle').textContent = 'Sélectionner'; }
+    if (view === 'collection') { renderCollection(); renderWish(); }
+    updateSelbar();
     if (view === 'tcg') TCG.show();
     renderHome(true);
     renderSettings();
@@ -127,14 +179,26 @@
     else setTheme(theme);
   }
 
+  function setTextSize(size) {
+    if (size === 'm') delete document.documentElement.dataset.text; else document.documentElement.dataset.text = size;
+    document.querySelectorAll('#text-size button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === size)));
+    requestAnimationFrame(placeMarker);
+  }
+  function setContrast(on) {
+    if (on) document.documentElement.dataset.contrast = 'high'; else delete document.documentElement.dataset.contrast;
+    $('#contrast').setAttribute('aria-checked', String(on));
+  }
+
   // ---------- Petites joies ----------
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  function burst() {
+  function burst(big) {
+    try { if (navigator.vibrate) navigator.vibrate(big ? [18, 40, 28] : 12); } catch {}
     if (calm.matches) return;
     const colors = ['#63d2ff', '#7a74ff', '#c35ff0', '#ff8fc8', '#ffd59c'];
     const box = el('div', { className: 'burst', ariaHidden: 'true' });
-    for (let i = 0; i < 22; i++) {
-      const dot = el('i'), angle = i / 22 * Math.PI * 2, far = 70 + (i % 3) * 38;
+    const n = big ? 46 : 22;
+    for (let i = 0; i < n; i++) {
+      const dot = el('i'), angle = i / n * Math.PI * 2, far = (big ? 90 : 70) + (i % 3) * (big ? 54 : 38);
       dot.style.setProperty('--x', Math.round(Math.cos(angle) * far * 1.5) + 'px');
       dot.style.setProperty('--y', Math.round(Math.sin(angle) * far - 60) + 'px');
       dot.style.background = colors[i % colors.length];
@@ -285,6 +349,7 @@
 
     const box = $('#sheet-body');
     if (tilt) { tilt.destroy(); tilt = null; }
+    clearActions();
     box.replaceChildren(el('p', { textContent: 'Chargement du prix…' }));
     if (!$('#sheet').open) $('#sheet').showModal();
     try {
@@ -311,7 +376,10 @@
         const date = p.updated ? new Date(p.updated) : null;
         const when = date && !isNaN(date) ? ', relevé du ' + date.toLocaleDateString('fr-FR') : '';
         const src = p.source === 'tcgplayer' ? 'TCGplayer (dollars convertis en euros, pas de prix Cardmarket)' : 'Cardmarket';
-        prices.replaceChildren(...[p.trend !== null && row('Tendance', p.trend), p.avg30 !== null && row('Moyenne 30 j', p.avg30), p.low !== null && row('Offre la plus basse', p.low)].filter(Boolean),
+        // Courbe et variation : seulement pour une carte déjà suivie (collection ou envies).
+        const hist = histFor(card.id, select.value);
+        const trendBox = hist && hist.length > 1 ? trendView(hist, p.value) : null;
+        prices.replaceChildren(...[p.trend !== null && row('Tendance', p.trend), trendBox, p.avg30 !== null && row('Moyenne 30 j', p.avg30), p.low !== null && row('Offre la plus basse', p.low)].filter(Boolean),
           el('small', { textContent: src + when + '. Indicatif : varie selon l’état et la langue.' }));
       };
       select.onchange = draw; draw();
@@ -334,20 +402,60 @@
         el('h2', { textContent: card.name }),
         el('p', { textContent: (set ? set.name : card.set.name) + ' · ' + card.localId + '/' + ((card.set.cardCount || {}).official || '?') }),
         el('p', { className: 'pill ' + (have.length ? 'up' : ''), textContent: have.length ? 'Dans ma collection : ' + have.map(c => c.qty + ' × ' + FINISH[c.finish].toLowerCase()).join(', ') : 'Pas encore dans ma collection' }),
-        el('label', {}, 'Version ', select),
         prices,
+        el('label', {}, 'Version ', select),
         details(card),
-        el('button', { className: 'primary', type: 'button', textContent: 'Ajouter à ma collection', onclick: () => add(card, set, select.value) }),
         ...have.map(c => el('button', { type: 'button', className: 'danger', textContent: 'Supprimer de ma collection (' + FINISH[c.finish].toLowerCase() + ', ' + c.qty + ' ex.)',
           onclick: () => { if (removeCard(c)) $('#sheet').close(); } })),
         el('a', { href: 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + encodeURIComponent(card.name), target: '_blank', rel: 'noopener', textContent: 'Vérifier sur Cardmarket' })
       ].filter(Boolean));
+      showActions(card, set, select);
       tilt = Tilt.attach(stage);
       if (touch && tilt.wanted) startGyro();
       box.scrollTop = 0;
     } catch (e) {
       if (mine === sheetToken) box.replaceChildren(el('p', { textContent: e.message }));
     }
+  }
+
+  // Relevés de prix connus pour cette carte et cette version (collection d'abord, puis envies).
+  function histFor(id, finish) {
+    const it = collection.find(c => c.id === id && c.finish === finish) || wish.find(w => w.id === id && w.finish === finish);
+    return it && it.hist;
+  }
+  // Courbe du prix de la carte et variation depuis le premier relevé.
+  function trendView(hist, price) {
+    const pts = hist.filter(p => p[1] > 0);
+    if (pts.length < 2) return null;
+    const W = 300, H = 64, P = 5, t0 = pts[0][0], t1 = pts[pts.length - 1][0], vs = pts.map(p => p[1]);
+    let lo = Math.min(...vs), hi = Math.max(...vs);
+    if (hi === lo) { hi += 1; lo -= 1; }
+    const x = t => P + (t1 === t0 ? 0 : (t - t0) / (t1 - t0)) * (W - 2 * P);
+    const y = v => H - P - (v - lo) / (hi - lo) * (H - 2 * P);
+    const NS = 'http://www.w3.org/2000/svg';
+    const node = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('');
+    const d = Logic.deltaOf({ price, hist: pts }, Date.now(), 3650);
+    const svg = node('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'spark ' + (d ? (d.value > 0 ? 'up' : 'down') : ''), role: 'img',
+      'aria-label': 'Évolution du prix depuis le ' + new Date(t0).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) });
+    svg.append(node('path', { class: 'area', d: line + 'L' + x(t1).toFixed(1) + ' ' + H + 'L' + x(t0).toFixed(1) + ' ' + H + 'Z' }),
+      node('path', { class: 'line', d: line }),
+      node('circle', { class: 'end', cx: x(t1).toFixed(1), cy: y(pts[pts.length - 1][1]).toFixed(1), r: 4 }));
+    const caption = el('span', { textContent: 'Depuis le ' + new Date(t0).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' : ' });
+    return el('div', { className: 'trend' }, svg, el('p', {}, caption, d ? el('b', { className: 'chg ' + (d.value > 0 ? 'up' : 'down'),
+      textContent: (d.value > 0 ? '▲ +' : '▼ −') + euro(Math.abs(d.value)) + ' (' + (d.value > 0 ? '+' : '−') + pct(d.percent) + ')' }) : el('b', { textContent: 'stable' })));
+  }
+  function clearActions() { const a = $('#sheet-actions'); a.hidden = true; a.replaceChildren(); }
+  // Boutons toujours visibles en bas de la fiche : envie et ajout.
+  function showActions(card, set, select) {
+    const a = $('#sheet-actions');
+    const heart = el('button', { type: 'button', className: 'heart', onclick: () => {
+      const on = toggleWish(card, set, select.value); paint(on); heart.classList.remove('pop'); void heart.offsetWidth; heart.classList.add('pop');
+    } }, svgIcon(ICON.heart, 24));
+    const paint = on => { heart.setAttribute('aria-pressed', String(on)); heart.ariaLabel = on ? 'Retirer des envies' : 'Ajouter aux envies'; };
+    paint(wish.some(w => w.id === card.id));
+    a.replaceChildren(heart, el('button', { className: 'primary', type: 'button', textContent: 'Ajouter à ma collection', onclick: () => add(card, set, select.value) }));
+    a.hidden = false;
   }
 
   function add(card, set, finish) {
@@ -358,21 +466,61 @@
       id: card.id, finish, qty: 1, name: card.name, localId: String(card.localId), image: card.image || null,
       rarity: card.rarity || '', setId: card.set.id, setName: (set && set.name) || card.set.name,
       setDate: (set && set.releaseDate) || '', setTotal: (card.set.cardCount || {}).official || 0,
-      price: p ? p.value : null, priceDate: new Date().toISOString()
+      price: p ? p.value : null, priceDate: new Date().toISOString(), addedAt: Date.now(), hist: p ? [[Date.now(), p.value]] : []
     });
-    if (save()) { toast(card.name + ' ajoutée.'); $('#sheet').close(); burst(); }
+    // Une carte qu'on possède n'a plus besoin d'être dans les envies.
+    const wished = wish.findIndex(w => w.id === card.id);
+    if (wished >= 0) wish.splice(wished, 1);
+    const rare = Logic.isRare(card.rarity);
+    if (save()) {
+      toast((rare ? 'Carte rare ! ' : '') + card.name + ' ajoutée' + (wished >= 0 ? ' (retirée des envies)' : '') + '.');
+      $('#sheet').close(); burst(rare);
+    }
   }
 
   // ---------- Collection ----------
-  const trashIcon = () => {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('width', '18'); svg.setAttribute('height', '18'); svg.setAttribute('aria-hidden', 'true');
-    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    p.setAttribute('d', 'M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6');
-    p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
-    svg.append(p); return svg;
-  };
+  const trashIcon = () => svgIcon(ICON.trash, 18);
   const openSets = new Set();
+  let sortMode = ['edition', 'valeur', 'recent', 'variation'].includes(recall('pokedex.tri')) ? recall('pokedex.tri') : 'edition';
+  let pane = 'cards', selecting = false, quiet = 0;
+  const picked = new Set();
+
+  // Une ligne de carte : image, nom, prix avec sa variation, quantité. En mode sélection : case à cocher.
+  function rowFor(c, flat) {
+    const d = Logic.deltaOf(c, Date.now(), 7);
+    const row = el('div', { className: 'row' + (selecting ? ' selecting' : '') + (picked.has(c) ? ' picked' : '') });
+    row.append(
+      ...(selecting ? [el('span', { className: 'check', ariaHidden: 'true' })] : []),
+      picture(c, c.name),
+      el('button', { type: 'button', className: 'info', onclick: () => { if (!selecting) openCard(c.id); } },
+        el('strong', { textContent: c.name }),
+        el('span', { textContent: (flat ? c.setName + ' · ' : '') + 'n° ' + c.localId + ' · ' + FINISH[c.finish] }),
+        el('span', { className: 'price' }, el('b', { textContent: euro(c.price) }), chg(d))),
+      el('div', { className: 'qty' },
+        el('button', { type: 'button', textContent: '−', ariaLabel: 'Retirer un exemplaire', onclick: () => change(c, -1) }),
+        el('span', { textContent: c.qty }),
+        el('button', { type: 'button', textContent: '+', ariaLabel: 'Ajouter un exemplaire', onclick: () => change(c, 1) }),
+        el('button', { type: 'button', className: 'trash', ariaLabel: 'Supprimer ' + c.name + ' de la collection', onclick: () => removeCard(c) }, trashIcon())));
+    // Toucher une ligne la coche en mode sélection ; un appui long démarre la sélection.
+    row.onclick = () => { if (selecting && !quiet) togglePick(c, row); };
+    row.oncontextmenu = e => e.preventDefault();
+    let timer = 0, x0 = 0, y0 = 0;
+    const stop = () => { clearTimeout(timer); timer = 0; };
+    row.addEventListener('pointerdown', e => {
+      if (selecting || e.target.closest('.qty')) return;
+      x0 = e.clientX; y0 = e.clientY; stop();
+      timer = setTimeout(() => {
+        timer = 0; quiet = Date.now();
+        setTimeout(() => { quiet = 0; }, 450);
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch {}
+        picked.add(c); setSelecting(true);
+      }, 500);
+    });
+    row.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => row.addEventListener(t, stop));
+    return row;
+  }
+
   function renderCollection() {
     const q = Logic.normName($('#filter').value);
     const items = collection.filter(c => !q || Logic.normName(c.name + c.setName).includes(q));
@@ -380,34 +528,136 @@
     const count = list => list.reduce((s, c) => s + c.qty, 0);
     const missing = collection.filter(c => c.price === null).length;
     $('#summary').textContent = count(collection) + ' carte(s) · valeur estimée ' + euro(value(collection)) + (missing ? ' (' + missing + ' sans prix)' : '');
-    const groups = new Map();
-    for (const c of items) { if (!groups.has(c.setId)) groups.set(c.setId, []); groups.get(c.setId).push(c); }
-    const sorted = [...groups.values()].sort((a, b) => (b[0].setDate || '').localeCompare(a[0].setDate || '') || a[0].setName.localeCompare(b[0].setName));
-    $('#sets').replaceChildren(...sorted.map(list => {
-      const s = list[0];
-      list.sort((a, b) => a.localId.localeCompare(b.localId, 'fr', { numeric: true }));
-      const owned = new Set(collection.filter(c => c.setId === s.setId).map(c => c.id)).size;
-      // Les cartes ne rebondissent qu'à l'ouverture de l'édition, pas à chaque mise à jour.
-      const head = el('summary', { onclick: () => d.classList.toggle('opening', !d.open) }, el('strong', { textContent: s.setName }),
-        el('span', { textContent: owned + (s.setTotal ? '/' + s.setTotal : '') + ' · ' + euro(value(list)) }));
-      const d = el('details', { className: 'set', open: openSets.has(s.setId) || !!q },
-        head,
-        ...list.map(c => el('div', { className: 'row' },
-          picture(c, c.name),
-          el('button', { type: 'button', className: 'info', onclick: () => openCard(c.id) },
-            el('strong', { textContent: c.name }),
-            el('span', { textContent: 'n° ' + c.localId + ' · ' + FINISH[c.finish] }),
-            el('b', { textContent: euro(c.price) })),
-          el('div', { className: 'qty' },
-            el('button', { type: 'button', textContent: '−', ariaLabel: 'Retirer un exemplaire', onclick: () => change(c, -1) }),
-            el('span', { textContent: c.qty }),
-            el('button', { type: 'button', textContent: '+', ariaLabel: 'Ajouter un exemplaire', onclick: () => change(c, 1) }),
-            el('button', { type: 'button', className: 'trash', ariaLabel: 'Supprimer ' + c.name + ' de la collection', onclick: () => removeCard(c) }, trashIcon())))));
-      d.dataset.key = 'edition-' + s.setId;
-      d.ontoggle = () => d.open ? openSets.add(s.setId) : openSets.delete(s.setId);
-      return d;
+    document.querySelectorAll('#sorts button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === sortMode)));
+    $('#select-toggle').hidden = !collection.length;
+    $('#sorts').hidden = !collection.length;
+    $('#filter').hidden = !collection.length;
+    if (sortMode !== 'edition') {
+      const sorted = Logic.sortCards(items, sortMode, Date.now());
+      const head = { valeur: 'Des plus chères aux moins chères', recent: 'Ajoutées en dernier d’abord', variation: 'Plus fortes variations sur 7 jours' }[sortMode];
+      const box = el('div', { className: 'flat panel' }, el('small', { textContent: head }), ...sorted.map(c => rowFor(c, true)));
+      box.dataset.key = 'flat';
+      $('#sets').replaceChildren(items.length ? box : '');
+    } else {
+      const groups = new Map();
+      for (const c of items) { if (!groups.has(c.setId)) groups.set(c.setId, []); groups.get(c.setId).push(c); }
+      const sorted = [...groups.values()].sort((a, b) => (b[0].setDate || '').localeCompare(a[0].setDate || '') || a[0].setName.localeCompare(b[0].setName));
+      $('#sets').replaceChildren(...sorted.map(list => {
+        const s = list[0];
+        list.sort((a, b) => a.localId.localeCompare(b.localId, 'fr', { numeric: true }));
+        const owned = new Set(collection.filter(c => c.setId === s.setId).map(c => c.id)).size;
+        // Les cartes ne rebondissent qu'à l'ouverture de l'édition, pas à chaque mise à jour.
+        const head = el('summary', { onclick: () => d.classList.toggle('opening', !d.open) }, el('strong', { textContent: s.setName }),
+          el('span', { textContent: owned + (s.setTotal ? '/' + s.setTotal : '') + ' · ' + euro(value(list)) }));
+        const d = el('details', { className: 'set', open: openSets.has(s.setId) || !!q || selecting }, head, ...list.map(c => rowFor(c, false)));
+        d.dataset.key = 'edition-' + s.setId;
+        d.ontoggle = () => d.open ? openSets.add(s.setId) : openSets.delete(s.setId);
+        return d;
+      }));
+    }
+    if (!items.length) {
+      $('#sets').replaceChildren(collection.length
+        ? emptyState(ICON.search, 'Aucun résultat', 'Aucune carte ne correspond à « ' + $('#filter').value.trim() + ' ».', 'Effacer la recherche', () => { $('#filter').value = ''; renderCollection(); })
+        : emptyState(ICON.scan, 'Votre collection est vide', 'Scannez une carte pour la ranger par édition et suivre sa valeur.', 'Scanner une carte', () => show('scan')));
+    }
+    updateSelbar();
+  }
+
+  // ---------- Sélection multiple ----------
+  function setSelecting(on) {
+    selecting = on; if (!on) picked.clear();
+    const t = $('#select-toggle'); t.setAttribute('aria-pressed', String(on)); t.textContent = on ? 'Terminer' : 'Sélectionner';
+    renderCollection();
+  }
+  function togglePick(c, row) {
+    if (picked.has(c)) picked.delete(c); else picked.add(c);
+    row.classList.toggle('picked', picked.has(c)); updateSelbar();
+  }
+  function updateSelbar() {
+    const on = selecting && view === 'collection' && pane === 'cards';
+    $('#selbar').hidden = !on; document.body.classList.toggle('has-selbar', on);
+    const n = picked.size;
+    $('#sel-count').textContent = n ? n + ' sélectionnée(s)' : 'Touchez les cartes';
+    $('#sel-del').disabled = !n;
+  }
+  // Supprime plusieurs cartes d'un coup ; « Annuler » les remet toutes à leur place.
+  function removeMany(list) {
+    if (!list.length) return;
+    const ex = list.reduce((s, c) => s + c.qty, 0);
+    if (!confirm('Supprimer ' + list.length + ' carte(s) (' + ex + ' ex.) de la collection ?')) return;
+    const before = collection.slice(), gone = new Set(list);
+    collection = collection.filter(c => !gone.has(c));
+    selecting = false; picked.clear();
+    const t = $('#select-toggle'); t.setAttribute('aria-pressed', 'false'); t.textContent = 'Sélectionner';
+    save(); renderCollection();
+    toast(list.length + ' carte(s) supprimée(s).', () => {
+      collection = before.filter(c => collection.includes(c) || gone.has(c));
+      save(); renderCollection();
+    });
+  }
+
+  // ---------- Envies ----------
+  function renderWishCount() { $('#wish-count').hidden = !wish.length; $('#wish-count').textContent = wish.length; }
+  function renderWish() {
+    const hits = wish.filter(Logic.wishHit).length;
+    renderWishCount();
+    $('#wish-summary').textContent = wish.length ? wish.length + ' envie(s)' + (hits ? ' · ' + hits + ' sous votre budget' : '') : 'Vos envies';
+    if (!wish.length) {
+      $('#wish-list').replaceChildren(emptyState(ICON.heart, 'Aucune envie pour le moment',
+        'Touchez le cœur sur la fiche d’une carte pour la suivre. Fixez un budget : on vous prévient quand son prix passe dessous.',
+        'Parcourir les sets', () => show('tcg')));
+      return;
+    }
+    $('#wish-list').replaceChildren(...wish.map(w => {
+      const hit = Logic.wishHit(w), d = Logic.deltaOf(w, Date.now(), 7);
+      const row = el('div', { className: 'row wish' + (hit ? ' hit' : '') },
+        picture(w, w.name),
+        el('button', { type: 'button', className: 'info', onclick: () => openCard(w.id) },
+          el('strong', { textContent: w.name }),
+          el('span', { textContent: w.setName + ' · n° ' + w.localId + ' · ' + FINISH[w.finish] }),
+          el('span', { className: 'price' }, el('b', { textContent: euro(w.price) }), hit ? el('i', { className: 'chg up', textContent: 'Sous budget' }) : chg(d))),
+        el('div', { className: 'qty' },
+          el('button', { type: 'button', className: 'budget', textContent: w.target ? '≤ ' + euro(w.target) : 'Budget', ariaLabel: w.target ? 'Budget maximum ' + euro(w.target) + ', modifier' : 'Fixer un budget maximum', onclick: () => askBudget(w) }),
+          el('button', { type: 'button', className: 'trash', ariaLabel: 'Retirer ' + w.name + ' des envies', onclick: () => removeWish(w) }, trashIcon())));
+      row.dataset.key = 'envie-' + w.id;
+      return row;
     }));
-    if (!items.length) $('#sets').append(el('p', { textContent: collection.length ? 'Aucun résultat.' : 'Votre collection est vide. Scannez une première carte.' }));
+  }
+  function askBudget(w) {
+    const v = prompt('Budget maximum en euros pour « ' + w.name + ' » (vide : aucun budget) :', w.target ? String(w.target).replace('.', ',') : '');
+    if (v === null) return;
+    if (!v.trim()) w.target = null;
+    else {
+      const n = parseFloat(v.replace(',', '.'));
+      if (!(n > 0)) { toast('Montant non reconnu.'); return; }
+      w.target = Math.round(n * 100) / 100;
+    }
+    save(); renderWish();
+  }
+  function removeWish(w) {
+    const at = wish.indexOf(w); if (at < 0) return;
+    wish.splice(at, 1); save(); renderWish();
+    toast(w.name + ' retirée des envies.', () => { if (!wish.includes(w)) { wish.splice(Math.min(at, wish.length), 0, w); save(); renderWish(); } });
+  }
+  // Ajoute ou retire une carte des envies ; renvoie vrai si elle y est maintenant.
+  function toggleWish(card, set, finish) {
+    const at = wish.findIndex(w => w.id === card.id);
+    if (at >= 0) { const [w] = wish.splice(at, 1); save(); renderWish(); toast('Retirée des envies.', () => { if (!wish.some(x => x.id === w.id)) { wish.splice(Math.min(at, wish.length), 0, w); save(); renderWish(); } }); return false; }
+    const p = Logic.priceFor(card, finish, usd), now = Date.now();
+    wish.unshift({ id: card.id, finish, name: card.name, localId: String(card.localId), image: card.image || null,
+      setId: card.set.id, setName: (set && set.name) || card.set.name, price: p ? p.value : null, priceDate: new Date(now).toISOString(),
+      target: null, addedAt: now, hist: p ? [[now, p.value]] : [] });
+    save(); renderWish(); toast('Ajoutée aux envies. Fixez un budget depuis l’onglet Collection.');
+    return true;
+  }
+  function renderTabDot() { $('#tab-collection').classList.toggle('dot', wish.some(Logic.wishHit)); }
+  function setPane(next) {
+    pane = next;
+    document.querySelectorAll('#col-tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pane === pane)));
+    $('#pane-cards').hidden = pane !== 'cards'; $('#pane-wish').hidden = pane !== 'wish';
+    if (pane === 'wish' && selecting) setSelecting(false);
+    if (pane === 'wish') renderWish(); else renderCollection();
+    updateSelbar();
   }
 
   // Supprime toutes les copies d'une version ; « Annuler » la remet à sa place.
@@ -433,18 +683,18 @@
   let progressText = '';
   function renderSettings() {
     renderCloud();
-    $('#refresh').disabled = refreshing || !collection.length;
+    $('#refresh').disabled = refreshing || (!collection.length && !wish.length);
     $('#refresh').classList.toggle('spin', refreshing);
     $('#refresh-label').textContent = refreshing ? 'Actualisation…' : 'Actualiser les prix';
     $('#refresh-info').textContent = refreshing ? progressText :
-      !collection.length ? 'Ajoutez une carte pour suivre son prix' :
+      !collection.length && !wish.length ? 'Ajoutez une carte pour suivre son prix' :
       state.lastRefresh ? 'Vérifiés le ' + new Date(state.lastRefresh).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) :
       'Prix relevés au moment de chaque ajout';
     $('#csv').disabled = !collection.length;
   }
 
   async function refresh(manual) {
-    if (refreshing || !collection.length) return;
+    if (refreshing || (!collection.length && !wish.length)) return;
     refreshing = true;
     progressText = 'Prix 0/' + collection.length;
     renderSettings();
@@ -463,10 +713,22 @@
       progressText = 'Prix ' + (++done) + '/' + items.length;
       renderSettings();
     });
+    // Les envies suivent le même rythme ; on signale celles qui passent sous leur budget.
+    const hitBefore = new Set(wish.filter(Logic.wishHit).map(w => w.id));
+    let wishUpdated = 0;
+    await Api.pool([...wish], 4, async w => {
+      try {
+        const fresh = await Api.card(w.id, { fresh: true });
+        const p = Logic.priceFor(fresh, w.finish, usd);
+        if (p && wish.includes(w)) { track(w, p.value); w.price = p.value; w.priceDate = new Date().toISOString(); wishUpdated++; }
+      } catch {}
+    });
     refreshing = false;
     renderSettings();
-    if (updated) { state.lastRefresh = Date.now(); save(); } else renderHome(false);
-    if (view === 'collection') renderCollection();
+    if (updated || wishUpdated) { state.lastRefresh = Date.now(); save(); } else renderHome(false);
+    if (view === 'collection') { renderCollection(); renderWish(); }
+    const reached = wish.filter(w => Logic.wishHit(w) && !hitBefore.has(w.id));
+    if (reached.length) { toast('Sous budget : ' + reached.map(w => w.name).slice(0, 2).join(', ') + (reached.length > 2 ? '…' : '')); return; }
     if (manual) toast(failed ? failed + ' prix non actualisé(s).' : 'Prix actualisés.');
   }
   // Actualisation automatique : à l'ouverture, au retour sur l'application, puis toutes les heures.
@@ -482,8 +744,13 @@
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   function exportCsv() {
-    const rows = [['Édition', 'Numéro', 'Nom', 'Version', 'Quantité', 'Prix unitaire (EUR)']].concat(
-      collection.map(c => [c.setName, c.localId, c.name, FINISH[c.finish], c.qty, c.price === null ? '' : c.price.toFixed(2).replace('.', ',')]));
+    const num = v => v.toFixed(2).replace('.', ',');
+    const rows = [['Édition', 'Numéro', 'Nom', 'Version', 'Quantité', 'Prix unitaire (EUR)', 'Valeur (EUR)', 'Variation 7 j (%)', 'Rareté', 'Ajoutée le']].concat(
+      collection.map(c => {
+        const d = Logic.deltaOf(c, Date.now(), 7);
+        return [c.setName, c.localId, c.name, FINISH[c.finish], c.qty, c.price === null ? '' : num(c.price), c.price === null ? '' : num(c.price * c.qty),
+          d ? num(d.percent) : '', c.rarity || '', c.addedAt ? new Date(c.addedAt).toLocaleDateString('fr-FR') : ''];
+      }));
     download('collection.csv', '﻿' + rows.map(r => r.map(Logic.csvCell).join(';')).join('\n'), 'text/csv');
   }
   // Valide puis applique une sauvegarde (fichier ou en ligne). Renvoie false si elle est refusée.
@@ -496,10 +763,11 @@
     if (!ok || data.some(c => c.setDate && typeof c.setDate !== 'string')) throw new Error();
     if (collection.length && !confirm('Remplacer la collection actuelle par cette sauvegarde ?')) return false;
     collection = data;
+    if (Array.isArray(file_.wish)) wish = file_.wish.filter(validWish);
     state = file_.history && History_.valid(file_.history)
       ? { history: file_.history, market: Number(file_.market) || 0, lastRefresh: 0 }
       : { history: [], market: 0, lastRefresh: 0 };
-    save(); renderCollection();
+    save(); renderCollection(); renderWish();
     return true;
   }
   async function restore(file) {
@@ -512,11 +780,23 @@
     const { key, last, error } = Sync.info();
     $('#cloud-toggle').setAttribute('aria-checked', String(!!key));
     $('#cloud-info').textContent = !key ? 'Désactivée' :
-      last ? 'Activée · dernière le ' + new Date(last).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) :
+      last ? 'Activée · dernière le ' + new Date(last).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' (' + Logic.ago(Date.now() - last) + ')' :
       'Activée · envoi en cours…';
+    renderSaveChip();
     $('#cloud-key').hidden = !key;
     $('#cloud-code').textContent = key ? Sync.format(key) : '';
     $('#cloud-error').hidden = !error; $('#cloud-error').textContent = error;
+  }
+  // Pastille sous la valeur de l'accueil : état de la sauvegarde en ligne, toujours visible.
+  function renderSaveChip() {
+    const chip = $('#save-chip'), { key, last, error } = Sync.info();
+    chip.hidden = !collection.length && !wish.length && !key;
+    let text, cls;
+    if (!key) { text = 'Pas de sauvegarde en ligne · Activer'; cls = 'warn'; }
+    else if (error) { text = 'Sauvegarde en échec · nouvel essai bientôt'; cls = 'bad'; }
+    else if (!last) { text = 'Sauvegarde en cours…'; cls = ''; }
+    else { text = 'Sauvegardé ' + Logic.ago(Date.now() - last); cls = 'ok'; }
+    chip.className = 'save-chip ' + cls; chip.textContent = text;
   }
   async function toggleCloud() {
     if (Sync.info().key) {
@@ -544,11 +824,26 @@
   $('#go-scan').onclick = () => show('scan');
   $('#sync').onclick = () => refresh(true);
   $('#tab-tcg').onclick = () => show('tcg');
-  $('#sheet').addEventListener('close', () => { sheetToken++; if (tilt) { tilt.destroy(); tilt = null; } });
+  $('#sheet').addEventListener('close', () => { sheetToken++; clearActions(); if (tilt) { tilt.destroy(); tilt = null; } });
   $('#tab-scan').onclick = () => show('scan');
   $('#tab-collection').onclick = () => show('collection');
   $('#tab-settings').onclick = () => show('settings');
   $('#dark').onclick = toggleTheme;
+  document.querySelectorAll('#text-size button').forEach(b => b.onclick = () => { remember('pokedex.texte', b.dataset.size); setTextSize(b.dataset.size); });
+  $('#contrast').onclick = () => { const on = $('#contrast').getAttribute('aria-checked') !== 'true'; remember('pokedex.contraste', on ? '1' : '0'); setContrast(on); };
+  document.querySelectorAll('#col-tabs button').forEach(b => b.onclick = () => setPane(b.dataset.pane));
+  document.querySelectorAll('#sorts button').forEach(b => b.onclick = () => { sortMode = b.dataset.sort; remember('pokedex.tri', sortMode); renderCollection(); });
+  $('#select-toggle').onclick = () => setSelecting(!selecting);
+  $('#sel-all').onclick = () => {
+    const q = Logic.normName($('#filter').value);
+    const all = collection.filter(c => !q || Logic.normName(c.name + c.setName).includes(q));
+    if (picked.size === all.length) picked.clear(); else all.forEach(c => picked.add(c));
+    renderCollection();
+  };
+  $('#sel-del').onclick = () => removeMany([...picked]);
+  $('#sel-cancel').onclick = () => setSelecting(false);
+  $('#save-chip').onclick = () => { show('settings'); $('#cloud').scrollIntoView({ block: 'center' }); };
+  setInterval(renderSaveChip, 30000);
   $('#cloud-toggle').onclick = toggleCloud;
   $('#cloud-restore').onclick = restoreCloud;
   $('#cloud-copy').onclick = copyKey;
@@ -592,9 +887,9 @@
   $('#filter').oninput = renderCollection;
   $('#refresh').onclick = () => refresh(true);
   $('#csv').onclick = exportCsv;
-  $('#backup').onclick = () => download('pokedex-sauvegarde.json', JSON.stringify({ collection, history: state.history, market: state.market }), 'application/json');
+  $('#backup').onclick = () => download('pokedex-sauvegarde.json', JSON.stringify({ collection, history: state.history, market: state.market, wish }), 'application/json');
   $('#restore').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) restore(f); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else autoRefresh(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else { autoRefresh(); renderSaveChip(); } });
   setInterval(autoRefresh, 15 * 60 * 1000);
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -602,8 +897,11 @@
   date();
   document.addEventListener('visibilitychange', date);
   setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-  Sync.start({ payload: () => collection.length || state.history.length ? { v: 1, collection, history: state.history, market: state.market } : null, onChange: renderCloud });
+  setTextSize(document.documentElement.dataset.text || 'm');
+  setContrast(document.documentElement.dataset.contrast === 'high');
+  Sync.start({ payload: () => collection.length || state.history.length || wish.length ? { v: 1, collection, history: state.history, market: state.market, wish } : null, onChange: renderCloud });
   if (collection.length && !state.history.length) save();
+  renderSaveChip(); renderTabDot();
   show('home');
   autoRefresh();
 })();
