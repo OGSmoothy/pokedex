@@ -19,3 +19,5 @@ Projet personnel non officiel, sans lien avec Nintendo ni The Pokémon Company.
 - **Calculateur d'échange** : écart de valeur entre ce que vous donnez et recevez.
 - **Écran de scan** refondu (lampe, zoom, cadre, déclencheur rond).
 - **Langue de la carte** choisie à l'ajout (informative : les prix ne varient pas selon la langue).
+- **Visuels** : chaîne de secours TCGdex (fr, puis en) → images.pokemontcg.io → limitlesstcg.com (promos MEP, SVP, énergies SVE et MEE, table `limitless.js`) ; une carte « fantôme » avec nom et numéro remplace l'image absente.
+- **Classeur en grille** (bouton Grille/Liste) avec prix en pastille, ★ et quantité ; cartes « Manquante » signalées dans les éditions ; thème sombre bleu nuit.

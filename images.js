@@ -3,8 +3,9 @@
   'use strict';
   const TCGDEX = 'https://assets.tcgdex.net/';
   const OTHER = 'https://images.pokemontcg.io/';
+  const LIMITLESS = 'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/';
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-  const safeUrl = u => typeof u === 'string' && (u.startsWith(TCGDEX) || u.startsWith(OTHER)) ? u : null;
+  const safeUrl = u => typeof u === 'string' && (u.startsWith(TCGDEX) || u.startsWith(OTHER) || u.startsWith(LIMITLESS)) ? u : null;
   const lang = u => u.startsWith(TCGDEX + 'fr/') ? 'fr' : 'en';
   // L'adresse TCGdex telle quelle, puis son équivalent anglais.
   const variants = u => lang(u) === 'fr' ? [u, u.replace('/fr/', '/en/')] : [u];
@@ -21,18 +22,31 @@
     return path ? { low: OTHER + path + '.png', high: OTHER + path + '_hires.png', lang: 'en' } : null;
   }
 
+  // Dernier recours : limitlesstcg.com (table limitless.js), pour les promos et énergies récentes.
+  function backup2(id, table) {
+    const cut = String(id).lastIndexOf('-');
+    const set = String(id).slice(0, cut), local = parseInt(String(id).slice(cut + 1), 10);
+    if (cut < 1 || !(local > 0) || !table || !has(table, set)) return null;
+    const [code, nums] = table[set];
+    if (!(' ' + nums + ' ').includes(' ' + local + ' ')) return null;
+    const base = LIMITLESS + code + '/' + code + '_' + String(local).padStart(3, '0') + '_R_EN_';
+    return { low: base + 'SM.png', high: base + 'LG.png', lang: 'en' };
+  }
+
   // Les visuels d'une carte ({id, image}), du meilleur au dernier recours.
-  function sources(card, table = root.SECOURS) {
+  function sources(card, table = root.SECOURS, table2 = root.LIMITLESS) {
     const u = safeUrl(card && card.image);
     const list = u && u.startsWith(TCGDEX) ? variants(u).map(v => ({ low: v + '/low.webp', high: v + '/high.webp', lang: lang(v) })) : [];
     const last = backup(card && card.id, table);
     if (last) list.push(last);
+    const more = backup2(card && card.id, table2);
+    if (more) list.push(more);
     return list;
   }
 
   // Le serveur d'images TCGdex a des pannes passagères : le premier visuel a droit à un second essai.
-  function attempts(card, table) {
-    const list = sources(card, table);
+  function attempts(card, table, table2) {
+    const list = sources(card, table, table2);
     if (list.length && list[0].low.startsWith(TCGDEX)) list.splice(1, 0, { ...list[0], wait: 1500 });
     return list;
   }
@@ -45,7 +59,7 @@
     return list;
   }
 
-  const api = { safeUrl, backup, sources, attempts, logos };
+  const api = { safeUrl, backup, backup2, sources, attempts, logos };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Images = api;
 })(this);

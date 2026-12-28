@@ -146,6 +146,7 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
         <button type="button" data-binder="all" aria-pressed="true">Tout</button>
         <button type="button" data-binder="fav" aria-pressed="false">★ Favoris</button>
         <button type="button" data-binder="dup" aria-pressed="false">Doublons</button>
+        <button type="button" id="grid-toggle" class="view-toggle" aria-pressed="false">Grille</button>
       </div>
       <div id="sorts" class="segmented chips" role="group" aria-label="Trier les cartes">
         <button type="button" data-sort="edition" aria-pressed="true">Éditions</button>
@@ -262,6 +263,7 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
 <script src="logic.js"></script>
 <script src="history.js"></script>
 <script src="secours.js"></script>
+<script src="limitless.js"></script>
 <script src="images.js"></script>
 <script src="sync.js"></script>
 <script src="api.js"></script>

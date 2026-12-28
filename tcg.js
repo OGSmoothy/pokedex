@@ -107,7 +107,8 @@
         // Repère les visuels et les fiches qui ne sont pas en français.
         lang => face.classList.toggle('foreign', lang !== 'fr')));
       if (c.lang === 'en') face.classList.add('foreign');
-      b.append(face, UI.el('span', { className: 'num', textContent: c.localId }));
+      b.append(face, UI.el('span', { className: 'num', textContent: c.localId }),
+        UI.el('b', { className: 'tile-price', hidden: true }), UI.el('i', { className: 'tile-missing', textContent: 'Manquante', hidden: true }));
       return b;
     }));
     if (!cards.length) $('#set-cards').append(UI.el('p', { className: 'wait', textContent: 'Les cartes de ce set ne sont pas encore disponibles.' }));
@@ -122,6 +123,10 @@
     for (const b of cells) {
       const yes = have.has(b.dataset.id); if (yes) n++;
       b.classList.toggle('missing', !yes);
+      const mine = yes ? UI.collection().filter(x => x.id === b.dataset.id) : [];
+      const best = mine.reduce((m, x) => Math.max(m, x.price || 0), 0);
+      const pill = b.querySelector('.tile-price'); pill.hidden = !(yes && best > 0); if (!pill.hidden) pill.textContent = UI.euro(best);
+      b.querySelector('.tile-missing').hidden = yes;
       b.setAttribute('aria-label', b.dataset.name + (yes ? ', dans votre collection' : ', manquante'));
       b.hidden = filter === 'owned' ? !yes : filter === 'missing' ? yes : false;
     }

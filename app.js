@@ -24,8 +24,11 @@
     img.onerror = () => { if (++i < list.length) later(list[i], () => { img.src = list[i].low; }); else img.replaceWith(empty()); };
     return img;
   }
-  const picture = (card, alt) => cardImage(card, { alt: alt || '' },
-    () => el('div', { className: 'noimg', textContent: alt || 'Sans image' }));
+  // Sans aucun visuel : une carte « fantôme » avec le nom et le numéro, plutôt qu'un trou.
+  const ghost = (card, alt) => el('div', { className: 'noimg', role: 'img', ariaLabel: (alt || 'Carte') + ', visuel indisponible' },
+    el('b', { textContent: alt || (card && card.name) || 'Carte' }),
+    card && card.localId ? el('small', { textContent: 'n° ' + card.localId }) : null);
+  const picture = (card, alt) => cardImage(card, { alt: alt || '' }, () => ghost(card, alt));
 
   // Pastille de variation de prix : ▲ vert ou ▼ rouge avec le pourcentage.
   const pct = x => Math.abs(x).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
@@ -543,6 +546,7 @@
   let pane = 'cards', selecting = false, quiet = 0;
   let binder = ['all', 'fav', 'dup'].includes(recall('pokedex.classeur')) ? recall('pokedex.classeur') : 'all';
   const picked = new Set();
+  let gridMode = recall('pokedex.vue') === 'grille';
 
   // Une ligne de carte : image, nom, prix avec sa variation, quantité. En mode sélection : case à cocher.
   function rowFor(c, flat) {
@@ -560,13 +564,18 @@
         el('span', { textContent: c.qty }),
         el('button', { type: 'button', textContent: '+', ariaLabel: 'Ajouter un exemplaire', onclick: () => change(c, 1) }),
         el('button', { type: 'button', className: 'trash', ariaLabel: 'Supprimer ' + c.name + ' de la collection', onclick: () => removeCard(c) }, trashIcon())));
-    // Toucher une ligne la coche en mode sélection ; un appui long démarre la sélection.
-    row.onclick = () => { if (selecting && !quiet) togglePick(c, row); };
-    row.oncontextmenu = e => e.preventDefault();
+    bindSelect(row, c, '.qty');
+    return row;
+  }
+
+  // Toucher une carte la coche en mode sélection ; un appui long démarre la sélection.
+  function bindSelect(node, c, skip) {
+    node.onclick = () => { if (selecting && !quiet) togglePick(c, node); };
+    node.oncontextmenu = e => e.preventDefault();
     let timer = 0, x0 = 0, y0 = 0;
     const stop = () => { clearTimeout(timer); timer = 0; };
-    row.addEventListener('pointerdown', e => {
-      if (selecting || e.target.closest('.qty')) return;
+    node.addEventListener('pointerdown', e => {
+      if (selecting || (skip && e.target.closest(skip))) return;
       x0 = e.clientX; y0 = e.clientY; stop();
       timer = setTimeout(() => {
         timer = 0; quiet = Date.now();
@@ -575,10 +584,28 @@
         picked.add(c); setSelecting(true);
       }, 500);
     });
-    row.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => row.addEventListener(t, stop));
-    return row;
+    node.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => node.addEventListener(t, stop));
   }
+
+  // Vue « classeur » : la carte en grand, son prix en pastille, ★ et quantité en coin.
+  function tileFor(c) {
+    const t = el('button', { type: 'button', className: 'tile' + (selecting ? ' selecting' : '') + (picked.has(c) ? ' picked' : ''),
+      ariaLabel: c.name + ', ' + euro(c.price) + (c.qty > 1 ? ', ' + c.qty + ' exemplaires' : ''),
+      onclick: () => { if (!selecting) openCard(c.id); } },
+      ...(selecting ? [el('span', { className: 'check', ariaHidden: 'true' })] : []),
+      el('span', { className: 'face' }, picture(c, c.name)),
+      c.fav ? el('i', { className: 'tile-fav', ariaHidden: 'true', textContent: '★' }) : null,
+      c.qty > 1 ? el('i', { className: 'tile-qty', textContent: '×' + c.qty }) : null,
+      el('b', { className: 'tile-price', textContent: euro(c.price) }));
+    t.addEventListener('click', () => { if (selecting && !quiet) togglePick(c, t); });
+    t.oncontextmenu = e => e.preventDefault();
+    let timer = 0;
+    t.addEventListener('pointerdown', () => { if (selecting) return; clearTimeout(timer); timer = setTimeout(() => { timer = 0; quiet = Date.now(); setTimeout(() => { quiet = 0; }, 450); try { if (navigator.vibrate) navigator.vibrate(15); } catch {} picked.add(c); setSelecting(true); }, 500); });
+    ['pointerup', 'pointercancel', 'pointerleave', 'pointermove'].forEach(e => t.addEventListener(e, () => { clearTimeout(timer); timer = 0; }));
+    return t;
+  }
+  const itemsFor = (list, flat) => gridMode ? [el('div', { className: 'tiles' }, ...list.map(tileFor))] : list.map(c => rowFor(c, flat));
 
   function renderCollection() {
     const q = Logic.normName($('#filter').value);
@@ -593,7 +620,9 @@
       const fav = collection.filter(c => c.fav);
       $('#summary').textContent = count(fav) + ' favori(s) · ' + euro(value(fav));
     } else $('#summary').textContent = count(collection) + ' carte(s) · valeur estimée ' + euro(value(collection)) + (missing ? ' (' + missing + ' sans prix)' : '');
-    document.querySelectorAll('#binders button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.binder === binder)));
+    document.querySelectorAll('#binders button[data-binder]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.binder === binder)));
+    $('#grid-toggle').setAttribute('aria-pressed', String(gridMode));
+    $('#grid-toggle').textContent = gridMode ? 'Liste' : 'Grille';
     $('#binders').hidden = !collection.length;
     document.querySelectorAll('#sorts button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === sortMode)));
     $('#select-toggle').hidden = !collection.length;
@@ -602,7 +631,7 @@
     if (sortMode !== 'edition') {
       const sorted = Logic.sortCards(items, sortMode, Date.now());
       const head = { valeur: 'Des plus chères aux moins chères', recent: 'Ajoutées en dernier d’abord', variation: 'Plus fortes variations sur 7 jours' }[sortMode];
-      const box = el('div', { className: 'flat panel' }, el('small', { textContent: head }), ...sorted.map(c => rowFor(c, true)));
+      const box = el('div', { className: 'flat panel' }, el('small', { textContent: head }), ...itemsFor(sorted, true));
       box.dataset.key = 'flat';
       $('#sets').replaceChildren(items.length ? box : '');
     } else {
@@ -619,7 +648,7 @@
           el('span', { textContent: owned + (s.setTotal ? '/' + s.setTotal : '') + ' · ' + euro(value(list)) }),
           s.setTotal ? el('span', { className: 'bar', ariaHidden: 'true' }, bar) : null);
         const gone = s.setTotal - owned;
-        const d = el('details', { className: 'set', open: openSets.has(s.setId) || !!q || selecting }, head, ...list.map(c => rowFor(c, false)),
+        const d = el('details', { className: 'set', open: openSets.has(s.setId) || !!q || selecting }, head, ...itemsFor(list, false),
           gone > 0 && !q && binder === 'all' ? el('button', { type: 'button', className: 'missing-link', textContent: gone + ' carte(s) manquante(s) · Voir ›',
             onclick: () => { show('tcg'); TCG.openMissing(s.setId); } }) : null);
         d.dataset.key = 'edition-' + s.setId;
@@ -923,7 +952,8 @@
     const on = !list.every(c => c.fav); list.forEach(c => { c.fav = on; });
     save(); renderCollection(); toast(list.length + (on ? ' carte(s) ajoutée(s) aux favoris.' : ' carte(s) retirée(s) des favoris.'));
   };
-  document.querySelectorAll('#binders button').forEach(b => b.onclick = () => { binder = b.dataset.binder; remember('pokedex.classeur', binder); renderCollection(); });
+  document.querySelectorAll('#binders button[data-binder]').forEach(b => b.onclick = () => { binder = b.dataset.binder; remember('pokedex.classeur', binder); renderCollection(); });
+  $('#grid-toggle').onclick = () => { gridMode = !gridMode; remember('pokedex.vue', gridMode ? 'grille' : 'liste'); renderCollection(); };
   $('#torch').onclick = async () => {
     const next = !torchOn;
     if (await Scanner.setTorch(next)) { torchOn = next; paintTorch(); } else status('Lampe indisponible sur cet appareil.');
