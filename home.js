@@ -40,7 +40,7 @@
     d.textContent = !delta ? 'Suivi en cours' :
       (delta.value > 0 ? '▲ ' : delta.value < 0 ? '▼ ' : '') + signed(delta.value) +
       (delta.percent === null ? '' : ' (' + delta.percent.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %)');
-    $('#market').textContent = delta ? 'Dont évolution des prix : ' + signed(delta.market) + '. Le reste vient des cartes ajoutées ou retirées.' : '';
+    drawSplit(delta);
 
     $('#table').replaceChildren(...points.slice().reverse().map(p => UI.el('tr', {},
       UI.el('td', { textContent: moment(p.t) }), UI.el('td', { textContent: p.n }), UI.el('td', { textContent: UI.euro(p.v) }))));
@@ -49,55 +49,75 @@
       box.replaceChildren(UI.el('p', { className: 'empty', textContent: last.history.length ? 'Le graphique se dessinera au fil des prochains relevés de prix et ajouts de cartes.' : 'Scannez une première carte pour lancer le suivi.' }));
       return;
     }
-    drawDots(box, points, animate);
+    drawLine(box, points, animate);
   }
 
-  // Une barre arrondie par instant : sa hauteur est l'écart avec la valeur du début de période.
-  function drawDots(box, points, animate) {
-    const W = Math.max(240, box.clientWidth), STEP = 9, ROWS = 12, T = 20, B = 22;
-    const cols = Math.floor(W / STEP), left = (W - cols * STEP) / 2 + STEP / 2;
-    const t0 = points[0].t, t1 = points[points.length - 1].t, start = points[0].v;
-    // La dernière valeur connue reste valable jusqu'au relevé suivant.
-    let k = 0;
-    const columns = Array.from({ length: cols }, (_, i) => {
-      const t = i === cols - 1 ? t1 : t0 + (t1 - t0) * i / (cols - 1);
-      while (k < points.length - 1 && points[k + 1].t <= t) k++;
-      return { t, p: points[k], d: Math.round((points[k].v - start) * 100) / 100 };
-    });
-    const high = Math.max(0, ...points.map(p => p.v - start)), low = Math.max(0, ...points.map(p => start - p.v));
-    const span = high + low;
-    // Même échelle au-dessus et au-dessous de zéro.
-    const above = span ? Math.round(ROWS * high / span) : ROWS / 2;
-    const unit = span / ROWS || 1;
-    const zero = T + above * STEP + STEP / 2;
-    const H = T + (ROWS + 1) * STEP + B;
-    const end = points[points.length - 1].v;
-    const root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': 'Évolution de la valeur de la collection, de ' + UI.euro(start) + ' à ' + UI.euro(end) });
-    const groups = columns.map((c, i) => {
-      const x = left + i * STEP;
-      const g = svg('g', { class: 'col' + (animate ? ' grow' : '') }, root);
-      g.style.transformOrigin = '0 ' + zero + 'px';
-      g.style.animationDelay = (i * 12) + 'ms';
-      svg('circle', { cx: x, cy: zero, r: 1.8, class: 'base' }, g);
-      const n = c.d ? Math.max(1, Math.round(Math.abs(c.d) / unit)) : 0;
-      if (n) svg('rect', { x: x - 3, y: c.d > 0 ? zero - n * STEP - 3 : zero + 4, width: 6, height: n * STEP - 1, rx: 3, class: c.d > 0 ? 'rise' : 'fall' }, g);
-      return g;
-    });
-    if (high) svg('text', { x: 0, y: 11, class: 'axis' }, root).textContent = 'Plus haut : +' + UI.euro(high);
-    if (low) svg('text', { x: W, y: 11, class: 'axis', 'text-anchor': 'end' }, root).textContent = 'Plus bas : −' + UI.euro(low);
-    svg('text', { x: 0, y: H - 5, class: 'axis' }, root).textContent = t1 - t0 < 86400000 ? moment(t0) : day(t0);
-    svg('text', { x: W, y: H - 5, class: 'axis', 'text-anchor': 'end' }, root).textContent = t1 - t0 < 86400000 ? moment(t1) : day(t1);
+  // Ce qui a fait bouger la valeur : les prix du marché d'un côté, les cartes ajoutées ou retirées de l'autre.
+  function drawSplit(delta) {
+    const box = $('#split');
+    if (!delta) { box.replaceChildren(); return; }
+    const adds = Math.round((delta.value - delta.market) * 100) / 100;
+    const cell = (label, v, hint) => UI.el('div', { className: 'split-cell ' + (v > 0 ? 'up' : v < 0 ? 'down' : '') },
+      UI.el('small', { textContent: label }), UI.el('b', { textContent: signed(v) }), UI.el('span', { textContent: hint }));
+    box.replaceChildren(
+      cell('Prix du marché', delta.market, 'même cartes, prix qui bougent'),
+      cell('Cartes ajoutées', adds, adds ? 'achats, scans, retraits' : 'aucun ajout sur la période'));
+  }
+
+  const short = v => Math.abs(v) >= 100 ? Math.round(v).toLocaleString('fr-FR') + ' €' : UI.euro(v);
+
+  // Courbe de la valeur (trait plein) et de la valeur « à cartes constantes » (pointillés) :
+  // l'écart entre les deux, c'est ce que vous avez ajouté vous-même.
+  function drawLine(box, points, animate) {
+    const W = Math.max(240, box.clientWidth), H = 196, L = 6, R = 6, T = 14, B = 26;
+    const t0 = points[0].t, t1 = points[points.length - 1].t, m0 = points[0].m;
+    const base = points[0].v;
+    const price = points.map(p => Math.round((base + p.m - m0) * 100) / 100);
+    const all = points.map(p => p.v).concat(price);
+    let lo = Math.min(...all), hi = Math.max(...all);
+    if (hi - lo < 0.01) { lo -= 1; hi += 1; }
+    const pad = (hi - lo) * 0.12; lo = Math.max(0, lo - pad); hi += pad;
+    const x = t => L + (t1 === t0 ? 0 : (t - t0) / (t1 - t0)) * (W - L - R);
+    const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const line = (vals) => points.map((p, i) => (i ? 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(vals[i]).toFixed(1)).join('');
+    // La dernière valeur connue reste valable jusqu'au relevé suivant : on trace en escalier.
+    const step = (vals) => points.map((p, i) => (i ? 'L' + x(p.t).toFixed(1) + ' ' + y(vals[i - 1]).toFixed(1) + 'L' : 'M') + x(p.t).toFixed(1) + ' ' + y(vals[i]).toFixed(1)).join('');
+    const vals = points.map(p => p.v);
+    const root = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img',
+      'aria-label': 'Évolution de la valeur de la collection, de ' + UI.euro(base) + ' à ' + UI.euro(vals[vals.length - 1]) });
+    const defs = svg('defs', {}, root), grad = svg('linearGradient', { id: 'area-grad', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    svg('stop', { offset: '0%', class: 'area-a' }, grad); svg('stop', { offset: '100%', class: 'area-b' }, grad);
+    // Repères horizontaux : plus haut, milieu, plus bas.
+    for (const v of [hi - pad * 0.5, (hi + lo) / 2]) {
+      svg('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' }, root);
+      svg('text', { x: L, y: y(v) - 4, class: 'axis' }, root).textContent = short(v);
+    }
+    const g = svg('g', { class: animate ? 'draw' : '' }, root);
+    svg('path', { d: step(vals) + 'L' + x(t1) + ' ' + (H - B) + 'L' + x(t0) + ' ' + (H - B) + 'Z', class: 'area' }, g);
+    svg('path', { d: step(price), class: 'ln2', pathLength: 1 }, g);
+    svg('path', { d: step(vals), class: 'ln', pathLength: 1 }, g);
+    // Cartes ajoutées : un petit trait sous la courbe.
+    points.forEach((p, i) => { if (i && p.n !== points[i - 1].n) svg('line', { x1: x(p.t), x2: x(p.t), y1: H - B - 7, y2: H - B, class: p.n > points[i - 1].n ? 'add' : 'sub' }, root); });
+    if (points.length <= 14) points.forEach((p, i) => svg('circle', { cx: x(p.t), cy: y(p.v), r: 2.6, class: 'pt' }, root));
+    const dot = svg('circle', { cx: x(t1), cy: y(vals[vals.length - 1]), r: 5, class: 'now' }, root);
+    const cursor = svg('line', { y1: T, y2: H - B, class: 'cursor', visibility: 'hidden' }, root);
+    const mark = svg('circle', { r: 5.5, class: 'now', visibility: 'hidden' }, root);
+    svg('text', { x: L, y: H - 6, class: 'axis' }, root).textContent = t1 - t0 < 86400000 ? moment(t0) : day(t0);
+    svg('text', { x: W - R, y: H - 6, class: 'axis', 'text-anchor': 'end' }, root).textContent = t1 - t0 < 86400000 ? moment(t1) : day(t1);
     const tip = UI.el('div', { className: 'tip', hidden: true });
     const move = e => {
       const px = e.clientX - root.getBoundingClientRect().left;
-      const i = Math.max(0, Math.min(cols - 1, Math.round((px - left) / STEP)));
-      const c = columns[i];
-      groups.forEach((g, j) => g.classList.toggle('on', j === i));
+      let best = 0;
+      points.forEach((p, i) => { if (Math.abs(x(p.t) - px) < Math.abs(x(points[best].t) - px)) best = i; });
+      const p = points[best], cx = x(p.t);
+      cursor.setAttribute('x1', cx); cursor.setAttribute('x2', cx); cursor.setAttribute('visibility', 'visible');
+      mark.setAttribute('cx', cx); mark.setAttribute('cy', y(p.v)); mark.setAttribute('visibility', 'visible'); dot.setAttribute('visibility', 'hidden');
       box.classList.add('hovering'); tip.hidden = false;
-      tip.replaceChildren(UI.el('b', { textContent: UI.euro(c.p.v) + ' (' + signed(c.d) + ')' }), UI.el('span', { textContent: moment(c.t) + ' · ' + c.p.n + ' carte(s)' }));
-      tip.style.left = Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, left + i * STEP - tip.offsetWidth / 2)) + 'px';
+      const d = Math.round((p.v - base) * 100) / 100;
+      tip.replaceChildren(UI.el('b', { textContent: UI.euro(p.v) + (best ? ' (' + signed(d) + ')' : '') }), UI.el('span', { textContent: moment(p.t) + ' · ' + p.n + ' carte(s)' }));
+      tip.style.left = Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, cx - tip.offsetWidth / 2)) + 'px';
     };
-    const leave = () => { box.classList.remove('hovering'); tip.hidden = true; };
+    const leave = () => { box.classList.remove('hovering'); tip.hidden = true; cursor.setAttribute('visibility', 'hidden'); mark.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'visible'); };
     root.addEventListener('pointerdown', move);
     root.addEventListener('pointermove', move);
     root.addEventListener('pointerleave', leave);

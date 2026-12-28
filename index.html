@@ -61,8 +61,8 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
         <button type="button" data-days="0" aria-pressed="false">Tout</button>
       </div>
       <div id="chart"></div>
-      <p class="key"><i class="up"></i>Hausse <i class="down"></i>Baisse <span>depuis le début de la période</span></p>
-      <p id="market" class="note"></p>
+      <p class="key"><i class="solid"></i>Valeur totale <i class="dash"></i>Effet des prix seul</p>
+      <div id="split" class="split"></div>
       <details class="values"><summary>Voir les valeurs</summary>
         <div><table><thead><tr><th>Date</th><th>Cartes</th><th>Valeur</th></tr></thead><tbody id="table"></tbody></table></div></details>
     </article>

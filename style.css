@@ -702,3 +702,28 @@ h3.sub{margin:18px 6px 8px;font-size:.78rem;font-weight:600;text-transform:upper
   --grad:radial-gradient(85% 44% at 0% 0%,#123a7066 0,transparent 70%),radial-gradient(85% 48% at 102% 8%,#2a2a7a80 0,transparent 70%),radial-gradient(95% 50% at 104% 100%,#4a1d6a55 0,transparent 70%),linear-gradient(168deg,#0a1126,#0c1030 55%,#120d2c);
   --card:linear-gradient(150deg,#ffffff17,#ffffff08);--edge:#ffffff14;--solid:#161d3a;--nav:#101834ee;--blank:#141b38;--blank-line:#3b4676}
 .view-toggle[aria-pressed]{background:var(--well)!important;color:var(--pop)!important;box-shadow:none!important}
+
+/* ---------- Courbe de valeur ---------- */
+#chart{min-height:196px}
+.grid{stroke:var(--line);stroke-width:1}
+.area-a{stop-color:var(--pop);stop-opacity:.34}.area-b{stop-color:var(--pop);stop-opacity:0}
+.area{fill:url(#area-grad);stroke:none}
+.ln{fill:none;stroke:var(--pop);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.ln2{fill:none;stroke:var(--soft);stroke-width:1.8;stroke-dasharray:2 5;stroke-linecap:round;opacity:.9}
+.pt{fill:var(--solid);stroke:var(--pop);stroke-width:1.6}
+.now{fill:var(--pop);stroke:var(--solid);stroke-width:2.5}
+.cursor{stroke:var(--pop);stroke-width:1;stroke-dasharray:3 3;opacity:.6}
+.add{stroke:var(--dot-up);stroke-width:2.5;stroke-linecap:round}.sub{stroke:var(--dot-down);stroke-width:2.5;stroke-linecap:round}
+.draw .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:trace .9s ease-out forwards}
+.draw .area{animation:fade .9s ease-out backwards}
+@keyframes trace{to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.draw .ln{animation:none;stroke-dasharray:none;stroke-dashoffset:0}.draw .area{animation:none}}
+.key{flex-wrap:nowrap;white-space:nowrap;font-size:.72rem}.key i.solid,.key i.dash{background:none;margin-left:0;display:inline-block;width:18px;height:0;vertical-align:middle;margin:0 6px 0 10px;border-top:3px solid var(--pop);border-radius:2px}
+.key i.dash{border-top:2px dotted var(--soft)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.split-cell{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:16px;background:var(--well)}
+.split-cell small{color:var(--soft);font-size:.74rem}
+.split-cell b{font-size:1.05rem;font-weight:600;letter-spacing:-.02em}
+.split-cell.up b{color:var(--up)}.split-cell.down b{color:var(--down)}
+.split-cell span{color:var(--soft);font-size:.7rem}

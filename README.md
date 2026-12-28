@@ -12,6 +12,7 @@ Confort d'usage : variations de prix ▲ ▼ par carte (historique des relevés 
 Projet personnel non officiel, sans lien avec Nintendo ni The Pokémon Company.
 
 ## Nouveautés
+- **Courbe de valeur** repensée : ligne + aire, courbe « effet des prix seul », survol détaillé et répartition prix du marché / cartes ajoutées.
 
 - **Pokédex par région** (Kanto à Paldea) avec badges bronze, argent et or.
 - **Classeurs** : favoris ★, doublons, cartes manquantes par édition avec progression.
