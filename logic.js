@@ -67,10 +67,10 @@
     return { value: eur(market), trend: eur(market), low: eur(e.lowPrice), avg30: null, updated: tp.updated || null, source: 'tcgplayer' };
   }
 
-  // rate : taux dollar → euro (facultatif, sert seulement quand Cardmarket n'a rien).
-  function priceFor(card, finish, rate) {
+  // Prix Cardmarket seul, sans repli : { value, trend, low, avg30, updated, source } ou null.
+  function cardmarketPrice(card, finish) {
     const cm = card && cardmarketOf(card);
-    if (!cm) return card ? tcgplayerPrice(card, finish, rate) : null;
+    if (!cm) return null;
     const pick = suffix => ({
       trend: positive(cm['trend' + suffix]),
       low: positive(cm['low' + suffix]),
@@ -79,9 +79,27 @@
     let p = pick(finish === 'reverse' ? '-holo' : '');
     const empty = x => x.trend === null && x.low === null && x.avg30 === null;
     if (empty(p) && finish === 'holo') p = pick('-holo');
-    if (empty(p)) return tcgplayerPrice(card, finish, rate);
+    if (empty(p)) return null;
     const value = p.trend !== null ? p.trend : (p.avg30 !== null ? p.avg30 : p.low);
     return { value, trend: p.trend, low: p.low, avg30: p.avg30, updated: cm.updated || null, source: 'cardmarket' };
+  }
+
+  // rate : taux dollar → euro (facultatif, sert seulement quand Cardmarket n'a rien).
+  function priceFor(card, finish, rate) {
+    if (!card) return null;
+    return cardmarketPrice(card, finish) || tcgplayerPrice(card, finish, rate);
+  }
+
+  // Les deux places de marché connues de la base, côte à côte (euros).
+  // gap : écart en % du prix TCGplayer par rapport à Cardmarket, quand les deux existent.
+  function compareMarkets(card, finish, rate) {
+    const cardmarket = cardmarketPrice(card, finish), tcgplayer = card ? tcgplayerPrice(card, finish, rate) : null;
+    let cheaper = null;
+    if (cardmarket && tcgplayer) {
+      const a = cardmarket.value, b = tcgplayer.value;
+      if (Math.abs(a - b) > Math.max(0.05, Math.min(a, b) * 0.02)) cheaper = a < b ? 'cardmarket' : 'tcgplayer';
+    }
+    return { cardmarket, tcgplayer, cheaper };
   }
 
   function finishesOf(card) {
@@ -246,7 +264,76 @@
     return 'il y a ' + Math.round(s / 86400) + ' j';
   }
 
-  const api = { recordPrice, deltaOf, movers, sortCards, isRare, wishHit, ago, isPocket, mergeLists, mergeSet, mergeSets, mapToPhoto, correlation, parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
+
+  // ---------- Langues, Pokédex par région, badges, échange ----------
+  const LANGS = [['fr', 'Français'], ['en', 'Anglais'], ['ja', 'Japonais'], ['de', 'Allemand'], ['es', 'Espagnol'], ['it', 'Italien'], ['pt', 'Portugais'], ['ko', 'Coréen'], ['zh', 'Chinois']];
+  const langOf = c => (c && c.lang) || 'fr';
+  const langName = code => (LANGS.find(l => l[0] === code) || LANGS[0])[1];
+
+  // Numéros du Pokédex national par région.
+  const REGIONS = [
+    { id: 'kanto', name: 'Kanto', from: 1, to: 151 }, { id: 'johto', name: 'Johto', from: 152, to: 251 },
+    { id: 'hoenn', name: 'Hoenn', from: 252, to: 386 }, { id: 'sinnoh', name: 'Sinnoh', from: 387, to: 493 },
+    { id: 'unys', name: 'Unys', from: 494, to: 649 }, { id: 'kalos', name: 'Kalos', from: 650, to: 721 },
+    { id: 'alola', name: 'Alola', from: 722, to: 809 }, { id: 'galar', name: 'Galar', from: 810, to: 905 },
+    { id: 'paldea', name: 'Paldea', from: 906, to: 1025 }
+  ];
+
+  // Pour chaque région : les Pokémon possédés (numéro → meilleure carte) et le total.
+  function pokedex(list) {
+    const best = new Map();
+    for (const c of list || []) for (const n of c.dex || []) {
+      const cur = best.get(n);
+      if (!cur || (c.price || 0) > (cur.price || 0)) best.set(n, c);
+    }
+    return REGIONS.map(r => {
+      const total = r.to - r.from + 1, entries = new Map();
+      for (const [n, c] of best) if (n >= r.from && n <= r.to) entries.set(n, c);
+      return { ...r, total, owned: entries.size, entries };
+    });
+  }
+
+  const TIERS = ['', 'bronze', 'argent', 'or'];
+  const tierOf = (value, steps) => steps.filter(t => value >= t).length;
+
+  // Badges bronze / argent / or. Chaque badge : niveau (0 à 3), valeur actuelle, paliers.
+  function badges(list, regions) {
+    const items = list || [];
+    const ids = new Set(items.map(c => c.id));
+    const sets = new Map();
+    for (const c of items) { if (!sets.has(c.setId)) sets.set(c.setId, { total: c.setTotal || 0, ids: new Set() }); sets.get(c.setId).ids.add(c.id); }
+    const rares = new Set(items.filter(c => isRare(c.rarity)).map(c => c.id));
+    const value = items.reduce((s, c) => s + (c.price || 0) * c.qty, 0);
+    const complete = [...sets.values()].filter(s => s.total > 0 && s.ids.size >= s.total).length;
+    const mk = (id, name, text, v, steps, unit) => ({ id, name, text, value: v, steps, level: tierOf(v, steps), next: steps[tierOf(v, steps)] || null, unit: unit || '' });
+    const out = [
+      mk('cartes', 'Dresseur', 'Cartes différentes', ids.size, [25, 100, 300]),
+      mk('valeur', 'Trésor', 'Valeur de la collection', Math.floor(value), [50, 250, 1000], ' €'),
+      mk('rares', 'Chasseur de raretés', 'Cartes rares différentes', rares.size, [3, 10, 25]),
+      mk('editions', 'Globe-trotter', 'Éditions représentées', sets.size, [3, 10, 25]),
+      mk('complet', 'Collectionneur', 'Éditions complètes', complete, [1, 3, 8])
+    ];
+    for (const r of regions || []) {
+      out.push({ ...mk('region-' + r.id, r.name, 'Pokémon de ' + r.name, r.owned, [Math.ceil(r.total * 0.2), Math.ceil(r.total * 0.5), r.total]), region: true });
+    }
+    return out;
+  }
+  // Badges dont le niveau a augmenté depuis `before` ({ id: niveau }).
+  const gained = (list, before) => list.filter(b => b.level > (before[b.id] || 0));
+
+  // Échange : écart entre ce que je reçois et ce que je donne.
+  function tradeGap(give, get) {
+    const diff = Math.round((get - give) * 100) / 100;
+    const base = Math.max(give, get);
+    return { diff, percent: base > 0 ? Math.abs(diff) / base * 100 : 0, verdict: Math.abs(diff) < 0.5 ? 'fair' : diff > 0 ? 'win' : 'lose' };
+  }
+
+  // Cartes en double : exemplaires au-delà du premier.
+  const spare = c => Math.max(0, (c.qty || 0) - 1);
+  // Vue « classeur » de la collection : tout, favoris ou doublons.
+  const binderFilter = (list, mode) => mode === 'fav' ? list.filter(c => c.fav) : mode === 'dup' ? list.filter(c => c.qty > 1) : list;
+
+  const api = { cardmarketPrice, compareMarkets, LANGS, langOf, langName, REGIONS, pokedex, TIERS, badges, gained, tradeGap, spare, binderFilter, recordPrice, deltaOf, movers, sortCards, isRare, wishHit, ago, isPocket, mergeLists, mergeSet, mergeSets, mapToPhoto, correlation, parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);

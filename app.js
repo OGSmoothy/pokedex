@@ -3,6 +3,7 @@
   const $ = s => document.querySelector(s);
   const KEY = 'classeur.collection.v1';
   const FINISH = { normal: 'Normale', holo: 'Holographique', reverse: 'Reverse' };
+  const langTag = c => Logic.langOf(c) === 'fr' ? '' : ' · ' + Logic.langOf(c).toUpperCase();
   const euro = v => v === null || v === undefined ? '—' : new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(v);
 
   // Crée un élément sans jamais interpréter de HTML venant de l'extérieur.
@@ -54,10 +55,13 @@
     scan: 'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10',
     heart: 'M12 20s-7.500-4.600-7.500-10.300A4.200 4.200 0 0 1 12 7.200a4.200 4.200 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20Z',
     search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4',
-    trash: 'M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6'
+    trash: 'M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6',
+    star: 'm12 3.500 2.700 5.600 6.100.800-4.500 4.200 1.200 6.100L12 17.200l-5.500 3 1.200-6.100-4.500-4.200 6.100-.800Z'
   };
 
-  window.UI = { el, euro, picture, cardImage, chg, collection: () => collection, open: id => openCard(id) };
+  window.UI = { el, euro, picture, cardImage, chg, svgIcon, emptyState, FINISH, collection: () => collection, wish: () => wish, usd: () => usd,
+    persist: () => persist(), save: () => save(), toast: (m, u) => toast(m, u), burst: b => burst(b), show: v => show(v),
+    open: id => openCard(id), findDex: n => findDex(n) };
   let collection = load();
   const WISH_KEY = 'pokedex.envies.v1';
   const validWish = w => w && typeof w.id === 'string' && typeof w.name === 'string' && typeof w.setId === 'string' && FINISH[w.finish];
@@ -104,6 +108,8 @@
     renderTabDot();
     renderWishCount();
     if (view === 'collection' && pane === 'wish') renderWish();
+    if (view === 'collection' && pane === 'dex') Dex.render();
+    if (view === 'collection' && pane === 'trade') Trade.render();
     if (view === 'tcg') TCG.refresh();
     return ok;
   }
@@ -154,7 +160,7 @@
     });
     if (view !== 'scan') { stopCam(); if ($('#crop').open) $('#crop').close(); }
     if (view !== 'collection' && selecting) { selecting = false; picked.clear(); $('#select-toggle').setAttribute('aria-pressed', 'false'); $('#select-toggle').textContent = 'Sélectionner'; }
-    if (view === 'collection') { renderCollection(); renderWish(); }
+    if (view === 'collection') { renderCollection(); renderWish(); if (pane === 'dex') Dex.render(); if (pane === 'trade') Trade.render(); }
     updateSelbar();
     if (view === 'tcg') TCG.show();
     renderHome(true);
@@ -213,7 +219,11 @@
   // Zoom et objectif choisis sont retenus d'une fois sur l'autre.
   const remember = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   const recall = k => { try { return localStorage.getItem(k); } catch { return null; } };
-  let zoom = Number(recall('pokedex.zoom')) || 2;
+  let zoom = Number(recall('pokedex.zoom')) || 2, torchOn = false;
+  function paintTorch() {
+    const b = $('#torch'); b.setAttribute('aria-pressed', String(torchOn));
+    b.setAttribute('aria-label', torchOn ? 'Éteindre la lampe' : 'Allumer la lampe');
+  }
 
   const px = n => n.toLocaleString('fr-FR');
   // Définition réellement exploitée, pour savoir ce que l'appareil photo apporte.
@@ -237,6 +247,7 @@
       $('#camera').classList.add('on');
       $('#shoot').hidden = false; $('#start').hidden = true; $('#take').classList.remove('primary', 'full');
       await applyZoom(zoom);
+      torchOn = false; $('#torch').hidden = !Scanner.torchSupported(); paintTorch();
       $('#lens').hidden = (await Scanner.lenses()).length < 2;
       status('Tenez la carte à environ 25 cm. Image floue ? Reculez, touchez l’écran, ou changez d’objectif.');
       const r = Scanner.resolution();
@@ -250,6 +261,7 @@
     Scanner.stopCamera();
     if ($('#camera').classList.contains('on') && !busy) quality('');
     $('#camera').classList.remove('on');
+    torchOn = false; $('#torch').hidden = true; $('#lens').hidden = true;
     $('#shoot').hidden = true; $('#start').hidden = false; $('#take').classList.add('primary', 'full');
   }
   async function nextLens() {
@@ -308,6 +320,17 @@
     if (list.length > shown.length) $('#results').append(el('p', { textContent: (list.length - shown.length) + ' autres résultats : ajoutez le numéro pour préciser.' }));
   }
 
+  // Cartes d'un Pokémon du Pokédex : touchées depuis une case manquante.
+  async function findDex(n) {
+    show('scan'); $('#results').replaceChildren(); $('#q-name').value = ''; $('#q-number').value = '';
+    status('Recherche des cartes du Pokémon n° ' + n + '…');
+    try {
+      const list = await Api.byDex(n);
+      status(list.length ? list.length + ' carte(s) pour le Pokémon n° ' + n + '. Touchez celle qui vous manque.' : 'Aucune carte trouvée pour le Pokémon n° ' + n + '.');
+      await renderResults(list);
+    } catch (e) { status(e.message); }
+  }
+
   // ---------- Fiche carte ----------
   let tilt = null, sheetToken = 0;
   function bigCard(card, shown) {
@@ -362,14 +385,17 @@
       const finishes = Logic.finishesOf(card);
       const select = el('select', { id: 'finish' }, ...finishes.map(f => el('option', { value: f, textContent: FINISH[f] })));
       if (have.length && finishes.includes(have[0].finish)) select.value = have[0].finish;
+      const langSel = el('select', { id: 'lang' }, ...Logic.LANGS.map(([k, n]) => el('option', { value: k, textContent: n })));
+      langSel.value = have.length ? Logic.langOf(have[0]) : (card.lang === 'en' ? 'en' : 'fr');
       const language = el('p', { className: 'note', id: 'language', hidden: card.lang !== 'en',
         textContent: 'Fiche en anglais : cette carte n’existe pas en français dans la base.' });
       const { stage, foil } = bigCard(card, lang => {
         if (lang !== 'fr' && card.lang !== 'en') { language.textContent = 'Visuel anglais : pas de visuel français disponible.'; language.hidden = false; }
       });
-      const prices = el('div', { className: 'prices' });
+      const prices = el('div', { className: 'prices' }), markets = el('div', { className: 'markets' });
       const draw = () => {
         foil.dataset.kind = Logic.foilFor(card, select.value);
+        marketsView(markets, card, select.value);
         const p = Logic.priceFor(card, select.value, usd);
         if (!p) { prices.replaceChildren(el('p', { textContent: 'Prix indisponible pour cette version.' })); return; }
         const row = (k, v) => el('div', {}, el('span', { textContent: k }), el('b', { textContent: euro(v) }));
@@ -403,19 +429,38 @@
         el('p', { textContent: (set ? set.name : card.set.name) + ' · ' + card.localId + '/' + ((card.set.cardCount || {}).official || '?') }),
         el('p', { className: 'pill ' + (have.length ? 'up' : ''), textContent: have.length ? 'Dans ma collection : ' + have.map(c => c.qty + ' × ' + FINISH[c.finish].toLowerCase()).join(', ') : 'Pas encore dans ma collection' }),
         prices,
+        markets,
         el('label', {}, 'Version ', select),
+        el('label', {}, 'Langue ', langSel),
         details(card),
         ...have.map(c => el('button', { type: 'button', className: 'danger', textContent: 'Supprimer de ma collection (' + FINISH[c.finish].toLowerCase() + ', ' + c.qty + ' ex.)',
           onclick: () => { if (removeCard(c)) $('#sheet').close(); } })),
-        el('a', { href: 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + encodeURIComponent(card.name), target: '_blank', rel: 'noopener', textContent: 'Vérifier sur Cardmarket' })
       ].filter(Boolean));
-      showActions(card, set, select);
+      showActions(card, set, select, langSel);
       tilt = Tilt.attach(stage);
       if (touch && tilt.wanted) startGyro();
       box.scrollTop = 0;
     } catch (e) {
       if (mine === sheetToken) box.replaceChildren(el('p', { textContent: e.message }));
     }
+  }
+
+  // Places de marché côte à côte : prix connus (Cardmarket, TCGplayer) et recherches sur les autres.
+  function marketsView(box, card, finish) {
+    const m = Logic.compareMarkets(card, finish, usd);
+    const row = (key, name, note, p) => el('div', { className: 'mk' + (m.cheaper === key ? ' best' : '') },
+      el('span', {}, el('strong', { textContent: name }), el('small', { textContent: note })),
+      p ? el('b', { textContent: euro(p.value) }) : el('em', { textContent: 'pas de prix' }),
+      m.cheaper === key ? el('i', { className: 'chg up', textContent: 'Le moins cher' }) : null);
+    const q = encodeURIComponent(card.name), num = encodeURIComponent(card.name + ' ' + card.localId);
+    const link = (t, u) => el('a', { href: u, target: '_blank', rel: 'noopener', textContent: t + ' ↗' });
+    box.replaceChildren(el('h3', { textContent: 'Places de marché' }),
+      row('cardmarket', 'Cardmarket', 'Euros · tendance', m.cardmarket),
+      row('tcgplayer', 'TCGplayer', usd ? 'Dollars convertis · cours du marché' : 'Taux de change indisponible', m.tcgplayer),
+      el('div', { className: 'mk-links' },
+        link('Cardmarket', 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + q),
+        link('TCGplayer', 'https://www.tcgplayer.com/search/pokemon/product?q=' + q),
+        link('eBay · ventes terminées', 'https://www.ebay.fr/sch/i.html?_nkw=' + num + '&LH_Sold=1&LH_Complete=1')));
   }
 
   // Relevés de prix connus pour cette carte et cette version (collection d'abord, puis envies).
@@ -447,23 +492,34 @@
   }
   function clearActions() { const a = $('#sheet-actions'); a.hidden = true; a.replaceChildren(); }
   // Boutons toujours visibles en bas de la fiche : envie et ajout.
-  function showActions(card, set, select) {
+  function showActions(card, set, select, langSel) {
     const a = $('#sheet-actions');
     const heart = el('button', { type: 'button', className: 'heart', onclick: () => {
       const on = toggleWish(card, set, select.value); paint(on); heart.classList.remove('pop'); void heart.offsetWidth; heart.classList.add('pop');
     } }, svgIcon(ICON.heart, 24));
     const paint = on => { heart.setAttribute('aria-pressed', String(on)); heart.ariaLabel = on ? 'Retirer des envies' : 'Ajouter aux envies'; };
     paint(wish.some(w => w.id === card.id));
-    a.replaceChildren(heart, el('button', { className: 'primary', type: 'button', textContent: 'Ajouter à ma collection', onclick: () => add(card, set, select.value) }));
+    const mine = () => collection.filter(c => c.id === card.id);
+    let star = null;
+    if (mine().length) {
+      const paintStar = () => { const on = mine().every(c => c.fav); star.setAttribute('aria-pressed', String(on)); star.setAttribute('aria-label', on ? 'Retirer des favoris' : 'Ajouter aux favoris'); };
+      star = el('button', { type: 'button', className: 'heart star', onclick: () => {
+        const on = !mine().every(c => c.fav); mine().forEach(c => { c.fav = on; });
+        save(); paintStar(); toast(on ? 'Ajoutée aux favoris.' : 'Retirée des favoris.');
+      } }, svgIcon(ICON.star, 24));
+      paintStar();
+    }
+    a.replaceChildren(...[heart, star, el('button', { className: 'primary', type: 'button', textContent: 'Ajouter à ma collection', onclick: () => add(card, set, select.value, langSel.value) })].filter(Boolean));
     a.hidden = false;
   }
 
-  function add(card, set, finish) {
-    const found = collection.find(x => x.id === card.id && x.finish === finish);
+  function add(card, set, finish, lang) {
+    lang = lang || 'fr';
+    const found = collection.find(x => x.id === card.id && x.finish === finish && Logic.langOf(x) === lang);
     const p = Logic.priceFor(card, finish, usd);
     if (found) { if (p) setPrice(found, p.value); found.qty++; }
     else collection.push({
-      id: card.id, finish, qty: 1, name: card.name, localId: String(card.localId), image: card.image || null,
+      id: card.id, finish, lang, dex: Array.isArray(card.dexId) ? card.dexId.slice() : [], qty: 1, name: card.name, localId: String(card.localId), image: card.image || null,
       rarity: card.rarity || '', setId: card.set.id, setName: (set && set.name) || card.set.name,
       setDate: (set && set.releaseDate) || '', setTotal: (card.set.cardCount || {}).official || 0,
       price: p ? p.value : null, priceDate: new Date().toISOString(), addedAt: Date.now(), hist: p ? [[Date.now(), p.value]] : []
@@ -473,8 +529,10 @@
     if (wished >= 0) wish.splice(wished, 1);
     const rare = Logic.isRare(card.rarity);
     if (save()) {
-      toast((rare ? 'Carte rare ! ' : '') + card.name + ' ajoutée' + (wished >= 0 ? ' (retirée des envies)' : '') + '.');
-      $('#sheet').close(); burst(rare);
+      const won = Dex.check();
+      toast((rare ? 'Carte rare ! ' : '') + card.name + ' ajoutée' + (wished >= 0 ? ' (retirée des envies)' : '') + '.' +
+        (won.length ? ' Badge ' + Logic.TIERS[won[0].level] + ' : ' + won[0].name + ' !' : ''));
+      $('#sheet').close(); burst(rare || won.length > 0);
     }
   }
 
@@ -483,6 +541,7 @@
   const openSets = new Set();
   let sortMode = ['edition', 'valeur', 'recent', 'variation'].includes(recall('pokedex.tri')) ? recall('pokedex.tri') : 'edition';
   let pane = 'cards', selecting = false, quiet = 0;
+  let binder = ['all', 'fav', 'dup'].includes(recall('pokedex.classeur')) ? recall('pokedex.classeur') : 'all';
   const picked = new Set();
 
   // Une ligne de carte : image, nom, prix avec sa variation, quantité. En mode sélection : case à cocher.
@@ -493,8 +552,8 @@
       ...(selecting ? [el('span', { className: 'check', ariaHidden: 'true' })] : []),
       picture(c, c.name),
       el('button', { type: 'button', className: 'info', onclick: () => { if (!selecting) openCard(c.id); } },
-        el('strong', { textContent: c.name }),
-        el('span', { textContent: (flat ? c.setName + ' · ' : '') + 'n° ' + c.localId + ' · ' + FINISH[c.finish] }),
+        el('strong', {}, c.fav ? el('span', { className: 'fav-star', ariaLabel: 'Favori', textContent: '★ ' }) : null, c.name),
+        el('span', { textContent: (flat ? c.setName + ' · ' : '') + 'n° ' + c.localId + ' · ' + FINISH[c.finish] + langTag(c) }),
         el('span', { className: 'price' }, el('b', { textContent: euro(c.price) }), chg(d))),
       el('div', { className: 'qty' },
         el('button', { type: 'button', textContent: '−', ariaLabel: 'Retirer un exemplaire', onclick: () => change(c, -1) }),
@@ -523,11 +582,19 @@
 
   function renderCollection() {
     const q = Logic.normName($('#filter').value);
-    const items = collection.filter(c => !q || Logic.normName(c.name + c.setName).includes(q));
+    const items = Logic.binderFilter(collection.filter(c => !q || Logic.normName(c.name + c.setName).includes(q)), binder);
     const value = list => list.reduce((s, c) => s + (c.price || 0) * c.qty, 0);
     const count = list => list.reduce((s, c) => s + c.qty, 0);
     const missing = collection.filter(c => c.price === null).length;
-    $('#summary').textContent = count(collection) + ' carte(s) · valeur estimée ' + euro(value(collection)) + (missing ? ' (' + missing + ' sans prix)' : '');
+    if (binder === 'dup') {
+      const spare = collection.filter(c => c.qty > 1);
+      $('#summary').textContent = spare.reduce((s, c) => s + Logic.spare(c), 0) + ' exemplaire(s) en double · ' + euro(spare.reduce((s, c) => s + (c.price || 0) * Logic.spare(c), 0));
+    } else if (binder === 'fav') {
+      const fav = collection.filter(c => c.fav);
+      $('#summary').textContent = count(fav) + ' favori(s) · ' + euro(value(fav));
+    } else $('#summary').textContent = count(collection) + ' carte(s) · valeur estimée ' + euro(value(collection)) + (missing ? ' (' + missing + ' sans prix)' : '');
+    document.querySelectorAll('#binders button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.binder === binder)));
+    $('#binders').hidden = !collection.length;
     document.querySelectorAll('#sorts button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === sortMode)));
     $('#select-toggle').hidden = !collection.length;
     $('#sorts').hidden = !collection.length;
@@ -547,16 +614,25 @@
         list.sort((a, b) => a.localId.localeCompare(b.localId, 'fr', { numeric: true }));
         const owned = new Set(collection.filter(c => c.setId === s.setId).map(c => c.id)).size;
         // Les cartes ne rebondissent qu'à l'ouverture de l'édition, pas à chaque mise à jour.
+        const bar = el('i'); bar.style.width = (s.setTotal ? Math.min(100, owned / s.setTotal * 100) : 0) + '%';
         const head = el('summary', { onclick: () => d.classList.toggle('opening', !d.open) }, el('strong', { textContent: s.setName }),
-          el('span', { textContent: owned + (s.setTotal ? '/' + s.setTotal : '') + ' · ' + euro(value(list)) }));
-        const d = el('details', { className: 'set', open: openSets.has(s.setId) || !!q || selecting }, head, ...list.map(c => rowFor(c, false)));
+          el('span', { textContent: owned + (s.setTotal ? '/' + s.setTotal : '') + ' · ' + euro(value(list)) }),
+          s.setTotal ? el('span', { className: 'bar', ariaHidden: 'true' }, bar) : null);
+        const gone = s.setTotal - owned;
+        const d = el('details', { className: 'set', open: openSets.has(s.setId) || !!q || selecting }, head, ...list.map(c => rowFor(c, false)),
+          gone > 0 && !q && binder === 'all' ? el('button', { type: 'button', className: 'missing-link', textContent: gone + ' carte(s) manquante(s) · Voir ›',
+            onclick: () => { show('tcg'); TCG.openMissing(s.setId); } }) : null);
         d.dataset.key = 'edition-' + s.setId;
         d.ontoggle = () => d.open ? openSets.add(s.setId) : openSets.delete(s.setId);
         return d;
       }));
     }
     if (!items.length) {
-      $('#sets').replaceChildren(collection.length
+      $('#sets').replaceChildren(collection.length && binder === 'fav'
+        ? emptyState(ICON.star, 'Aucun favori', 'Ouvrez une carte de votre collection et touchez l’étoile pour la retrouver ici.')
+        : collection.length && binder === 'dup'
+        ? emptyState(ICON.scan, 'Aucun doublon', 'Les cartes que vous possédez en plusieurs exemplaires apparaîtront ici.')
+        : collection.length
         ? emptyState(ICON.search, 'Aucun résultat', 'Aucune carte ne correspond à « ' + $('#filter').value.trim() + ' ».', 'Effacer la recherche', () => { $('#filter').value = ''; renderCollection(); })
         : emptyState(ICON.scan, 'Votre collection est vide', 'Scannez une carte pour la ranger par édition et suivre sa valeur.', 'Scanner une carte', () => show('scan')));
     }
@@ -578,7 +654,7 @@
     $('#selbar').hidden = !on; document.body.classList.toggle('has-selbar', on);
     const n = picked.size;
     $('#sel-count').textContent = n ? n + ' sélectionnée(s)' : 'Touchez les cartes';
-    $('#sel-del').disabled = !n;
+    $('#sel-del').disabled = !n; $('#sel-fav').disabled = !n;
   }
   // Supprime plusieurs cartes d'un coup ; « Annuler » les remet toutes à leur place.
   function removeMany(list) {
@@ -654,9 +730,9 @@
   function setPane(next) {
     pane = next;
     document.querySelectorAll('#col-tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pane === pane)));
-    $('#pane-cards').hidden = pane !== 'cards'; $('#pane-wish').hidden = pane !== 'wish';
-    if (pane === 'wish' && selecting) setSelecting(false);
-    if (pane === 'wish') renderWish(); else renderCollection();
+    ['cards', 'wish', 'dex', 'trade'].forEach(p => { $('#pane-' + p).hidden = p !== pane; });
+    if (pane !== 'cards' && selecting) setSelecting(false);
+    if (pane === 'wish') renderWish(); else if (pane === 'dex') Dex.render(); else if (pane === 'trade') Trade.render(); else renderCollection();
     updateSelbar();
   }
 
@@ -706,6 +782,7 @@
       try {
         const fresh = await Api.card(c.id, { fresh: true });
         if (fresh && fresh.image && !c.image) c.image = fresh.image;
+        if (fresh && !c.dex && Array.isArray(fresh.dexId)) c.dex = fresh.dexId.slice();
         const p = Logic.priceFor(fresh, c.finish, usd);
         if (!p) failed++;
         else if (collection.includes(c)) { setPrice(c, p.value); updated++; }
@@ -745,10 +822,10 @@
   }
   function exportCsv() {
     const num = v => v.toFixed(2).replace('.', ',');
-    const rows = [['Édition', 'Numéro', 'Nom', 'Version', 'Quantité', 'Prix unitaire (EUR)', 'Valeur (EUR)', 'Variation 7 j (%)', 'Rareté', 'Ajoutée le']].concat(
+    const rows = [['Édition', 'Numéro', 'Nom', 'Version', 'Langue', 'Quantité', 'Prix unitaire (EUR)', 'Valeur (EUR)', 'Variation 7 j (%)', 'Rareté', 'Ajoutée le']].concat(
       collection.map(c => {
         const d = Logic.deltaOf(c, Date.now(), 7);
-        return [c.setName, c.localId, c.name, FINISH[c.finish], c.qty, c.price === null ? '' : num(c.price), c.price === null ? '' : num(c.price * c.qty),
+        return [c.setName, c.localId, c.name, FINISH[c.finish], Logic.langName(Logic.langOf(c)), c.qty, c.price === null ? '' : num(c.price), c.price === null ? '' : num(c.price * c.qty),
           d ? num(d.percent) : '', c.rarity || '', c.addedAt ? new Date(c.addedAt).toLocaleDateString('fr-FR') : ''];
       }));
     download('collection.csv', '﻿' + rows.map(r => r.map(Logic.csvCell).join(';')).join('\n'), 'text/csv');
@@ -841,6 +918,16 @@
     renderCollection();
   };
   $('#sel-del').onclick = () => removeMany([...picked]);
+  $('#sel-fav').onclick = () => {
+    const list = [...picked]; if (!list.length) return;
+    const on = !list.every(c => c.fav); list.forEach(c => { c.fav = on; });
+    save(); renderCollection(); toast(list.length + (on ? ' carte(s) ajoutée(s) aux favoris.' : ' carte(s) retirée(s) des favoris.'));
+  };
+  document.querySelectorAll('#binders button').forEach(b => b.onclick = () => { binder = b.dataset.binder; remember('pokedex.classeur', binder); renderCollection(); });
+  $('#torch').onclick = async () => {
+    const next = !torchOn;
+    if (await Scanner.setTorch(next)) { torchOn = next; paintTorch(); } else status('Lampe indisponible sur cet appareil.');
+  };
   $('#sel-cancel').onclick = () => setSelecting(false);
   $('#save-chip').onclick = () => { show('settings'); $('#cloud').scrollIntoView({ block: 'center' }); };
   setInterval(renderSaveChip, 30000);

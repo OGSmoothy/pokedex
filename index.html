@@ -80,19 +80,20 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
     <div class="scan-art" aria-hidden="true"><span class="holo-orb"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></span></div>
     <div id="camera">
       <video id="video" playsinline muted></video>
-      <div id="frame"><i></i></div>
-    </div>
-    <div id="cam-tools">
+      <div id="frame"><i></i><em>Placez la carte dans le cadre</em></div>
       <div id="zooms" role="group" aria-label="Zoom">
         <button type="button" data-zoom="1">1×</button>
         <button type="button" data-zoom="1.5">1,5×</button>
         <button type="button" data-zoom="2">2×</button>
         <button type="button" data-zoom="3">3×</button>
       </div>
-      <button id="lens" type="button" hidden>Changer d’objectif</button>
+      <div id="cam-side">
+        <button id="torch" class="glass-btn" type="button" aria-pressed="false" aria-label="Allumer la lampe" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-2 6H9ZM9 9v3a3 3 0 0 0 6 0V9M12 15v6M9 21h6"/></svg></button>
+        <button id="lens" class="glass-btn" type="button" aria-label="Changer d’objectif" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4.800M4 4v4h4M4 13a8 8 0 0 0 14 4.800M20 20v-4h-4"/></svg></button>
+      </div>
+      <button id="shoot" type="button" aria-label="Scanner la carte" hidden><i></i></button>
     </div>
     <div class="actions">
-      <button id="shoot" class="primary full" type="button" hidden>Scanner la carte</button>
       <label id="take" class="button primary full">Prendre une photo<input id="camera-photo" type="file" accept="image/*" capture="environment" hidden></label>
       <button id="start" type="button">Scanner en direct</button>
       <label class="button">Importer une photo<input id="photo" type="file" accept="image/*" hidden></label>
@@ -129,15 +130,22 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
 
   <section id="view-collection" hidden>
     <h2 class="title"><span>Vos cartes,</span> classées par édition.</h2>
-    <div id="col-tabs" class="segmented" role="group" aria-label="Collection ou envies">
-      <button type="button" data-pane="cards" aria-pressed="true">Mes cartes</button>
+    <div id="col-tabs" class="segmented" role="group" aria-label="Collection, envies, Pokédex ou échange">
+      <button type="button" data-pane="cards" aria-pressed="true">Cartes</button>
       <button type="button" data-pane="wish" aria-pressed="false">Envies <b id="wish-count" hidden></b></button>
+      <button type="button" data-pane="dex" aria-pressed="false">Pokédex</button>
+      <button type="button" data-pane="trade" aria-pressed="false">Échange</button>
     </div>
     <div id="pane-cards">
       <p id="summary" class="panel mesh violet"></p>
       <div class="searchbar">
         <input id="filter" type="search" placeholder="Filtrer par carte ou édition" aria-label="Filtrer par carte ou édition">
         <button id="select-toggle" type="button" aria-pressed="false">Sélectionner</button>
+      </div>
+      <div id="binders" class="segmented chips" role="group" aria-label="Classeur">
+        <button type="button" data-binder="all" aria-pressed="true">Tout</button>
+        <button type="button" data-binder="fav" aria-pressed="false">★ Favoris</button>
+        <button type="button" data-binder="dup" aria-pressed="false">Doublons</button>
       </div>
       <div id="sorts" class="segmented chips" role="group" aria-label="Trier les cartes">
         <button type="button" data-sort="edition" aria-pressed="true">Éditions</button>
@@ -150,6 +158,27 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
     <div id="pane-wish" hidden>
       <p id="wish-summary" class="panel mesh sky"></p>
       <div id="wish-list"></div>
+    </div>
+    <div id="pane-dex" hidden>
+      <div id="dex-main">
+        <p id="dex-summary" class="panel mesh violet"></p>
+        <p id="dex-wait" class="note" hidden></p>
+        <h3 class="sub">Badges</h3>
+        <div id="badges"></div>
+        <h3 class="sub">Régions</h3>
+        <div id="regions"></div>
+      </div>
+      <div id="dex-region" hidden>
+        <button id="dex-back" type="button">‹ Toutes les régions</button>
+        <div id="dex-head" class="panel mesh sky"></div>
+        <div id="dex-grid"></div>
+      </div>
+    </div>
+    <div id="pane-trade" hidden>
+      <div id="trade-gap" class="panel mesh violet"></div>
+      <div id="trade-give" class="panel trade-side"></div>
+      <div id="trade-get" class="panel trade-side"></div>
+      <button id="trade-reset" type="button">Vider l’échange</button>
     </div>
   </section>
   <section id="view-settings" hidden>
@@ -207,6 +236,7 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
 <div id="selbar" hidden role="toolbar" aria-label="Sélection">
   <span id="sel-count" role="status"></span>
   <button id="sel-all" type="button">Tout</button>
+  <button id="sel-fav" type="button">★ Favori</button>
   <button id="sel-del" type="button" class="danger">Supprimer</button>
   <button id="sel-cancel" type="button">Fin</button>
 </div>
@@ -221,6 +251,13 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
     <button id="crop-cancel" type="button">Annuler</button>
   </div>
 </dialog>
+<dialog id="picker" aria-label="Choisir une carte">
+  <button id="picker-close" type="button" aria-label="Fermer">×</button>
+  <h2 id="picker-title"></h2>
+  <input id="picker-q" type="search" autocomplete="off">
+  <p id="picker-status" class="note" role="status"></p>
+  <div id="picker-list"></div>
+</dialog>
 <div id="toast" hidden></div>
 <script src="logic.js"></script>
 <script src="history.js"></script>
@@ -232,6 +269,8 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
 <script src="home.js"></script>
 <script src="tilt.js"></script>
 <script src="tcg.js"></script>
+<script src="dex.js"></script>
+<script src="trade.js"></script>
 <script src="crop.js"></script>
 <script src="reveal.js"></script>
 <script src="app.js"></script>

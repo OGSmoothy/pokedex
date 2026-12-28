@@ -131,13 +131,14 @@
     $('#set-empty').hidden = !cells.length || cells.some(b => !b.hidden);
   }
 
+  function setFilter(next) {
+    filter = next;
+    document.querySelectorAll('#set-filters button').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.filter === next)));
+  }
+
   $('#tcg-filter').oninput = renderList;
   $('#set-back').onclick = () => { if (history.state && history.state.set) history.back(); else showList(); };
-  document.querySelectorAll('#set-filters button').forEach(b => b.onclick = () => {
-    filter = b.dataset.filter;
-    document.querySelectorAll('#set-filters button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-    mark();
-  });
+  document.querySelectorAll('#set-filters button').forEach(b => b.onclick = () => { setFilter(b.dataset.filter); mark(); });
   addEventListener('popstate', e => {
     if (e.state && e.state.set) openSet(e.state.set, true);
     else if (!$('#tcg-set').hidden) showList();
@@ -146,6 +147,8 @@
 
   window.TCG = {
     show() { if (series) { if (!current) renderList(); else mark(); } else loadSeries(); },
-    refresh() { if (current) mark(); else renderList(); }
+    refresh() { if (current) mark(); else renderList(); },
+    // Ouvre un set directement sur ses cartes manquantes.
+    openMissing(id) { setFilter('missing'); openSet(id); }
   };
 })();

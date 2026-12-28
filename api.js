@@ -56,6 +56,9 @@
   // Cartes répondant à une requête, dans les deux langues.
   const cards = async query => physical(Logic.mergeLists(...await both('/cards?' + query)));
 
+  // Toutes les cartes d'un Pokémon du Pokédex national (numéro exact).
+  const byDex = n => cards('dexId=eq:' + encodeURIComponent(n));
+
   // Candidats pour un numéro lu : toutes les éditions dont le total officiel correspond.
   async function findByNumber({ prefix, num, total }) {
     const wanted = Logic.normId(prefix + num);
@@ -133,5 +136,5 @@
     return rateCache;
   }
 
-  window.Api = { card, set, series, findByNumber, search, pool, rate };
+  window.Api = { byDex, card, set, series, findByNumber, search, pool, rate };
 })();

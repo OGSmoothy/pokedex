@@ -10,3 +10,12 @@ La collection est enregistrée sur l'appareil, avec en option une sauvegarde en 
 Confort d'usage : variations de prix ▲ ▼ par carte (historique des relevés conservé carte par carte), « Mouvements de la semaine » sur l'accueil, tri de la collection (édition, valeur, récentes, variation), sélection multiple (bouton ou appui long), envies avec budget maximum, courbe de prix sur la fiche, taille du texte et contraste réglables.
 
 Projet personnel non officiel, sans lien avec Nintendo ni The Pokémon Company.
+
+## Nouveautés
+
+- **Pokédex par région** (Kanto à Paldea) avec badges bronze, argent et or.
+- **Classeurs** : favoris ★, doublons, cartes manquantes par édition avec progression.
+- **Prix côte à côte** Cardmarket / TCGplayer et liens vers les ventes terminées.
+- **Calculateur d'échange** : écart de valeur entre ce que vous donnez et recevez.
+- **Écran de scan** refondu (lampe, zoom, cadre, déclencheur rond).
+- **Langue de la carte** choisie à l'ajout (informative : les prix ne varient pas selon la langue).

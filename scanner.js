@@ -89,6 +89,10 @@
     return Math.max(1, level * unit / target);
   }
 
+  // Lampe de l'appareil (torche), quand le capteur la propose.
+  const torchSupported = () => !!capabilities().torch;
+  const setTorch = async on => torchSupported() && apply({ torch: !!on });
+
   // Relance la mise au point sur le point touché, quand l'appareil le permet.
   let refocusTimer;
   async function refocus(x, y) {
@@ -270,5 +274,5 @@
     return { name, numbers: [] };
   }
 
-  window.Scanner = { startCamera, stopCamera, capture, captureSharpest, resolution, sharpness, lenses, currentLens, setZoom, refocus, fileToCanvas, read };
+  window.Scanner = { torchSupported, setTorch, startCamera, stopCamera, capture, captureSharpest, resolution, sharpness, lenses, currentLens, setZoom, refocus, fileToCanvas, read };
 })();
