@@ -644,7 +644,7 @@
         const owned = new Set(collection.filter(c => c.setId === s.setId).map(c => c.id)).size;
         // Les cartes ne rebondissent qu'à l'ouverture de l'édition, pas à chaque mise à jour.
         const bar = el('i'); bar.style.width = (s.setTotal ? Math.min(100, owned / s.setTotal * 100) : 0) + '%';
-        const head = el('summary', { onclick: () => d.classList.toggle('opening', !d.open) }, el('strong', { textContent: s.setName }),
+        const head = el('summary', { onclick: () => { d.classList.toggle('opening', !d.open); } }, el('strong', { textContent: s.setName }),
           el('span', { textContent: owned + (s.setTotal ? '/' + s.setTotal : '') + ' · ' + euro(value(list)) }),
           s.setTotal ? el('span', { className: 'bar', ariaHidden: 'true' }, bar) : null);
         const gone = s.setTotal - owned;
