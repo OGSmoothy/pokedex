@@ -12,6 +12,7 @@ Confort d'usage : variations de prix ▲ ▼ par carte (historique des relevés 
 Projet personnel non officiel, sans lien avec Nintendo ni The Pokémon Company.
 
 ## Nouveautés
+- **Visuels manquants** : les 30 cartes de la Collection Classique 30ᵉ Anniversaire ont leurs images, et les sets sans logo (Règne Delta, 30ᵉ Anniversaire, MEP…) affichent leur code officiel au lieu d’initiales.
 - **Courbe de valeur** repensée : ligne + aire, courbe « effet des prix seul », survol détaillé et répartition prix du marché / cartes ajoutées.
 
 - **Pokédex par région** (Kanto à Paldea) avec badges bronze, argent et or.

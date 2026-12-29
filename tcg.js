@@ -13,8 +13,11 @@
 
   function logo(set) {
     const name = set.name, list = Images.logos(set.id, set.logo);
-    // Sans logo disponible : les initiales du set.
-    const text = () => UI.el('span', { className: 'logo-text', ariaHidden: 'true', textContent: (/[\s-]/.test(name) ? name.split(/[\s-]+/).map(w => w[0]).join('') : name).slice(0, 3).toUpperCase() });
+    // Sans logo disponible : le code officiel du set, sinon ses initiales.
+    const em = Images.emblem(set.id);
+    const text = () => em ? UI.el('span', { className: 'logo-emblem', ariaHidden: 'true' },
+        UI.el('b', { textContent: em.code }))
+      : UI.el('span', { className: 'logo-text', ariaHidden: 'true', textContent: (/^[A-Za-z0-9.-]{1,4}$/.test(set.id) ? set.id : /[\s-]/.test(name) ? name.split(/[\s-]+/).map(w => w[0]).join('') : name).slice(0, 3).toUpperCase() });
     if (!list.length) return text();
     let i = 0;
     const img = UI.el('img', { src: list[0], alt: '', loading: 'lazy' });

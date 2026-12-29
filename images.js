@@ -27,9 +27,11 @@
     const cut = String(id).lastIndexOf('-');
     const set = String(id).slice(0, cut), local = parseInt(String(id).slice(cut + 1), 10);
     if (cut < 1 || !(local > 0) || !table || !has(table, set)) return null;
-    const [code, nums] = table[set];
-    if (!(' ' + nums + ' ').includes(' ' + local + ' ')) return null;
-    const base = LIMITLESS + code + '/' + code + '_' + String(local).padStart(3, '0') + '_R_EN_';
+    const [code, nums, names] = table[set];
+    // Numéros qui ne correspondent pas (collection classique) : nom de fichier donné carte par carte.
+    const file = names && has(names, local) ? names[local] : (' ' + nums + ' ').includes(' ' + local + ' ') ? String(local).padStart(3, '0') : null;
+    if (!file) return null;
+    const base = LIMITLESS + code + '/' + code + '_' + file + '_R_EN_';
     return { low: base + 'SM.png', high: base + 'LG.png', lang: 'en' };
   }
 
@@ -59,7 +61,14 @@
     return list;
   }
 
-  const api = { safeUrl, backup, backup2, sources, attempts, logos };
+  // Sets sans logo sur TCGdex : leur code officiel.
+  const CODES = { me06: 'DLR', '30th': '30C', '30th-c': 'CC30', mep: 'MEP', mee: 'MEE', sve: 'SVE', svp: 'SVP', cel25cc: 'CEL' };
+  function emblem(id) {
+    if (!has(CODES, id)) return null;
+    return { code: CODES[id] };
+  }
+
+  const api = { safeUrl, backup, backup2, sources, attempts, logos, emblem };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Images = api;
 })(this);
