@@ -4,7 +4,8 @@
   const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
   let workerPromise = null, stream = null, session = 0, zoomed = 1, stillFailed = false;
   // Plus grand côté conservé d'une photo (limite des images sur iPhone) et largeur maximale d'une carte à lire.
-  const PHOTO_SIDE = 4096, CARD_WIDTH = 2400;
+  const PHOTO_SIDE = 6144, CARD_WIDTH = 2400;
+  let stillMisses = 0;
 
   function canvasOf(width, height, options) {
     const c = document.createElement('canvas');
@@ -57,7 +58,7 @@
     if (mine !== session) { next.getTracks().forEach(t => t.stop()); return false; }
     stream = next;
     zoomed = 1;
-    stillFailed = false;
+    stillFailed = false; stillMisses = 0;
     video.srcObject = stream;
     await video.play();
     if (focusModes().includes('continuous')) await apply({ focusMode: 'continuous' });
@@ -168,12 +169,15 @@
       }
       // Le flash ferait des reflets sur les cartes brillantes.
       if (caps && caps.fillLightMode && caps.fillLightMode.includes('off')) options.fillLightMode = 'off';
-      const blob = await within(shooter.takePhoto(options), 6000)
-        .catch(e => (e.message === 'délai' ? Promise.reject(e) : within(shooter.takePhoto(), 6000)));
-      return await fileToCanvas(blob);
+      // Une photo de 50 Mpx peut mettre plusieurs secondes à sortir.
+      const blob = await within(shooter.takePhoto(options), 15000)
+        .catch(e => (e.message === 'délai' ? Promise.reject(e) : within(shooter.takePhoto(), 15000)));
+      const still = await fileToSource(blob);
+      stillMisses = 0;
+      return still;
     } catch {
-      // Inutile de faire attendre à chaque carte : la vidéo suffira jusqu'à la prochaine ouverture de la caméra.
-      stillFailed = true;
+      // Deux échecs de suite : inutile de faire attendre à chaque carte, la vidéo suffira jusqu'à la prochaine ouverture.
+      if (++stillMisses >= 2) stillFailed = true;
       return null;
     }
   }
@@ -196,7 +200,8 @@
     if (!seen) return null;
     const photo = await takeStill();
     // Caméra fermée ou relancée pendant la prise de vue.
-    if (mine !== session) return null;
+    if (mine !== session) { if (photo && photo.close) photo.close(); return null; }
+    try {
     if (photo) {
       const reference = thumbnail(seen);
       let best = null, score = 0.7;
@@ -212,9 +217,18 @@
     }
     seen.source = 'video';
     return seen;
+    } finally { if (photo && photo.close) photo.close(); }
   }
 
   const resolution = () => { const s = track() ? track().getSettings() : {}; return s.width ? { width: s.width, height: s.height } : null; };
+
+  // Photo à pleine définition sans passer par un énorme canvas (limité sur certains téléphones) : on découpe dedans.
+  async function fileToSource(file) {
+    if (window.createImageBitmap) {
+      try { return await createImageBitmap(file); } catch { /* repli ci-dessous */ }
+    }
+    return fileToCanvas(file);
+  }
 
   async function fileToCanvas(file) {
     const url = URL.createObjectURL(file);
@@ -274,5 +288,5 @@
     return { name, numbers: [] };
   }
 
-  window.Scanner = { torchSupported, setTorch, startCamera, stopCamera, capture, captureSharpest, resolution, sharpness, lenses, currentLens, setZoom, refocus, fileToCanvas, read };
+  window.Scanner = { fileToSource, torchSupported, setTorch, startCamera, stopCamera, capture, captureSharpest, resolution, sharpness, lenses, currentLens, setZoom, refocus, fileToCanvas, read };
 })();

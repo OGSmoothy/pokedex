@@ -52,7 +52,14 @@
     const c = document.createElement('canvas'); c.width = 245; c.height = 337;
     const g = c.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high'; g.fillStyle = '#000'; g.fillRect(0, 0, 245, 337);
-    g.drawImage(canvas, 0, 0, 245, 337);
+    // Réduction par moitiés successives : une grande photo réduite d'un coup perd des détails (crénelage).
+    let src = canvas;
+    while (src.width / 2 >= 245 * 1.2 && src.height / 2 >= 337 * 1.2) {
+      const h = document.createElement('canvas'); h.width = Math.round(src.width / 2); h.height = Math.round(src.height / 2);
+      const hg = h.getContext('2d'); hg.imageSmoothingQuality = 'high'; hg.drawImage(src, 0, 0, h.width, h.height);
+      src = h;
+    }
+    g.drawImage(src, 0, 0, 245, 337);
     return g.getImageData(0, 0, 245, 337).data;
   }
 
