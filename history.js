@@ -9,6 +9,7 @@
   function record(history, point) {
     const h = history.slice();
     const p = { t: point.t, v: round(point.v), n: point.n, m: round(point.m) };
+    if (point.g) p.g = point.g;
     const last = h[h.length - 1];
     if (!last) return [p];
     // Plusieurs scans rapprochés forment un seul point ; un palier plat ne garde que ses extrémités.

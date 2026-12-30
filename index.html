@@ -38,6 +38,7 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
 <main>
   <section id="view-home" class="bento">
     <h2 class="title wide"><span>Votre collection,</span> en un coup d’œil.</h2>
+    <div id="home-games" class="gchips wide" role="group" aria-label="Jeu affiché" hidden></div>
     <article class="panel mesh violet hero wide">
       <div class="head"><small>Ma collection vaut</small>
         <button id="sync" class="round glass" type="button" aria-label="Actualiser les prix"><span aria-hidden="true">↻</span></button></div>
@@ -45,6 +46,11 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
       <span id="delta" class="pill"></span>
       <p id="updated" role="status"></p>
       <button id="save-chip" class="save-chip" type="button"></button>
+    </article>
+    <article class="panel wide" id="by-game" hidden>
+      <div class="head"><h2>Valeur par jeu</h2></div>
+      <div id="game-bar" class="gbar" aria-hidden="true"></div>
+      <ul id="game-list" class="glist"></ul>
     </article>
     <article class="panel mesh sky stat">
       <span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="11" height="15" rx="2.5"/><path d="M9 3h8a2.5 2.5 0 0 1 2.5 2.500V17"/></svg></span>
@@ -61,7 +67,7 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
         <button type="button" data-days="0" aria-pressed="false">Tout</button>
       </div>
       <div id="chart"></div>
-      <p class="key"><i class="solid"></i>Valeur totale <i class="dash"></i>Effet des prix seul</p>
+      <p class="key" id="key-line"><i class="solid"></i>Valeur totale <i class="dash"></i>Effet des prix seul</p>
       <div id="split" class="split"></div>
       <details class="values"><summary>Voir les valeurs</summary>
         <div><table><thead><tr><th>Date</th><th>Cartes</th><th>Valeur</th></tr></thead><tbody id="table"></tbody></table></div></details>
@@ -146,6 +152,7 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
         <input id="filter" type="search" placeholder="Filtrer par carte ou édition" aria-label="Filtrer par carte ou édition">
         <button id="select-toggle" type="button" aria-pressed="false">Sélectionner</button>
       </div>
+      <div id="col-games" class="gchips" role="group" aria-label="Jeu affiché" hidden></div>
       <div id="binders" class="segmented chips" role="group" aria-label="Classeur">
         <button type="button" data-binder="all" aria-pressed="true">Tout</button>
         <button type="button" data-binder="fav" aria-pressed="false">★ Favoris</button>

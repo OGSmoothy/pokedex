@@ -30,17 +30,53 @@
     return n;
   }
 
+  // Historique du jeu affiché : les relevés d'avant le suivi par jeu ne contenaient que du Pokémon.
+  function historyFor(h) {
+    const v = Games.getView();
+    if (v === 'all') return h;
+    return h.map(p => { const val = p.g ? (p.g[v] || 0) : (v === 'pokemon' ? p.v : 0); return { t: p.t, v: val, n: p.n, m: val }; });
+  }
+
+  // Sélecteur de jeu et répartition de la valeur (seulement quand la collection mêle plusieurs jeux).
+  function drawGames(all) {
+    const parts = Games.breakdown(all), multi = parts.length > 1;
+    if (!multi && Games.getView() !== 'all') Games.setView('all');
+    const row = $('#home-games');
+    row.hidden = !multi; $('#by-game').hidden = !multi;
+    $('.hero small').textContent = Games.getView() === 'all' ? 'Ma collection vaut' : 'Mes cartes ' + Games.nameOf(Games.getView()) + ' valent';
+    $('#key-line').hidden = Games.getView() !== 'all';
+    if (!multi) return;
+    const total = parts.reduce((s, e) => s + e.value, 0);
+    const chip = (id, label, color, v) => {
+      const b = UI.el('button', { type: 'button', ariaPressed: String(Games.getView() === id) },
+        UI.el('i', { className: 'gdot' }), UI.el('span', { textContent: label }), UI.el('small', { textContent: UI.euro(v) }));
+      b.style.setProperty('--g', color); b.onclick = () => Games.setView(id);
+      return b;
+    };
+    row.replaceChildren(chip('all', 'Tous', '#7a6cf0', total), ...parts.map(e => chip(e.id, e.name, e.color, e.value)));
+    const bar = $('#game-bar');
+    bar.replaceChildren(...parts.filter(e => e.share > 0).map(e => { const s = UI.el('i'); s.style.flex = String(e.share); s.style.background = e.color; return s; }));
+    $('#game-list').replaceChildren(...parts.map(e => {
+      const li = UI.el('li', {}, UI.el('button', { type: 'button', onclick: () => Games.setView(e.id) },
+        UI.el('i', { className: 'gdot' }), UI.el('strong', { textContent: e.name }),
+        UI.el('span', { textContent: e.count + ' carte(s) · ' + Math.round(e.share * 100) + ' %' }), UI.el('b', { textContent: UI.euro(e.value) })));
+      li.style.setProperty('--g', e.color);
+      return li;
+    }));
+  }
+  Games.onView(() => { if (last) render(last, true); });
+
   function drawChart(animate) {
     if (!last) return;
     const box = $('#chart');
-    const points = History_.slice(last.history, range, Date.now());
+    const points = History_.slice(historyFor(last.history), range, Date.now());
     const delta = History_.change(points);
     const d = $('#delta');
     d.className = 'pill ' + (!delta || !delta.value ? '' : delta.value > 0 ? 'up' : 'down');
     d.textContent = !delta ? 'Suivi en cours' :
       (delta.value > 0 ? '▲ ' : delta.value < 0 ? '▼ ' : '') + signed(delta.value) +
       (delta.percent === null ? '' : ' (' + delta.percent.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %)');
-    drawSplit(delta);
+    drawSplit(Games.getView() === 'all' ? delta : null);
 
     $('#table').replaceChildren(...points.slice().reverse().map(p => UI.el('tr', {},
       UI.el('td', { textContent: moment(p.t) }), UI.el('td', { textContent: p.n }), UI.el('td', { textContent: UI.euro(p.v) }))));
@@ -128,7 +164,9 @@
 
   function render(data, animate) {
     last = data;
-    const list = data.collection;
+    const all = data.collection;
+    const list = all.filter(Games.inView);
+    drawGames(all);
     const value = l => l.reduce((s, c) => s + (c.price || 0) * c.qty, 0);
     countTo(value(list));
     const missing = list.filter(c => c.price === null).length;

@@ -4,14 +4,15 @@
 (function (root) {
   'use strict';
   const GAMES = [
-    { id: 'pokemon', name: 'Pokémon', prefix: '' },
-    { id: 'mtg', name: 'Magic', prefix: 'mtg:' },
-    { id: 'lorcana', name: 'Lorcana', prefix: 'lor:' },
-    { id: 'onepiece', name: 'One Piece', prefix: 'op:' },
-    { id: 'riftbound', name: 'Riftbound', prefix: 'rift:' }
+    { id: 'pokemon', name: 'Pokémon', prefix: '', color: '#e8a400' },
+    { id: 'mtg', name: 'Magic', prefix: 'mtg:', color: '#8a5cf6' },
+    { id: 'lorcana', name: 'Lorcana', prefix: 'lor:', color: '#2f7de1' },
+    { id: 'onepiece', name: 'One Piece', prefix: 'op:', color: '#e5484d' },
+    { id: 'riftbound', name: 'Riftbound', prefix: 'rift:', color: '#14b8a6' }
   ];
   const gameOf = id => { const g = GAMES.find(x => x.prefix && String(id).startsWith(x.prefix)); return g ? g.id : 'pokemon'; };
   const rawId = id => { const g = GAMES.find(x => x.prefix && String(id).startsWith(x.prefix)); return g ? String(id).slice(g.prefix.length) : String(id); };
+  const colorOf = id => (GAMES.find(g => g.id === gameOf(id)) || GAMES[0]).color;
   const nameOf = id => (GAMES.find(g => g.id === id) || GAMES[0]).name;
   const NOTES = {
     pokemon: '',
@@ -254,8 +255,39 @@
   }
   const onChange = f => listeners.push(f);
 
+  // Filtre d'affichage des « mes cartes » (accueil et collection) : 'all' ou un jeu.
+  let view = 'all'; const viewListeners = [];
+  try { const v = localStorage.getItem('classeur.vuejeu.v1'); if (GAMES.some(g => g.id === v)) view = v; } catch {}
+  const getView = () => view;
+  function setView(id) {
+    if (id !== 'all' && !GAMES.some(g => g.id === id)) return;
+    if (id === view) return;
+    view = id; try { localStorage.setItem('classeur.vuejeu.v1', id); } catch {}
+    viewListeners.forEach(f => f(id));
+  }
+  const onView = f => viewListeners.push(f);
+  const inView = c => view === 'all' || gameOf(c.id) === view;
+  // Valeur et nombre de cartes par jeu (seuls les jeux présents), du plus précieux au moins précieux.
+  function breakdown(list) {
+    const m = new Map();
+    for (const c of list) {
+      const id = gameOf(c.id), e = m.get(id) || { id, name: nameOf(id), color: colorOf(c.id), value: 0, count: 0, unique: 0 };
+      e.value += (c.price || 0) * c.qty; e.count += c.qty; e.unique++; m.set(id, e);
+    }
+    const out = [...m.values()].sort((a, b) => b.value - a.value || GAMES.findIndex(x => x.id === a.id) - GAMES.findIndex(x => x.id === b.id));
+    const total = out.reduce((s, e) => s + e.value, 0);
+    out.forEach(e => { e.share = total > 0 ? e.value / total : 0; });
+    return out;
+  }
+  // Valeur par jeu, pour l'historique : { pokemon: 12.5, mtg: 3 }.
+  function valuesByGame(list) {
+    const o = {};
+    for (const e of breakdown(list)) o[e.id] = Math.round(e.value * 100) / 100;
+    return o;
+  }
+
   const api = {
-    current, setCurrent, onChange,
+    current, setCurrent, onChange, getView, setView, onView, inView, breakdown, valuesByGame, colorOf,
     GAMES, NOTES, gameOf, rawId, nameOf, finishName, adapter,
     series: game => ADAPTERS[game].series(),
     set: id => ADAPTERS[gameOf(id)].set(rawId(id)),

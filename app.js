@@ -105,7 +105,8 @@
     state.history = History_.record(state.history, {
       t: Date.now(), m: state.market,
       v: collection.reduce((s, c) => s + (c.price || 0) * c.qty, 0),
-      n: collection.reduce((s, c) => s + c.qty, 0)
+      n: collection.reduce((s, c) => s + c.qty, 0),
+      g: Games.valuesByGame(collection)
     });
     const ok = persist();
     renderHome(false);
@@ -688,21 +689,42 @@
     ['pointerup', 'pointercancel', 'pointerleave', 'pointermove'].forEach(e => t.addEventListener(e, () => { clearTimeout(timer); timer = 0; }));
     return t;
   }
-  const itemsFor = (list, flat) => gridMode ? [el('div', { className: 'tiles' }, ...list.map(tileFor))] : list.map(c => rowFor(c, flat));
+  // Une barre de couleur à gauche signale le jeu de chaque carte (seulement quand plusieurs jeux sont mêlés).
+  const mixed = () => Games.breakdown(collection).length > 1;
+  const tag = (n, c) => { if (mixed()) { n.classList.add('gc'); n.style.setProperty('--g', Games.colorOf(c.id)); } return n; };
+  const itemsFor = (list, flat) => gridMode ? [el('div', { className: 'tiles' }, ...list.map(c => tag(tileFor(c), c)))] : list.map(c => tag(rowFor(c, flat), c));
+
+  // Sélecteur de jeu de la collection : une pastille de couleur et la valeur de chaque jeu.
+  function renderGameChips() {
+    const parts = Games.breakdown(collection), row = $('#col-games');
+    if (parts.length < 2 && Games.getView() !== 'all') Games.setView('all');
+    row.hidden = parts.length < 2;
+    if (parts.length < 2) return;
+    const total = parts.reduce((s, e) => s + e.value, 0);
+    const chip = (id, label, color, v) => {
+      const b = el('button', { type: 'button', ariaPressed: String(Games.getView() === id) }, el('i', { className: 'gdot' }), el('span', { textContent: label }), el('small', { textContent: euro(v) }));
+      b.style.setProperty('--g', color); b.onclick = () => Games.setView(id);
+      return b;
+    };
+    row.replaceChildren(chip('all', 'Tous', '#7a6cf0', total), ...parts.map(e => chip(e.id, e.name, e.color, e.value)));
+  }
+  Games.onView(() => { renderHome(false); if (view === 'collection') renderCollection(); });
 
   function renderCollection() {
+    renderGameChips();
+    const mine = collection.filter(Games.inView);
     const q = Logic.normName($('#filter').value);
-    const items = Logic.binderFilter(collection.filter(c => !q || Logic.normName(c.name + c.setName).includes(q)), binder);
+    const items = Logic.binderFilter(mine.filter(c => !q || Logic.normName(c.name + c.setName).includes(q)), binder);
     const value = list => list.reduce((s, c) => s + (c.price || 0) * c.qty, 0);
     const count = list => list.reduce((s, c) => s + c.qty, 0);
-    const missing = collection.filter(c => c.price === null).length;
+    const missing = mine.filter(c => c.price === null).length;
     if (binder === 'dup') {
-      const spare = collection.filter(c => c.qty > 1);
+      const spare = mine.filter(c => c.qty > 1);
       $('#summary').textContent = spare.reduce((s, c) => s + Logic.spare(c), 0) + ' exemplaire(s) en double · ' + euro(spare.reduce((s, c) => s + (c.price || 0) * Logic.spare(c), 0));
     } else if (binder === 'fav') {
-      const fav = collection.filter(c => c.fav);
+      const fav = mine.filter(c => c.fav);
       $('#summary').textContent = count(fav) + ' favori(s) · ' + euro(value(fav));
-    } else $('#summary').textContent = count(collection) + ' carte(s) · valeur estimée ' + euro(value(collection)) + (missing ? ' (' + missing + ' sans prix)' : '');
+    } else $('#summary').textContent = count(mine) + ' carte(s)' + (Games.getView() === 'all' ? '' : ' ' + Games.nameOf(Games.getView())) + ' · valeur estimée ' + euro(value(mine)) + (missing ? ' (' + missing + ' sans prix)' : '');
     document.querySelectorAll('#binders button[data-binder]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.binder === binder)));
     $('#grid-toggle').setAttribute('aria-pressed', String(gridMode));
     $('#grid-toggle').textContent = gridMode ? 'Liste' : 'Grille';
@@ -720,8 +742,17 @@
     } else {
       const groups = new Map();
       for (const c of items) { if (!groups.has(c.setId)) groups.set(c.setId, []); groups.get(c.setId).push(c); }
-      const sorted = [...groups.values()].sort((a, b) => (b[0].setDate || '').localeCompare(a[0].setDate || '') || a[0].setName.localeCompare(b[0].setName));
-      $('#sets').replaceChildren(...sorted.map(list => {
+      const gi = l => Games.GAMES.findIndex(x => x.id === Games.gameOf(l[0].id));
+      const sorted = [...groups.values()].sort((a, b) => gi(a) - gi(b) || (b[0].setDate || '').localeCompare(a[0].setDate || '') || a[0].setName.localeCompare(b[0].setName));
+      const heads = new Set();
+      $('#sets').replaceChildren(...sorted.flatMap(list => {
+        const gid = Games.gameOf(list[0].id), lead = [];
+        if (Games.getView() === 'all' && mixed() && !heads.has(gid)) {
+          heads.add(gid);
+          const part = Games.breakdown(items).find(e => e.id === gid);
+          const h = el('h3', { className: 'game-head' }, el('i', { className: 'gdot' }), el('span', { textContent: Games.nameOf(gid) }), el('small', { textContent: part ? euro(part.value) : '' }));
+          h.style.setProperty('--g', Games.colorOf(list[0].id)); lead.push(h);
+        }
         const s = list[0];
         list.sort((a, b) => a.localId.localeCompare(b.localId, 'fr', { numeric: true }));
         const owned = new Set(collection.filter(c => c.setId === s.setId).map(c => c.id)).size;
@@ -736,7 +767,7 @@
             onclick: () => { show('tcg'); TCG.openMissing(s.setId); } }) : null);
         d.dataset.key = 'edition-' + s.setId;
         d.ontoggle = () => d.open ? openSets.add(s.setId) : openSets.delete(s.setId);
-        return d;
+        return [...lead, d];
       }));
     }
     if (!items.length) {

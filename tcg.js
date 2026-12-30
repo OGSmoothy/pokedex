@@ -64,7 +64,7 @@
   function gameBar() {
     $('#tcg-game').replaceChildren(...Games.GAMES.map(g => {
       const b = UI.el('button', { type: 'button', textContent: g.name, ariaPressed: String(g.id === Games.current()) });
-      b.onclick = () => Games.setCurrent(g.id);
+      b.style.setProperty('--g', g.color); b.onclick = () => Games.setCurrent(g.id);
       return b;
     }));
     $('#tcg-lang').hidden = Games.current() !== 'pokemon';
