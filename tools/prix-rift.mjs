@@ -1,6 +1,6 @@
 // Prix TCGplayer de Riftbound (via tcgcsv.com) : { updated, p: { productId: [normal, foil] } } (dollars).
 import { writeFileSync, mkdirSync } from 'node:fs';
-const get = async u => { for (let i = 0; i < 4; i++) { try { const r = await fetch(u); if (r.ok) return r.json(); } catch {} await new Promise(r => setTimeout(r, 1500 * (i + 1))); } return null; };
+const get = async u => { for (let i = 0; i < 4; i++) { try { const r = await fetch(u, { headers: { 'User-Agent': 'pokedex-prix/1.0 (+https://github.com/OGSmoothy/pokedex)', Accept: 'application/json' } }); if (r.ok) return r.json(); console.error(r.status, u); } catch (e) { console.error(String(e), u); } await new Promise(r => setTimeout(r, 1500 * (i + 1))); } return null; };
 const out = process.argv[2] || 'out';
 const cats = await get('https://tcgcsv.com/tcgplayer/categories');
 const cat = ((cats && cats.results) || []).find(c => /riftbound/i.test(c.name) || /riftbound/i.test(c.displayName || ''));
