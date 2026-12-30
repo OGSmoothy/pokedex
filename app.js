@@ -480,7 +480,7 @@
         foil.dataset.kind = Logic.foilFor(card, select.value);
         marketsView(markets, card, select.value);
         const p = Logic.priceFor(card, select.value, usd);
-        if (!p) { prices.replaceChildren(el('p', { textContent: game === 'riftbound' ? 'Pas de prix dans la base pour Riftbound : voyez les places de marché ci-dessous.' : ownLang === 'ko' || ownLang === 'zh' ? 'Pas de prix dans la base pour les cartes coréennes et chinoises.' : 'Prix indisponible pour cette version.' })); return; }
+        if (!p) { prices.replaceChildren(el('p', { textContent: game === 'riftbound' ? 'Pas encore de prix pour cette carte : voyez les places de marché ci-dessous.' : ownLang === 'ko' || ownLang === 'zh' ? 'Pas de prix dans la base pour les cartes coréennes et chinoises.' : 'Prix indisponible pour cette version.' })); return; }
         const row = (k, v) => el('div', {}, el('span', { textContent: k }), el('b', { textContent: euro(v) }));
         const date = p.updated ? new Date(p.updated) : null;
         const when = date && !isNaN(date) ? ', relevé du ' + date.toLocaleDateString('fr-FR') : '';

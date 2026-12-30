@@ -18,7 +18,7 @@
     mtg: 'Magic : cartes et visuels Scryfall, prix Cardmarket (euros) et TCGplayer.',
     lorcana: 'Lorcana : cartes et visuels Lorcast, prix TCGplayer (dollars convertis).',
     onepiece: 'One Piece (version anglaise) : cartes et visuels optcgapi, prix TCGplayer (dollars convertis).',
-    riftbound: 'Riftbound : cartes et visuels Riftcodex. Pas de prix dans la base : liens vers les places de marché.'
+    riftbound: 'Riftbound : cartes et visuels Riftcodex, prix TCGplayer (dollars convertis) mis à jour chaque jour.'
   };
   // Pour les autres jeux, la version « reverse » est la version brillante (foil).
   const finishName = (finish, id) => finish === 'reverse' && gameOf(id) !== 'pokemon' ? 'Foil' : null;
@@ -191,8 +191,12 @@
 
   // ---------------------------------------------------------------- Riftbound (Riftcodex)
   const RIFT = 'https://api.riftcodex.com/';
+  // Prix TCGplayer de Riftbound : fichier mis à jour chaque jour par une tâche GitHub (branche prix-data).
+  const RIFT_PRICES = 'https://raw.githubusercontent.com/OGSmoothy/pokedex/prix-data/rift-prix.json';
+  let riftPrices = null;
+  const loadRiftPrices = () => riftPrices || (riftPrices = fetch(RIFT_PRICES, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null));
   const rift = {
-    full(c) {
+    full(c, prices) {
       const cl = c.classification || {}, a = c.attributes || {}, m = c.media || {}, s = c.set || {};
       return {
         game: 'riftbound', id: 'rift:' + c.riftbound_id, localId: String(c.collector_number), name: c.name, image: m.image_url || null, rarity: cl.rarity, category: [cl.supertype, cl.type].filter(Boolean).join(' '),
@@ -220,7 +224,14 @@
       const d = await get(RIFT + 'cards/riftbound/' + encodeURIComponent(id), o);
       const list = Array.isArray(d) ? d : d && d.items ? d.items : d ? [d] : [];
       const c = list.find(x => String(x.riftbound_id).toLowerCase() === String(id).toLowerCase()) || list[0];
-      return c && rift.full(c);
+      if (!c) return null;
+      const full = rift.full(c), pr = await loadRiftPrices(), e = pr && pr.p && pr.p[c.tcgplayer_id];
+      if (e) {
+        full.pricing = pricing({ usd: e[0], usdFoil: e[1] });
+        full.variants = { normal: num(e[0]) !== null || num(e[1]) === null, holo: false, reverse: num(e[1]) !== null };
+        if (full.pricing.tcgplayer) full.pricing.tcgplayer.updated = pr.updated;
+      }
+      return full;
     },
     async search(name, number) {
       if (!name) return [];
