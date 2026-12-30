@@ -16,7 +16,7 @@ export async function get(url, tries = 3, timeout = 25000) {
   let last;
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(timeout) });
+      const r = await fetch(url, { signal: AbortSignal.timeout(timeout), headers: { 'User-Agent': 'pokedex-index-bot (github.com/OGSmoothy/pokedex)', Accept: '*/*' } });
       if (r.ok) return Buffer.from(await r.arrayBuffer());
       last = new Error(r.status + ' ' + url);
       if (r.status === 404) break;

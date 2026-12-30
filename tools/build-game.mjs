@@ -1,3 +1,4 @@
+// (Un User-Agent est envoyé : certaines API, comme Riftcodex, refusent les requêtes anonymes des serveurs GitHub.)
 // Base d'empreintes des autres jeux : node build-game.mjs --game lor|op|rift|mtg --out dossier [--prev dossier] [--limit N]
 // Même format que la base Pokémon (cards.bin « PKV1 » + meta.json) ; les images sont des adresses complètes.
 import fs from 'node:fs';
