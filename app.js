@@ -283,12 +283,71 @@
     catch { status('Image non lisible.'); }
   }
 
+  // ---------- Scan visuel ----------
+  const mo = n => (n / 1e6).toFixed(0) + ' Mo';
+  async function visualState() {
+    const i = await Visual.info(), box = $('#visual-box'), state = $('#visual-state');
+    box.hidden = i.ready;
+    $('#visual-text').textContent = 'Le scan visuel compare la photo à toutes les cartes : bien plus fiable que la lecture du numéro.';
+    $('#visual-install').hidden = false;
+    state.textContent = i.ready ? i.n + ' cartes' + (isNaN(new Date(i.built)) ? '' : ' · base du ' + new Date(i.built).toLocaleDateString('fr-FR')) + ' · Toucher pour vérifier les mises à jour.'
+      : 'Pas encore téléchargée. Toucher pour l’installer (quelques dizaines de Mo, une seule fois).';
+    return i;
+  }
+  let installing = false;
+  async function visualInstall() {
+    if (installing) return;
+    installing = true;
+    const bar = $('#visual-bar'), state = $('#visual-state');
+    bar.hidden = false; bar.value = 0; $('#visual-install').hidden = true;
+    $('#visual-text').textContent = 'Téléchargement de la base visuelle…';
+    try {
+      const had = await Visual.info(), last = await Visual.latest();
+      if (had.ready && last && last.built === had.built) { state.textContent = 'Base à jour (' + had.n + ' cartes).'; return; }
+      await Visual.install((p, got) => { bar.value = p; state.textContent = 'Téléchargement… ' + mo(got); $('#visual-text').textContent = 'Téléchargement de la base visuelle… ' + mo(got); });
+    } catch (e) {
+      state.textContent = e.message || 'Téléchargement impossible.';
+      $('#visual-text').textContent = e.message || 'Téléchargement impossible.';
+      $('#visual-install').hidden = false; $('#visual-install').textContent = 'Réessayer';
+    } finally { installing = false; bar.hidden = true; }
+    await visualState();
+  }
+
+  const SURE = { score: 0.9, margin: 0.05 };
   async function analyse(canvas) {
     if (busy) return;
     busy = true; $('#camera').classList.add('busy'); $('#shoot').disabled = true; $('#results').replaceChildren();
     cardQuality(canvas);
     try {
-      const { name, numbers } = await Scanner.read(canvas, status);
+      // 1. Comparaison visuelle avec toute la base (si installée).
+      let seen = null;
+      if ((await Visual.info()).ready) {
+        status('Comparaison avec toutes les cartes…');
+        try { seen = await Visual.match(canvas); } catch (e) { console.warn(e); }
+        if (seen && seen.length) {
+          const first = Logic.rankVisual(seen, null).rows;
+          status('Meilleure correspondance : ' + first[0].name + ' n° ' + first[0].localId + '. Je lis aussi le numéro pour confirmer…');
+          await renderResults(first.slice(0, 12));
+        }
+      }
+      // 2. Lecture du nom et du numéro : confirme, ou sert seule si la base visuelle manque.
+      let ocr = { name: '', numbers: [] };
+      try { ocr = await Scanner.read(canvas, seen ? () => {} : status); } catch (e) { if (!seen) throw e; }
+      if (seen && seen.length) {
+        const { rows, margin } = Logic.rankVisual(seen, ocr);
+        const top = rows[0];
+        const label = ocr.numbers.length ? ' Numéro lu : ' + ocr.numbers[0].prefix + ocr.numbers[0].num + '/' + ocr.numbers[0].total + '.' : '';
+        if (top.score >= SURE.score && margin >= SURE.margin && (top.numberHit || !ocr.numbers.length)) {
+          status('Reconnue : ' + top.name + ' n° ' + top.localId + '.' + label);
+          await renderResults(rows.slice(0, 12));
+          openCard(top.id);
+        } else {
+          status('Plusieurs cartes possibles : touchez la bonne.' + label);
+          await renderResults(rows.slice(0, 12));
+        }
+        return;
+      }
+      const { name, numbers } = ocr;
       if (!numbers.length) {
         status('Numéro illisible. Reprenez une photo nette, sans reflet, avec la carte bien dans le cadre, ou cherchez par nom ci-dessous.');
         return;
@@ -317,7 +376,7 @@
       return el('button', { className: 'tile', type: 'button', onclick: () => openCard(c.id) },
         picture(c, c.name),
         el('strong', { textContent: c.name }),
-        el('span', { textContent: (s ? s.name : setId) + ' · n° ' + c.localId + (c.lang === 'en' ? ' · EN' : '') }));
+        el('span', { textContent: (s ? s.name : setId) + ' · n° ' + c.localId + (c.lang === 'en' ? ' · EN' : '') + (typeof c.visual === 'number' ? ' · ' + Math.round(Math.max(0, c.visual) * 100) + ' %' : '') }));
     });
     $('#results').replaceChildren(...tiles);
     if (list.length > shown.length) $('#results').append(el('p', { textContent: (list.length - shown.length) + ' autres résultats : ajoutez le numéro pour préciser.' }));
@@ -1001,6 +1060,9 @@
     } catch (err) { status(err.message); }
   };
   $('#close').onclick = () => $('#sheet').close();
+  $('#visual-install').onclick = visualInstall;
+  $('#visual-update').onclick = visualInstall;
+  visualState();
   $('#filter').oninput = renderCollection;
   $('#refresh').onclick = () => refresh(true);
   $('#csv').onclick = exportCsv;

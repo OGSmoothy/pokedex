@@ -333,7 +333,25 @@
   // Vue « classeur » de la collection : tout, favoris ou doublons.
   const binderFilter = (list, mode) => mode === 'fav' ? list.filter(c => c.fav) : mode === 'dup' ? list.filter(c => c.qty > 1) : list;
 
-  const api = { cardmarketPrice, compareMarkets, LANGS, langOf, langName, REGIONS, pokedex, TIERS, badges, gained, tradeGap, spare, binderFilter, recordPrice, deltaOf, movers, sortCards, isRare, wishHit, ago, isPocket, mergeLists, mergeSet, mergeSets, mapToPhoto, correlation, parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
+  // Classe les cartes proposées par la recherche visuelle ; la lecture du nom et du numéro (facultative) départage
+  // les cartes presque identiques à l'image (rééditions).
+  function rankVisual(cands, ocr) {
+    const nums = ((ocr && ocr.numbers) || []).map(n => parseInt(n.num, 10)).filter(n => n > 0);
+    const rows = cands.map(c => {
+      let s = c.score;
+      const local = parseInt(c.localId, 10);
+      const numberHit = nums.length > 0 && nums.includes(local);
+      if (numberHit) s += 0.06;
+      if (ocr && ocr.name) s += 0.04 * nameScore(c.name, ocr.name);
+      return { ...c, visual: c.score, score: s, numberHit };
+    });
+    rows.sort((a, b) => b.score - a.score);
+    // Avance sur la deuxième carte réellement différente (même nom ET même numéro = même carte dans une autre langue).
+    const second = rows.find(r => r.id !== rows[0].id && !(r.name === rows[0].name && r.localId === rows[0].localId));
+    return { rows, margin: rows.length && second ? rows[0].score - second.score : 1 };
+  }
+
+  const api = { rankVisual, cardmarketPrice, compareMarkets, LANGS, langOf, langName, REGIONS, pokedex, TIERS, badges, gained, tradeGap, spare, binderFilter, recordPrice, deltaOf, movers, sortCards, isRare, wishHit, ago, isPocket, mergeLists, mergeSet, mergeSets, mapToPhoto, correlation, parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);

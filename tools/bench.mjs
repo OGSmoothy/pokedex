@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { Descriptor, get, pool, pixels, loadIndex, W, H, SIZE } from './common.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-const dir = arg('index', 'out'), outFile = arg('out', 'rapport.json'), N = +arg('n', 300), mode = arg('mode', 'fast');
+const dir = arg('index', 'out'), outFile = arg('out', 'rapport.json'), N = +arg('n', 300), mode = arg('mode', 'full');
 const { meta, bin, n } = loadIndex(dir);
 const state = JSON.parse(fs.readFileSync(dir + '/state.json', 'utf8'));
 let seed = 12345; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -65,8 +65,8 @@ const report = { built: meta.built, cartes: n, tirage: originals.size, mode, niv
 for (const [name, L] of Object.entries(LEVELS)) {
   let t1 = 0, t5 = 0, t10 = 0, n1 = 0, n5 = 0, tot = 0; const bad = [];
   for (const [i, rgba] of originals) {
-    const q = Descriptor.queries(await distort(rgba, L), mode === 'full' ? Descriptor.VARIANTS : Descriptor.FAST);
-    const top = Descriptor.search(bin, n, q, 10);
+    const dist = await distort(rgba, L);
+    const top = mode === 'full' ? Descriptor.find(bin, n, dist, 10) : Descriptor.search(bin, n, Descriptor.queries(dist, Descriptor.FAST), 10);
     const id = meta.cards[i][0], nm = meta.cards[i][1];
     const rank = top.findIndex(t => meta.cards[t.i][0] === id);
     const nrank = top.findIndex(t => meta.cards[t.i][1] === nm);

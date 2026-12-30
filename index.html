@@ -98,6 +98,7 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
       <button id="start" type="button">Scanner en direct</button>
       <label class="button">Importer une photo<input id="photo" type="file" accept="image/*" hidden></label>
     </div>
+    <div id="visual-box" class="note" hidden><span id="visual-text"></span> <button id="visual-install" type="button">Activer le scan visuel</button><progress id="visual-bar" max="1" value="0" hidden></progress></div>
     <p id="status" role="status">« Prendre une photo » ouvre l’appareil de votre téléphone, qui fait la mise au point.</p>
     <p id="quality" class="note" hidden></p>
     <form id="search">
@@ -198,6 +199,10 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
       </div>
       <button class="option" id="contrast" type="button" role="switch" aria-checked="false"><span class="icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></span><span class="text"><strong>Contraste renforcé</strong><small>Textes plus foncés et contours plus nets</small></span><span class="switch" aria-hidden="true"><i></i></span></button>
     </div>
+    <div class="group" id="visual-group">
+      <h3>Scan visuel</h3>
+      <button class="option" id="visual-update" type="button"><span class="icon violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></span><span class="text"><strong>Base visuelle des cartes</strong><small id="visual-state">Vérification…</small></span></button>
+    </div>
     <div class="group">
       <h3>Prix</h3>
       <button class="option" id="refresh" type="button"><span class="icon blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300"/><path d="M19.500 3.500v4h-4"/></svg></span><span class="text"><strong id="refresh-label">Actualiser les prix</strong><small id="refresh-info">Jamais actualisés</small></span><span class="go" aria-hidden="true">›</span></button>
@@ -267,6 +272,9 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
 <script src="images.js"></script>
 <script src="sync.js"></script>
 <script src="api.js"></script>
+<script src="descriptor.js"></script>
+<script src="vstore.js"></script>
+<script src="visual.js"></script>
 <script src="scanner.js"></script>
 <script src="home.js"></script>
 <script src="tilt.js"></script>

@@ -64,11 +64,12 @@
 
   // Similarité entre une requête et toute la base (bin = Int8Array de n × SIZE). Meilleur résultat parmi les variantes.
   // Renvoie les k meilleures : [{i, score}] triées, sans doublon de carte.
-  function search(bin, n, queries, k = 10) {
+  function search(bin, n, queries, k = 10, subset = null) {
     const qs = queries.map(q => ({ q, n: norms(q) }));
     const best = new Float32Array(n).fill(-2);
-    for (let c = 0; c < n; c++) {
-      const o = c * SIZE;
+    const count = subset ? subset.length : n;
+    for (let s = 0; s < count; s++) {
+      const c = subset ? subset[s] : s, o = c * SIZE;
       let cl = 0, cc = 0;
       for (let i = 0; i < NL; i++) cl += bin[o + i] * bin[o + i];
       for (let i = NL; i < SIZE; i++) cc += bin[o + i] * bin[o + i];
@@ -84,7 +85,7 @@
       }
       best[c] = top;
     }
-    const idx = Array.from(best.keys()).sort((a, b) => best[b] - best[a]).slice(0, k);
+    const idx = (subset ? Array.from(subset) : Array.from(best.keys())).sort((a, b) => best[b] - best[a]).slice(0, k);
     return idx.map(i => ({ i, score: best[i] }));
   }
 
@@ -127,7 +128,13 @@
     return list.map(p => make(p[0] === 1 && !p[1] && !p[2] && !p[3] ? rgba : warp(rgba, transform(...p))));
   }
 
-  const api = { W, H, SIZE, NL, NC, make, search, warp, transform, queries, VARIANTS, FAST, norms };
+  // Recherche en deux temps : cadrages rapides sur toute la base, puis tous les cadrages sur les 300 meilleures.
+  function find(bin, n, rgba, k = 30) {
+    const first = search(bin, n, queries(rgba, FAST), Math.min(300, n));
+    return search(bin, n, queries(rgba, VARIANTS), k, first.map(t => t.i));
+  }
+
+  const api = { W, H, SIZE, NL, NC, make, search, find, warp, transform, queries, VARIANTS, FAST, norms };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Descriptor = api;
 })(this);

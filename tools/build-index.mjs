@@ -53,5 +53,6 @@ const rel = u => (u.startsWith(TCGDEX) ? u.slice(TCGDEX.length).replace(/\/(low|
 fs.writeFileSync(out + '/meta.json', JSON.stringify({ v: 1, size: SIZE, n: done.length, built: new Date().toISOString(),
   cards: done.map(d => [d.c.id, d.c.name || '', d.c.localId || '', rel(d.url)]) }));
 fs.writeFileSync(out + '/state.json', JSON.stringify(Object.fromEntries(done.map(d => [d.c.id, d.url]))));
+fs.writeFileSync(out + '/version.json', JSON.stringify({ built: new Date().toISOString(), n: done.length, size: SIZE }));
 fs.writeFileSync(out + '/echecs.txt', failed.sort().join('\n'));
 console.log('indexées :', done.length, ' échecs :', failed.length, ' taille :', ((head.length + body.length) / 1e6).toFixed(1) + ' Mo');
