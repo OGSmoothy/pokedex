@@ -1,1 +1,9 @@
-{ "name": "pokedex-index", "private": true, "type": "module", "dependencies": { "sharp": "^0.34.0" } }
+{
+ "name": "pokedex-index",
+ "private": true,
+ "type": "module",
+ "dependencies": {
+  "sharp": "^0.34.0",
+  "@huggingface/transformers": "^3.7.0"
+ }
+}

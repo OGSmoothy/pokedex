@@ -1,0 +1,51 @@
+name: Test du modèle CLIP
+
+# Calcule les vecteurs CLIP de toutes les cartes et compare, sur les mêmes photos simulées, l'empreinte actuelle,
+# CLIP seul et leur association. Résultat publié sur la branche « clip-data ».
+on:
+  workflow_dispatch:
+  push:
+    branches: [scan-visuel]
+    paths: ['tools/clip-*.mjs', 'tools/distort.mjs', '.github/workflows/clip.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clip
+  cancel-in-progress: false
+
+jobs:
+  clip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Base visuelle publiée
+        uses: actions/checkout@v4
+        with:
+          ref: index-data
+          path: base
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Outils
+        run: cd tools && npm install --no-audit --no-fund
+      - name: Vecteurs CLIP
+        run: |
+          mkdir -p out
+          cp base/meta.json base/state.json base/cards.bin out/
+          node tools/clip-index.mjs --index out --out out 2>&1 | tee out/clip-build.log
+      - name: Comparaison
+        continue-on-error: true
+        run: node tools/clip-bench.mjs --index out --out out/clip-rapport.json --n 300 2>&1 | tee out/clip-bench.log
+      - name: Publication
+        run: |
+          mkdir pub && cp out/clip.bin out/clip.json out/clip-rapport.json out/clip-build.log out/clip-bench.log pub/ || true
+          cd pub
+          git init -q -b clip-data
+          git config user.name "index-bot"
+          git config user.email "index-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "CLIP $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" clip-data
