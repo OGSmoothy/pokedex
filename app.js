@@ -291,7 +291,7 @@
     $('#visual-text').textContent = 'Le scan visuel compare la photo à toutes les cartes : bien plus fiable que la lecture du numéro.';
     $('#visual-install').hidden = false;
     state.textContent = i.ready ? i.n + ' cartes' + (isNaN(new Date(i.built)) ? '' : ' · base du ' + new Date(i.built).toLocaleDateString('fr-FR')) + ' · Toucher pour vérifier les mises à jour.'
-      : 'Pas encore téléchargée. Toucher pour l’installer (quelques dizaines de Mo, une seule fois).';
+      : 'Pas encore téléchargée. Toucher pour l’installer (environ 13 Mo, une seule fois).';
     return i;
   }
   let installing = false;
