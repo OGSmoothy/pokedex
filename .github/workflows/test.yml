@@ -1,0 +1,3 @@
+name: test
+on: { push: { branches: [scan-visuel] } }
+jobs: { t: { runs-on: ubuntu-latest, steps: [ { run: "curl -s -o /dev/null -w '%{http_code}\\n' https://assets.tcgdex.net/fr/me/me06/001/low.webp" } ] } }
