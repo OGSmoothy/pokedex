@@ -131,7 +131,10 @@
       if (v > score) { best = c; score = v; }
       await new Promise(r => setTimeout(r, 130));
     }
-    return best;
+    if (!best) return null;
+    const out = straight(best.wide, best);
+    out.plain = best;
+    return out;
   }
 
   // Zone du cadre affiché à l'écran, en pixels de la vidéo (affichée en "object-fit: cover").
@@ -150,7 +153,29 @@
     c.native = Math.round(r.width);
     return c;
   }
-  const captureFrame = (video, frame) => cut(video, frameRect(video, frame), CARD_WIDTH);
+  // Zone agrandie autour du cadre (la carte peut en déborder un peu), découpée dans src. Renvoie aussi où se trouve le cadre dedans.
+  function widen(src, r, maxWidth) {
+    const sw = src.videoWidth || src.width, sh = src.videoHeight || src.height, m = 0.12;
+    const x0 = Math.max(0, r.x - r.width * m), y0 = Math.max(0, r.y - r.height * m);
+    const x1 = Math.min(sw, r.x + r.width * (1 + m)), y1 = Math.min(sh, r.y + r.height * (1 + m));
+    const E = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+    const wide = cut(src, E, maxWidth * (E.width / r.width));
+    const k = wide.width / E.width;
+    wide.guess = { x: (r.x - E.x) * k, y: (r.y - E.y) * k, width: r.width * k, height: r.height * k };
+    return wide;
+  }
+  // La carte détectée et redressée dans cette zone, sinon le simple cadre.
+  function straight(wide, fallback) {
+    try {
+      if (window.Rectify) { const c = Rectify.straighten(wide, wide.guess, CARD_WIDTH); if (c) return c; }
+    } catch (e) { console.warn(e); }
+    return fallback;
+  }
+  function captureFrame(video, frame) {
+    const r = frameRect(video, frame), wide = widen(video, r, CARD_WIDTH), plain = cut(video, r, CARD_WIDTH);
+    plain.wide = wide;
+    return plain;
+  }
 
   const within = (promise, ms) => Promise.race([promise, new Promise((_, ko) => setTimeout(() => ko(new Error('délai')), ms))]);
 
@@ -206,7 +231,7 @@
     if (mine !== session) { if (photo && photo.close) photo.close(); return null; }
     try {
     if (photo) {
-      const reference = thumbnail(seen);
+      const reference = thumbnail(seen.plain || seen);
       let best = null, score = 0.45, top = 0;
       // Le cadrage de la photo n'est pas toujours celui de la vidéo : on cherche le meilleur recalage (échelle et décalage).
       const scales = [1, 0.92, 1.08, 0.85, 1.16];
@@ -221,7 +246,7 @@
         if (v > score) { best = { r }; score = v; }
       }
       if (best) {
-        const c = cut(photo, best.r, CARD_WIDTH);
+        const plain = cut(photo, best.r, CARD_WIDTH), c = straight(widen(photo, best.r, 3000), plain);
         if (c.native > seen.native * 1.1) { c.source = 'photo'; return c; }
         seen.why = 'photo pas plus grande (' + c.native + ' px)';
       } else seen.why = 'photo non reconnue dans le cadre (ressemblance ' + Math.round(top * 100) + ' %)';
