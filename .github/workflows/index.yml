@@ -1,0 +1,54 @@
+name: Base visuelle des cartes
+
+# Télécharge toutes les cartes, calcule leurs empreintes visuelles (descriptor.js), mesure la précision sur des
+# photos simulées et publie le résultat sur la branche « index-data » (lue par l'appli pour le scan visuel).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 1 * *'
+  push:
+    branches: [main, scan-visuel]
+    paths: ['descriptor.js', 'tools/**', '.github/workflows/index.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: index
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ancienne base (pour ne recalculer que les nouveautés)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: index-data
+          path: prev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Outils
+        run: cd tools && npm install --no-audit --no-fund
+      - name: Empreintes
+        run: |
+          mkdir -p out
+          node tools/build-index.mjs --out out --prev prev 2>&1 | tee out/build.log
+      - name: Précision
+        continue-on-error: true
+        run: |
+          node tools/bench.mjs --index out --out out/rapport.json --n 400 2>&1 | tee out/bench.log
+      - name: Publication
+        run: |
+          rm -rf out/.git
+          cd out
+          git init -q -b index-data
+          git config user.name "index-bot"
+          git config user.email "index-bot@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Base visuelle $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" index-data
