@@ -235,6 +235,7 @@
     if (!canvas.native) return quality('');
     const from = canvas.source === 'photo' ? 'photo pleine définition' : canvas.source === 'video' ? 'image vidéo' : 'votre photo';
     quality('Carte lue sur ' + px(canvas.native) + ' px de large (' + from + ').' +
+      (canvas.why ? ' Raison : ' + canvas.why + '.' : '') +
       (canvas.native < 700 ? ' C’est peu : cadrez la carte plus grande ou utilisez « Prendre une photo ».' : ''));
   }
 

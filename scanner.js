@@ -5,7 +5,7 @@
   let workerPromise = null, stream = null, session = 0, zoomed = 1, stillFailed = false;
   // Plus grand côté conservé d'une photo (limite des images sur iPhone) et largeur maximale d'une carte à lire.
   const PHOTO_SIDE = 6144, CARD_WIDTH = 2400;
-  let stillMisses = 0;
+  let stillMisses = 0, stillWhy = '';
 
   function canvasOf(width, height, options) {
     const c = document.createElement('canvas');
@@ -157,7 +157,9 @@
   // Vraie photo à la définition du capteur, quand le navigateur le permet. Sinon null.
   async function takeStill() {
     const t = track();
-    if (!t || !window.ImageCapture || stillFailed) return null;
+    if (!t) { stillWhy = 'pas de caméra'; return null; }
+    if (!window.ImageCapture) { stillWhy = 'prise de photo non prise en charge par ce navigateur'; return null; }
+    if (stillFailed) { stillWhy = 'prise de photo en échec, voir « Prendre une photo »'; return null; }
     try {
       const shooter = new ImageCapture(t);
       const options = {};
@@ -175,7 +177,8 @@
       const still = await fileToSource(blob);
       stillMisses = 0;
       return still;
-    } catch {
+    } catch (e) {
+      stillWhy = 'prise de photo refusée (' + ((e && e.message) || 'erreur') + ')';
       // Deux échecs de suite : inutile de faire attendre à chaque carte, la vidéo suffira jusqu'à la prochaine ouverture.
       if (++stillMisses >= 2) stillFailed = true;
       return null;
@@ -204,17 +207,25 @@
     try {
     if (photo) {
       const reference = thumbnail(seen);
-      let best = null, score = 0.7;
-      for (const wider of zoomed > 1.01 ? [1, zoomed] : [1]) {
+      let best = null, score = 0.45, top = 0;
+      // Le cadrage de la photo n'est pas toujours celui de la vidéo : on cherche le meilleur recalage (échelle et décalage).
+      const scales = [1, 0.92, 1.08, 0.85, 1.16];
+      if (zoomed > 1.01) scales.push(zoomed);
+      const shifts = [0, -0.05, 0.05];
+      for (const wider of scales) for (const dx of shifts) for (const dy of shifts) {
         const r = Logic.mapToPhoto(rect, size, photo, wider);
-        const c = cut(photo, r, CARD_WIDTH), v = Logic.correlation(reference, thumbnail(c));
-        if (v > score) { best = c; score = v; }
+        r.x += dx * r.width; r.y += dy * r.height;
+        if (r.x < 0 || r.y < 0 || r.x + r.width > photo.width || r.y + r.height > photo.height) continue;
+        const c = cut(photo, r, 600), v = Logic.correlation(reference, thumbnail(c));
+        top = Math.max(top, v);
+        if (v > score) { best = { r }; score = v; }
       }
-      if (best && best.native > seen.native * 1.1 && sharpness(best) > sharpness(seen) * 0.5) {
-        best.source = 'photo';
-        return best;
-      }
-    }
+      if (best) {
+        const c = cut(photo, best.r, CARD_WIDTH);
+        if (c.native > seen.native * 1.1) { c.source = 'photo'; return c; }
+        seen.why = 'photo pas plus grande (' + c.native + ' px)';
+      } else seen.why = 'photo non reconnue dans le cadre (ressemblance ' + Math.round(top * 100) + ' %)';
+    } else seen.why = stillWhy;
     seen.source = 'video';
     return seen;
     } finally { if (photo && photo.close) photo.close(); }
