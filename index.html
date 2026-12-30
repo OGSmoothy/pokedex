@@ -112,7 +112,8 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
   <section id="view-tcg" hidden>
     <div id="tcg-list">
       <h2 class="title"><span>Tous les sets,</span> toutes les cartes.</h2>
-      <p class="note">En français quand c’est possible. « EN » signale une version anglaise.</p>
+      <p class="note" id="tcg-note">En français quand c’est possible. « EN » signale une version anglaise.</p>
+      <div id="tcg-lang" class="segmented chips" role="group" aria-label="Langue des cartes"></div>
       <input id="tcg-filter" type="search" placeholder="Chercher un set ou une série" aria-label="Chercher un set ou une série">
       <div id="tcg-series"></div>
     </div>

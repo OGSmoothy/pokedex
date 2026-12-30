@@ -64,7 +64,7 @@
 
   window.UI = { el, euro, picture, cardImage, chg, svgIcon, emptyState, FINISH, collection: () => collection, wish: () => wish, usd: () => usd,
     persist: () => persist(), save: () => save(), toast: (m, u) => toast(m, u), burst: b => burst(b), show: v => show(v),
-    open: id => openCard(id), findDex: n => findDex(n) };
+    open: (id, lang) => openCard(id, lang), findDex: n => findDex(n) };
   let collection = load();
   const WISH_KEY = 'pokedex.envies.v1';
   const validWish = w => w && typeof w.id === 'string' && typeof w.name === 'string' && typeof w.setId === 'string' && FINISH[w.finish];
@@ -430,7 +430,7 @@
     return el('dl', {}, ...rows.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]));
   }
 
-  async function openCard(id) {
+  async function openCard(id, prefer, again) {
     const mine = ++sheetToken;
 
     const box = $('#sheet-body');
@@ -439,28 +439,41 @@
     box.replaceChildren(el('p', { textContent: 'Chargement du prix…' }));
     if (!$('#sheet').open) $('#sheet').showModal();
     try {
-      const card = await Api.card(id, { fresh: true });
+      const card = await Api.card(id, { fresh: !again });
       if (!card) throw new Error('Carte introuvable.');
       usd = await Api.rate();
       const set = await Api.set(card.set.id).catch(() => null);
       if (mine !== sheetToken || !$('#sheet').open) return;
       const have = collection.filter(c => c.id === card.id);
+      // Langue de la fiche : celle du catalogue pour le japonais, le coréen et le chinois ; sinon celle choisie (visuel et nom).
+      const ownLang = (Logic.splitId(card.id) || {}).code || null;
+      let want = ownLang || prefer || (have.length ? Logic.langOf(have[0]) : (card.lang === 'en' ? 'en' : 'fr'));
+      const faceData = !ownLang && want !== 'fr' && Logic.EUROPE.includes(want) ? await Api.face(card.id, want) : null;
+      if (mine !== sheetToken || !$('#sheet').open) return;
+      const shown = faceData ? { ...card, name: faceData.name || card.name, image: faceData.image || card.image, rarity: faceData.rarity || card.rarity } : card;
       const finishes = Logic.finishesOf(card);
       const select = el('select', { id: 'finish' }, ...finishes.map(f => el('option', { value: f, textContent: FINISH[f] })));
       if (have.length && finishes.includes(have[0].finish)) select.value = have[0].finish;
-      const langSel = el('select', { id: 'lang' }, ...Logic.LANGS.map(([k, n]) => el('option', { value: k, textContent: n })));
-      langSel.value = have.length ? Logic.langOf(have[0]) : (card.lang === 'en' ? 'en' : 'fr');
-      const language = el('p', { className: 'note', id: 'language', hidden: card.lang !== 'en',
-        textContent: 'Fiche en anglais : cette carte n’existe pas en français dans la base.' });
-      const { stage, foil } = bigCard(card, lang => {
-        if (lang !== 'fr' && card.lang !== 'en') { language.textContent = 'Visuel anglais : pas de visuel français disponible.'; language.hidden = false; }
+      const choices = ownLang ? Logic.LANGS.filter(l => l[0] === ownLang)
+        : Logic.LANGS.filter(l => Logic.EUROPE.includes(l[0]) || l[0] === want);
+      const langSel = el('select', { id: 'lang' }, ...choices.map(([k, n]) => el('option', { value: k, textContent: n })));
+      langSel.value = want;
+      langSel.disabled = !!ownLang;
+      langSel.onchange = () => { if (Logic.EUROPE.includes(langSel.value) && langSel.value !== want) openCard(card.id, langSel.value, true); };
+      const language = el('p', { className: 'note', id: 'language', hidden: true });
+      const say = t => { language.textContent = t; language.hidden = !t; };
+      if (card.lang === 'en' && !ownLang && want === 'fr') say('Fiche en anglais : cette carte n’existe pas en français dans la base.');
+      else if (!ownLang && want !== 'fr' && Logic.EUROPE.includes(want) && !faceData) say('Pas de fiche ' + Logic.langName(want).toLowerCase() + ' dans la base : fiche française affichée.');
+      const { stage, foil } = bigCard(shown, l => {
+        if (ownLang || !Logic.EUROPE.includes(want)) return;
+        if (l !== want && !(l === 'fr' && want === 'fr') && !(card.lang === 'en' && want === 'fr')) say('Visuel ' + Logic.langName(l).toLowerCase() + ' : pas de visuel ' + Logic.langName(want).toLowerCase() + ' disponible.');
       });
       const prices = el('div', { className: 'prices' }), markets = el('div', { className: 'markets' });
       const draw = () => {
         foil.dataset.kind = Logic.foilFor(card, select.value);
         marketsView(markets, card, select.value);
         const p = Logic.priceFor(card, select.value, usd);
-        if (!p) { prices.replaceChildren(el('p', { textContent: 'Prix indisponible pour cette version.' })); return; }
+        if (!p) { prices.replaceChildren(el('p', { textContent: ownLang === 'ko' || ownLang === 'zh' ? 'Pas de prix dans la base pour les cartes coréennes et chinoises.' : 'Prix indisponible pour cette version.' })); return; }
         const row = (k, v) => el('div', {}, el('span', { textContent: k }), el('b', { textContent: euro(v) }));
         const date = p.updated ? new Date(p.updated) : null;
         const when = date && !isNaN(date) ? ', relevé du ' + date.toLocaleDateString('fr-FR') : '';
@@ -469,7 +482,9 @@
         const hist = histFor(card.id, select.value);
         const trendBox = hist && hist.length > 1 ? trendView(hist, p.value) : null;
         prices.replaceChildren(...[p.trend !== null && row('Tendance', p.trend), trendBox, p.avg30 !== null && row('Moyenne 30 j', p.avg30), p.low !== null && row('Offre la plus basse', p.low)].filter(Boolean),
-          el('small', { textContent: src + when + '. Indicatif : varie selon l’état et la langue.' }));
+          el('small', { textContent: src + when + '. ' + (ownLang ? 'Prix de la version ' + Logic.langName(ownLang).toLowerCase() + '. Indicatif : varie selon l’état.'
+            : want !== 'fr' && Logic.EUROPE.includes(want) ? 'Cardmarket ne distingue pas les langues européennes : même prix qu’en français. Indicatif : varie selon l’état.'
+            : 'Indicatif : varie selon l’état et la langue.') }));
       };
       select.onchange = draw; draw();
       const hint = el('p', { className: 'note', textContent: 'Survolez la carte ou faites glisser le pouce dessus.' });
@@ -488,18 +503,18 @@
         language,
         touch && window.DeviceOrientationEvent ? gyro : null,
         hint,
-        el('h2', { textContent: card.name }),
+        el('h2', { textContent: shown.name }),
         el('p', { textContent: (set ? set.name : card.set.name) + ' · ' + card.localId + '/' + ((card.set.cardCount || {}).official || '?') }),
         el('p', { className: 'pill ' + (have.length ? 'up' : ''), textContent: have.length ? 'Dans ma collection : ' + have.map(c => c.qty + ' × ' + FINISH[c.finish].toLowerCase()).join(', ') : 'Pas encore dans ma collection' }),
         prices,
         markets,
         el('label', {}, 'Version ', select),
         el('label', {}, 'Langue ', langSel),
-        details(card),
+        details(shown),
         ...have.map(c => el('button', { type: 'button', className: 'danger', textContent: 'Supprimer de ma collection (' + FINISH[c.finish].toLowerCase() + ', ' + c.qty + ' ex.)',
           onclick: () => { if (removeCard(c)) $('#sheet').close(); } })),
       ].filter(Boolean));
-      showActions(card, set, select, langSel);
+      showActions(shown, set, select, langSel);
       tilt = Tilt.attach(stage);
       if (touch && tilt.wanted) startGyro();
       box.scrollTop = 0;
@@ -871,6 +886,11 @@
       try {
         const fresh = await Api.card(c.id, { fresh: true });
         if (fresh && fresh.image && !c.image) c.image = fresh.image;
+        // Carte possédée dans une autre langue européenne : visuel et nom de cette langue (une seule fois).
+        if (fresh && !c.faceOk && c.lang && c.lang !== 'fr' && Logic.EUROPE.includes(c.lang)) {
+          const f = await Api.face(c.id, c.lang);
+          if (f) { if (f.image) c.image = f.image; if (f.name) c.name = f.name; c.faceOk = true; }
+        }
         if (fresh && !c.dex && Array.isArray(fresh.dexId)) c.dex = fresh.dexId.slice();
         const p = Logic.priceFor(fresh, c.finish, usd);
         if (!p) failed++;

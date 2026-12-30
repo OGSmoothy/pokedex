@@ -370,7 +370,7 @@ dialog::backdrop{background:#17123d66;backdrop-filter:blur(6px);-webkit-backdrop
 .live .face{transition:transform .08s,filter .3s,opacity .3s}
 .face img,.face .noimg{width:100%;height:100%;object-fit:cover}
 .face .noimg{display:grid;padding:4px}
-.face.foreign::after{content:"EN";position:absolute;top:4px;right:4px;padding:1px 6px;border-radius:99px;background:#14131ac4;color:#fff;font-size:.62rem;font-weight:700;letter-spacing:.04em;line-height:1.5}
+.face.foreign::after{content:attr(data-lang);position:absolute;top:4px;right:4px;padding:1px 6px;border-radius:99px;background:#14131ac4;color:#fff;font-size:.62rem;font-weight:700;letter-spacing:.04em;line-height:1.5}
 .missing .face{filter:grayscale(1);opacity:.38}
 :root[data-theme=dark] .missing .face img{filter:brightness(.8)}
 .card-cell:not(.missing) .face{box-shadow:0 10px 20px #00000038}

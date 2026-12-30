@@ -267,6 +267,12 @@
 
   // ---------- Langues, Pokédex par région, badges, échange ----------
   const LANGS = [['fr', 'Français'], ['en', 'Anglais'], ['ja', 'Japonais'], ['de', 'Allemand'], ['es', 'Espagnol'], ['it', 'Italien'], ['pt', 'Portugais'], ['ko', 'Coréen'], ['zh', 'Chinois']];
+  // Langues européennes : mêmes cartes (mêmes identifiants) que le français. Japonais, coréen, chinois : catalogues à part,
+  // dont les identifiants portent un préfixe (« ja:SV1S-001 »).
+  const EUROPE = ['fr', 'en', 'de', 'es', 'it', 'pt'];
+  const OWN = { ja: 'ja', ko: 'ko', zh: 'zh-tw' };
+  const ownCatalog = lang => OWN[lang] || null;
+  const splitId = id => { const m = /^(ja|ko|zh):(.+)$/.exec(String(id)); return m ? { code: m[1], lang: OWN[m[1]], raw: m[2] } : null; };
   const langOf = c => (c && c.lang) || 'fr';
   const langName = code => (LANGS.find(l => l[0] === code) || LANGS[0])[1];
 
@@ -351,7 +357,7 @@
     return { rows, margin: rows.length && second ? rows[0].score - second.score : 1 };
   }
 
-  const api = { rankVisual, cardmarketPrice, compareMarkets, LANGS, langOf, langName, REGIONS, pokedex, TIERS, badges, gained, tradeGap, spare, binderFilter, recordPrice, deltaOf, movers, sortCards, isRare, wishHit, ago, isPocket, mergeLists, mergeSet, mergeSets, mapToPhoto, correlation, parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
+  const api = { EUROPE, OWN, ownCatalog, splitId, rankVisual, cardmarketPrice, compareMarkets, LANGS, langOf, langName, REGIONS, pokedex, TIERS, badges, gained, tradeGap, spare, binderFilter, recordPrice, deltaOf, movers, sortCards, isRare, wishHit, ago, isPocket, mergeLists, mergeSet, mergeSets, mapToPhoto, correlation, parseNumbers, normId, normName, nameScore, priceFor, finishesOf, foilFor, csvCell };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Logic = api;
 })(this);

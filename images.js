@@ -6,9 +6,17 @@
   const LIMITLESS = 'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/';
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const safeUrl = u => typeof u === 'string' && (u.startsWith(TCGDEX) || u.startsWith(OTHER) || u.startsWith(LIMITLESS)) ? u : null;
-  const lang = u => u.startsWith(TCGDEX + 'fr/') ? 'fr' : 'en';
-  // L'adresse TCGdex telle quelle, puis son équivalent anglais.
-  const variants = u => lang(u) === 'fr' ? [u, u.replace('/fr/', '/en/')] : [u];
+  // Langue d'une adresse TCGdex (zh-tw → zh).
+  const lang = u => { const m = /^https:\/\/assets\.tcgdex\.net\/([a-z-]+)\//.exec(u); const l = m ? m[1] : 'en'; return l === 'zh-tw' || l === 'zh-cn' ? 'zh' : l; };
+  const EUROPE = ['fr', 'en', 'de', 'es', 'it', 'pt'];
+  // L'adresse TCGdex telle quelle, puis (langues européennes seulement) son équivalent français puis anglais.
+  function variants(u) {
+    const l = lang(u);
+    if (!EUROPE.includes(l)) return [u];
+    const list = [u];
+    for (const to of ['fr', 'en']) { const v = u.replace('/' + l + '/', '/' + to + '/'); if (!list.includes(v)) list.push(v); }
+    return list;
+  }
 
   // Image de secours d'une carte d'après la table générée (secours.js).
   function backup(id, table) {

@@ -41,7 +41,11 @@
     return out;
   }
 
+  // Catalogues propres à une langue (japonais, coréen, chinois) : identifiants préfixés « ja: ».
+  const tagCard = (c, code) => c && { ...c, id: code + ':' + c.id, lang: code, set: c.set && { ...c.set, id: code + ':' + c.set.id } };
   async function card(id, opts) {
+    const own = Logic.splitId(id);
+    if (own) return tagCard(await get('/cards/' + encodeURIComponent(own.raw), { ...opts, lang: own.lang }), own.code);
     const path = '/cards/' + encodeURIComponent(id);
     const fr = await get(path, opts);
     if (fr && fr.image) return fr;
@@ -50,7 +54,26 @@
     return en && en.image ? { ...fr, image: en.image } : fr;
   }
 
-  const set = async id => Logic.mergeSet(...await both('/sets/' + encodeURIComponent(id)));
+  // Une carte dans une autre langue européenne : nom, visuel et rareté de cette langue (les prix sont les mêmes).
+  async function face(id, lang) {
+    if (!lang || lang === 'fr' || Logic.splitId(id)) return null;
+    const c = await get('/cards/' + encodeURIComponent(id), { lang }).catch(() => null);
+    return c && { name: c.name, image: c.image || null, rarity: c.rarity, description: c.description, lang };
+  }
+
+  // Set : en français complété par l'anglais, ou dans une autre langue seule.
+  async function set(id, lang) {
+    const own = Logic.splitId(id);
+    if (own) {
+      const s = await get('/sets/' + encodeURIComponent(own.raw), { lang: own.lang });
+      return s && { ...s, id, lang: own.code, cards: (s.cards || []).map(c => ({ ...c, id: own.code + ':' + c.id, lang: own.code })) };
+    }
+    if (lang && lang !== 'fr') {
+      const s = await get('/sets/' + encodeURIComponent(id), { lang });
+      return s && { ...s, lang, cards: (s.cards || []).map(c => ({ ...c, lang })) };
+    }
+    return Logic.mergeSet(...await both('/sets/' + encodeURIComponent(id)));
+  }
 
   const physical = list => list.filter(x => !Logic.isPocket(x.id));
   // Cartes répondant à une requête, dans les deux langues.
@@ -94,9 +117,30 @@
   }
 
   // Séries et leurs sets, du plus récent au plus ancien, sans le jeu mobile "Pocket".
-  let seriesCache = null;
-  async function series() {
-    if (seriesCache) return seriesCache;
+  // Sans langue : français complété par l'anglais. Sinon : les sets de cette langue seulement.
+  const seriesCache = {};
+  async function series(lang) {
+    lang = lang || 'fr';
+    if (seriesCache[lang]) return seriesCache[lang];
+    const own = Logic.ownCatalog(lang);
+    if (own) {
+      // Pas de séries dans ces catalogues : la liste des sets, du plus récent au plus ancien.
+      const sets = await get('/sets', { lang: own });
+      if (!sets || !sets.length) throw new Error('Aucun set reçu du service de cartes.');
+      const names = { ja: 'japonaises', ko: 'coréennes', zh: 'chinoises' };
+      const list = sets.slice().reverse().map(s => ({ ...s, id: lang + ':' + s.id, lang }));
+      return (seriesCache[lang] = [{ id: lang, name: 'Extensions ' + names[lang], sets: list }]);
+    }
+    if (lang !== 'fr') {
+      const base = await get('/series', { lang });
+      const full = await pool((base || []).filter(s => s.id !== 'tcgp'), 5, async s => {
+        const d = await get('/series/' + encodeURIComponent(s.id), { lang });
+        return d && { ...d, sets: (d.sets || []).filter(x => !Logic.isPocket(x.id)).map(x => ({ ...x, lang })) };
+      });
+      const out = full.filter(s => s && s.sets.length).reverse().map(s => ({ ...s, sets: s.sets.reverse() }));
+      if (!out.length) throw new Error('Aucun set reçu dans cette langue.');
+      return (seriesCache[lang] = out);
+    }
     const [fr, en] = await both('/series');
     let complete = en !== undefined;
     const list = Logic.mergeLists(fr, en).filter(s => s.id !== 'tcgp');
@@ -109,7 +153,7 @@
     const out = full.filter(s => s && s.sets.length).reverse().map(s => ({ ...s, sets: s.sets.reverse() }));
     if (!out.length) throw new Error('Aucun set reçu du service de cartes.');
     // Une liste incomplète n'est pas gardée : elle sera redemandée à la prochaine ouverture.
-    if (complete) seriesCache = out;
+    if (complete) seriesCache[lang] = out;
     return out;
   }
 
@@ -136,5 +180,5 @@
     return rateCache;
   }
 
-  window.Api = { byDex, card, set, series, findByNumber, search, pool, rate };
+  window.Api = { byDex, card, face, set, series, findByNumber, search, pool, rate };
 })();

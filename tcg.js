@@ -3,6 +3,21 @@
   'use strict';
   const $ = s => document.querySelector(s);
   let series = null, current = null, filter = 'all', token = 0, loading = false, listScroll = 0;
+  // Langue des cartes affichées. Français : sets français complétés par l'anglais ; autres langues : leurs sets seulement.
+  let lang = 'fr';
+  try { lang = localStorage.getItem('classeur.tcglang.v1') || 'fr'; } catch {}
+  const LANGS = [['fr', 'FR'], ['en', 'EN'], ['de', 'DE'], ['es', 'ES'], ['it', 'IT'], ['pt', 'PT'], ['ja', 'JA'], ['ko', 'KO'], ['zh', 'ZH']];
+  const NOTES = {
+    fr: 'En français quand c’est possible. « EN » signale une version anglaise.',
+    en: 'Sets disponibles en anglais. Les prix Cardmarket sont les mêmes que pour la version française.',
+    de: 'Sets disponibles en allemand. Prix Cardmarket identiques à ceux de la version française.',
+    es: 'Sets disponibles en espagnol. Prix Cardmarket identiques à ceux de la version française.',
+    it: 'Sets disponibles en italien. Prix Cardmarket identiques à ceux de la version française.',
+    pt: 'Sets disponibles en portugais. Prix Cardmarket identiques à ceux de la version française.',
+    ja: 'Catalogue japonais : extensions et cartes à part, avec leurs propres prix Cardmarket.',
+    ko: 'Catalogue coréen : extensions et cartes à part. Pas de prix dans la base.',
+    zh: 'Catalogue chinois (traditionnel) : extensions et cartes à part. Pas de prix dans la base.'
+  };
 
   const owned = () => new Set(UI.collection().map(c => c.id));
   function ownedBySet() {
@@ -33,15 +48,31 @@
 
   // ---------- Liste des sets ----------
   async function loadSeries() {
-    if (series || loading) return renderList();
+    if (loading) return;
+    const wanted = lang;
     loading = true;
+    series = null;
     $('#tcg-series').replaceChildren(UI.el('p', { className: 'wait', textContent: 'Chargement des sets…' }));
     try {
-      series = await Api.series();
-      renderList();
+      const list = await Api.series(wanted);
+      if (wanted === lang) { series = list; renderList(); }
     } catch (e) {
-      $('#tcg-series').replaceChildren(retry(e.message, loadSeries));
-    } finally { loading = false; }
+      if (wanted === lang) $('#tcg-series').replaceChildren(retry(e.message, loadSeries));
+    } finally { loading = false; if (wanted !== lang) loadSeries(); }
+  }
+
+  function langBar() {
+    $('#tcg-lang').replaceChildren(...LANGS.map(([k, n]) => {
+      const b = UI.el('button', { type: 'button', textContent: n, ariaPressed: String(k === lang) });
+      b.onclick = () => {
+        if (k === lang) return;
+        lang = k; try { localStorage.setItem('classeur.tcglang.v1', k); } catch {}
+        current = null; $('#tcg-set').hidden = true; $('#tcg-list').hidden = false;
+        $('#tcg-note').textContent = NOTES[k];
+        langBar(); loadSeries();
+      };
+      return b;
+    }));
   }
 
   function renderList() {
@@ -56,7 +87,7 @@
           const b = UI.el('button', { type: 'button', className: 'set-tile' + (n ? ' mine' : ''), onclick: () => openSet(s.id) },
             UI.el('span', { className: 'logo' }, logo(s)),
             UI.el('strong', { textContent: s.name }),
-            UI.el('span', { textContent: n + ' / ' + total + ' cartes' + (s.lang === 'en' ? ' · EN' : '') }),
+            UI.el('span', { textContent: n + ' / ' + total + ' cartes' + (s.lang && s.lang !== 'fr' && s.lang !== lang ? ' · ' + s.lang.toUpperCase() : '') }),
             progress(n, total));
           b.dataset.set = s.id;
           return b;
@@ -81,7 +112,7 @@
     $('#set-head').replaceChildren(); $('#set-cards').replaceChildren(UI.el('p', { className: 'wait', textContent: 'Chargement des cartes…' }));
     scrollTo(0, 0);
     try {
-      const set = await Api.set(id);
+      const set = await Api.set(id, lang);
       if (mine !== token) return;
       if (!set) throw new Error('Set introuvable.');
       current = set;
@@ -98,18 +129,18 @@
       UI.el('span', { className: 'logo' }, logo(current)),
       UI.el('h2', { textContent: current.name }),
       UI.el('p', { textContent: [(current.serie || {}).name, date && !isNaN(date) ? 'sortie le ' + date.toLocaleDateString('fr-FR') : ''].filter(Boolean).join(' · ') }),
-      current.lang === 'en' ? UI.el('p', { textContent: 'Set disponible en anglais seulement dans la base.' }) : '',
+      current.lang === 'en' && lang === 'fr' ? UI.el('p', { textContent: 'Set disponible en anglais seulement dans la base.' }) : '',
       UI.el('p', { id: 'set-count' }),
       UI.el('div', { id: 'set-progress' }));
     $('#set-cards').replaceChildren(...cards.map(c => {
-      const b = UI.el('button', { type: 'button', className: 'card-cell', onclick: () => UI.open(c.id) });
+      const b = UI.el('button', { type: 'button', className: 'card-cell', onclick: () => UI.open(c.id, lang) });
       b.dataset.id = c.id; b.dataset.name = c.name;
       const face = UI.el('span', { className: 'face' });
       const empty = () => { face.classList.remove('foreign'); return UI.el('span', { className: 'noimg', textContent: c.name }); };
-      face.append(UI.cardImage(c, { width: 245, height: 337 }, empty,
-        // Repère les visuels et les fiches qui ne sont pas en français.
-        lang => face.classList.toggle('foreign', lang !== 'fr')));
-      if (c.lang === 'en') face.classList.add('foreign');
+      // Repère les visuels et les fiches qui ne sont pas dans la langue choisie.
+      const flag = l => { face.classList.toggle('foreign', l !== lang && !(lang === 'fr' && l === 'fr')); face.dataset.lang = String(l).toUpperCase(); };
+      face.append(UI.cardImage(c, { width: 245, height: 337 }, empty, flag));
+      if (c.lang === 'en' && lang === 'fr') { face.classList.add('foreign'); face.dataset.lang = 'EN'; }
       b.append(face, UI.el('span', { className: 'num', textContent: c.localId }),
         UI.el('b', { className: 'tile-price', hidden: true }), UI.el('i', { className: 'tile-missing', textContent: 'Manquante', hidden: true }));
       return b;
@@ -154,7 +185,7 @@
   Tilt.hover($('#set-cards'), '.card-cell');
 
   window.TCG = {
-    show() { if (series) { if (!current) renderList(); else mark(); } else loadSeries(); },
+    show() { langBar(); $('#tcg-note').textContent = NOTES[lang]; if (series) { if (!current) renderList(); else mark(); } else loadSeries(); },
     refresh() { if (current) mark(); else renderList(); },
     // Ouvre un set directement sur ses cartes manquantes.
     openMissing(id) { setFilter('missing'); openSet(id); }
