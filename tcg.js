@@ -49,17 +49,33 @@
   // ---------- Liste des sets ----------
   async function loadSeries() {
     if (loading) return;
-    const wanted = lang;
+    const wanted = lang + '|' + Games.current();
     loading = true;
     series = null;
     $('#tcg-series').replaceChildren(UI.el('p', { className: 'wait', textContent: 'Chargement des sets…' }));
     try {
-      const list = await Api.series(wanted);
-      if (wanted === lang) { series = list; renderList(); }
+      const list = await Api.series(lang, Games.current());
+      if (wanted === lang + '|' + Games.current()) { series = list; renderList(); }
     } catch (e) {
-      if (wanted === lang) $('#tcg-series').replaceChildren(retry(e.message, loadSeries));
-    } finally { loading = false; if (wanted !== lang) loadSeries(); }
+      if (wanted === lang + '|' + Games.current()) $('#tcg-series').replaceChildren(retry(e.message, loadSeries));
+    } finally { loading = false; if (wanted !== lang + '|' + Games.current()) loadSeries(); }
   }
+
+  function gameBar() {
+    $('#tcg-game').replaceChildren(...Games.GAMES.map(g => {
+      const b = UI.el('button', { type: 'button', textContent: g.name, ariaPressed: String(g.id === Games.current()) });
+      b.onclick = () => Games.setCurrent(g.id);
+      return b;
+    }));
+    $('#tcg-lang').hidden = Games.current() !== 'pokemon';
+    $('#tcg-note').textContent = Games.current() === 'pokemon' ? NOTES[lang] : Games.NOTES[Games.current()];
+  }
+  Games.onChange(() => {
+    current = null; series = null; token++;
+    $('#tcg-set').hidden = true; $('#tcg-list').hidden = false;
+    gameBar();
+    if (!$('#view-tcg').hidden) loadSeries();
+  });
 
   function langBar() {
     $('#tcg-lang').replaceChildren(...LANGS.map(([k, n]) => {
@@ -68,8 +84,7 @@
         if (k === lang) return;
         lang = k; try { localStorage.setItem('classeur.tcglang.v1', k); } catch {}
         current = null; $('#tcg-set').hidden = true; $('#tcg-list').hidden = false;
-        $('#tcg-note').textContent = NOTES[k];
-        langBar(); loadSeries();
+        gameBar(); langBar(); loadSeries();
       };
       return b;
     }));
@@ -185,7 +200,7 @@
   Tilt.hover($('#set-cards'), '.card-cell');
 
   window.TCG = {
-    show() { langBar(); $('#tcg-note').textContent = NOTES[lang]; if (series) { if (!current) renderList(); else mark(); } else loadSeries(); },
+    show() { gameBar(); langBar(); $('#tcg-note').textContent = NOTES[lang]; if (series) { if (!current) renderList(); else mark(); } else loadSeries(); },
     refresh() { if (current) mark(); else renderList(); },
     // Ouvre un set directement sur ses cartes manquantes.
     openMissing(id) { setFilter('missing'); openSet(id); }

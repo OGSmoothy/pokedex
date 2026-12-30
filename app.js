@@ -3,6 +3,9 @@
   const $ = s => document.querySelector(s);
   const KEY = 'classeur.collection.v1';
   const FINISH = { normal: 'Normale', holo: 'Holographique', reverse: 'Reverse' };
+  // Autres jeux : la version brillante s'appelle « Foil ».
+  const fin = (f, id) => Games.finishName(f, id) || FINISH[f];
+  const ADJ = { en: 'anglaise', ja: 'japonaise', ko: 'coréenne', zh: 'chinoise' };
   const langTag = c => Logic.langOf(c) === 'fr' ? '' : ' · ' + Logic.langOf(c).toUpperCase();
   const euro = v => v === null || v === undefined ? '—' : new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(v);
 
@@ -67,7 +70,7 @@
     open: (id, lang) => openCard(id, lang), findDex: n => findDex(n) };
   let collection = load();
   const WISH_KEY = 'pokedex.envies.v1';
-  const validWish = w => w && typeof w.id === 'string' && typeof w.name === 'string' && typeof w.setId === 'string' && FINISH[w.finish];
+  const validWish = w => w && typeof w.id === 'string' && typeof w.name === 'string' && typeof w.setId === 'string' && fin(w.finish, w.id);
   let wish = loadWish();
   function loadWish() {
     try { const d = JSON.parse(localStorage.getItem(WISH_KEY)); return Array.isArray(d) ? d.filter(validWish) : []; } catch { return []; }
@@ -317,6 +320,7 @@
   const SURE = { score: 0.9, margin: 0.05 };
   async function analyse(canvas) {
     if (busy) return;
+    if (Games.current() !== 'pokemon') { status('Le scan visuel ne gère que les cartes Pokémon pour l’instant : choisissez Pokémon, ou cherchez par nom.'); return; }
     busy = true; $('#camera').classList.add('busy'); $('#shoot').disabled = true; $('#results').replaceChildren();
     cardQuality(canvas);
     try {
@@ -372,8 +376,9 @@
   async function renderResults(list) {
     const shown = list.slice(0, 24);
     const tiles = await Api.pool(shown, 5, async c => {
-      const setId = c.id.slice(0, c.id.lastIndexOf('-'));
-      const s = await Api.set(setId).catch(() => null);
+      const other = Games.gameOf(c.id) !== 'pokemon';
+      const setId = other ? ((c.set && c.set.name) || '') : c.id.slice(0, c.id.lastIndexOf('-'));
+      const s = other ? null : await Api.set(setId).catch(() => null);
       return el('button', { className: 'tile', type: 'button', onclick: () => openCard(c.id) },
         picture(c, c.name),
         el('strong', { textContent: c.name }),
@@ -425,8 +430,9 @@
   function details(card) {
     const rows = [
       ['Catégorie', card.category], ['Type', (card.types || []).join(', ')], ['PV', card.hp], ['Stade', card.stage],
-      ['Dresseur', card.trainerType], ['Énergie', card.energyType], ['Rareté', card.rarity], ['Illustrateur', card.illustrator]
-    ].filter(r => r[1]);
+      ['Dresseur', card.trainerType], ['Énergie', card.energyType], ['Rareté', card.rarity], ['Illustrateur', card.illustrator],
+      ...(card.extra || []), ['Texte', card.game ? card.description : '']
+    ].filter(r => r[1] !== '' && r[1] !== null && r[1] !== undefined && r[1] !== 0 || (r[1] === 0 && r[0] === 'Coût'));
     return el('dl', {}, ...rows.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]));
   }
 
@@ -442,17 +448,18 @@
       const card = await Api.card(id, { fresh: !again });
       if (!card) throw new Error('Carte introuvable.');
       usd = await Api.rate();
-      const set = await Api.set(card.set.id).catch(() => null);
+      const game = Games.gameOf(card.id);
+      const set = game === 'pokemon' ? await Api.set(card.set.id).catch(() => null) : null;
       if (mine !== sheetToken || !$('#sheet').open) return;
       const have = collection.filter(c => c.id === card.id);
       // Langue de la fiche : celle du catalogue pour le japonais, le coréen et le chinois ; sinon celle choisie (visuel et nom).
-      const ownLang = (Logic.splitId(card.id) || {}).code || null;
+      const ownLang = game !== 'pokemon' ? 'en' : (Logic.splitId(card.id) || {}).code || null;
       let want = ownLang || prefer || (have.length ? Logic.langOf(have[0]) : (card.lang === 'en' ? 'en' : 'fr'));
       const faceData = !ownLang && want !== 'fr' && Logic.EUROPE.includes(want) ? await Api.face(card.id, want) : null;
       if (mine !== sheetToken || !$('#sheet').open) return;
       const shown = faceData ? { ...card, name: faceData.name || card.name, image: faceData.image || card.image, rarity: faceData.rarity || card.rarity } : card;
       const finishes = Logic.finishesOf(card);
-      const select = el('select', { id: 'finish' }, ...finishes.map(f => el('option', { value: f, textContent: FINISH[f] })));
+      const select = el('select', { id: 'finish' }, ...finishes.map(f => el('option', { value: f, textContent: fin(f, card.id) })));
       if (have.length && finishes.includes(have[0].finish)) select.value = have[0].finish;
       const choices = ownLang ? Logic.LANGS.filter(l => l[0] === ownLang)
         : Logic.LANGS.filter(l => Logic.EUROPE.includes(l[0]) || l[0] === want);
@@ -473,7 +480,7 @@
         foil.dataset.kind = Logic.foilFor(card, select.value);
         marketsView(markets, card, select.value);
         const p = Logic.priceFor(card, select.value, usd);
-        if (!p) { prices.replaceChildren(el('p', { textContent: ownLang === 'ko' || ownLang === 'zh' ? 'Pas de prix dans la base pour les cartes coréennes et chinoises.' : 'Prix indisponible pour cette version.' })); return; }
+        if (!p) { prices.replaceChildren(el('p', { textContent: game === 'riftbound' ? 'Pas de prix dans la base pour Riftbound : voyez les places de marché ci-dessous.' : ownLang === 'ko' || ownLang === 'zh' ? 'Pas de prix dans la base pour les cartes coréennes et chinoises.' : 'Prix indisponible pour cette version.' })); return; }
         const row = (k, v) => el('div', {}, el('span', { textContent: k }), el('b', { textContent: euro(v) }));
         const date = p.updated ? new Date(p.updated) : null;
         const when = date && !isNaN(date) ? ', relevé du ' + date.toLocaleDateString('fr-FR') : '';
@@ -482,7 +489,7 @@
         const hist = histFor(card.id, select.value);
         const trendBox = hist && hist.length > 1 ? trendView(hist, p.value) : null;
         prices.replaceChildren(...[p.trend !== null && row('Tendance', p.trend), trendBox, p.avg30 !== null && row('Moyenne 30 j', p.avg30), p.low !== null && row('Offre la plus basse', p.low)].filter(Boolean),
-          el('small', { textContent: src + when + '. ' + (ownLang ? 'Prix de la version ' + Logic.langName(ownLang).toLowerCase() + '. Indicatif : varie selon l’état.'
+          el('small', { textContent: src + when + '. ' + (ownLang ? 'Prix de la version ' + (ADJ[ownLang] || '') + '. Indicatif : varie selon l’état.'
             : want !== 'fr' && Logic.EUROPE.includes(want) ? 'Cardmarket ne distingue pas les langues européennes : même prix qu’en français. Indicatif : varie selon l’état.'
             : 'Indicatif : varie selon l’état et la langue.') }));
       };
@@ -505,13 +512,13 @@
         hint,
         el('h2', { textContent: shown.name }),
         el('p', { textContent: (set ? set.name : card.set.name) + ' · ' + card.localId + '/' + ((card.set.cardCount || {}).official || '?') }),
-        el('p', { className: 'pill ' + (have.length ? 'up' : ''), textContent: have.length ? 'Dans ma collection : ' + have.map(c => c.qty + ' × ' + FINISH[c.finish].toLowerCase()).join(', ') : 'Pas encore dans ma collection' }),
+        el('p', { className: 'pill ' + (have.length ? 'up' : ''), textContent: have.length ? 'Dans ma collection : ' + have.map(c => c.qty + ' × ' + fin(c.finish, c.id).toLowerCase()).join(', ') : 'Pas encore dans ma collection' }),
         prices,
         markets,
         el('label', {}, 'Version ', select),
         el('label', {}, 'Langue ', langSel),
         details(shown),
-        ...have.map(c => el('button', { type: 'button', className: 'danger', textContent: 'Supprimer de ma collection (' + FINISH[c.finish].toLowerCase() + ', ' + c.qty + ' ex.)',
+        ...have.map(c => el('button', { type: 'button', className: 'danger', textContent: 'Supprimer de ma collection (' + fin(c.finish, c.id).toLowerCase() + ', ' + c.qty + ' ex.)',
           onclick: () => { if (removeCard(c)) $('#sheet').close(); } })),
       ].filter(Boolean));
       showActions(shown, set, select, langSel);
@@ -523,6 +530,7 @@
     }
   }
 
+  const TCGP = { pokemon: 'pokemon', mtg: 'magic', lorcana: 'lorcana', onepiece: 'one-piece-card-game', riftbound: 'riftbound-league-of-legends-trading-card-game' };
   // Places de marché côte à côte : prix connus (Cardmarket, TCGplayer) et recherches sur les autres.
   function marketsView(box, card, finish) {
     const m = Logic.compareMarkets(card, finish, usd);
@@ -536,8 +544,8 @@
       row('cardmarket', 'Cardmarket', 'Euros · tendance', m.cardmarket),
       row('tcgplayer', 'TCGplayer', usd ? 'Dollars convertis · cours du marché' : 'Taux de change indisponible', m.tcgplayer),
       el('div', { className: 'mk-links' },
-        link('Cardmarket', 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + q),
-        link('TCGplayer', 'https://www.tcgplayer.com/search/pokemon/product?q=' + q),
+        link('Cardmarket', (card.links && card.links.cardmarket) || (card.links ? card.links.search : 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=') + q),
+        link('TCGplayer', (card.links && card.links.tcgplayer) || 'https://www.tcgplayer.com/search/' + TCGP[card.game || 'pokemon'] + '/product?q=' + q),
         link('eBay · ventes terminées', 'https://www.ebay.fr/sch/i.html?_nkw=' + num + '&LH_Sold=1&LH_Complete=1')));
   }
 
@@ -632,7 +640,7 @@
       picture(c, c.name),
       el('button', { type: 'button', className: 'info', onclick: () => { if (!selecting) openCard(c.id); } },
         el('strong', {}, c.fav ? el('span', { className: 'fav-star', ariaLabel: 'Favori', textContent: '★ ' }) : null, c.name),
-        el('span', { textContent: (flat ? c.setName + ' · ' : '') + 'n° ' + c.localId + ' · ' + FINISH[c.finish] + langTag(c) }),
+        el('span', { textContent: (flat ? c.setName + ' · ' : '') + 'n° ' + c.localId + ' · ' + fin(c.finish, c.id) + langTag(c) }),
         el('span', { className: 'price' }, el('b', { textContent: euro(c.price) }), chg(d))),
       el('div', { className: 'qty' },
         el('button', { type: 'button', textContent: '−', ariaLabel: 'Retirer un exemplaire', onclick: () => change(c, -1) }),
@@ -794,7 +802,7 @@
         picture(w, w.name),
         el('button', { type: 'button', className: 'info', onclick: () => openCard(w.id) },
           el('strong', { textContent: w.name }),
-          el('span', { textContent: w.setName + ' · n° ' + w.localId + ' · ' + FINISH[w.finish] }),
+          el('span', { textContent: w.setName + ' · n° ' + w.localId + ' · ' + fin(w.finish, w.id) }),
           el('span', { className: 'price' }, el('b', { textContent: euro(w.price) }), hit ? el('i', { className: 'chg up', textContent: 'Sous budget' }) : chg(d))),
         el('div', { className: 'qty' },
           el('button', { type: 'button', className: 'budget', textContent: w.target ? '≤ ' + euro(w.target) : 'Budget', ariaLabel: w.target ? 'Budget maximum ' + euro(w.target) + ', modifier' : 'Fixer un budget maximum', onclick: () => askBudget(w) }),
@@ -842,7 +850,7 @@
 
   // Supprime toutes les copies d'une version ; « Annuler » la remet à sa place.
   function removeCard(c) {
-    if (!confirm('Supprimer « ' + c.name + ' » (' + FINISH[c.finish].toLowerCase() + ', ' + c.qty + ' ex.) de la collection ?')) return false;
+    if (!confirm('Supprimer « ' + c.name + ' » (' + fin(c.finish, c.id).toLowerCase() + ', ' + c.qty + ' ex.) de la collection ?')) return false;
     const at = collection.indexOf(c);
     if (at < 0) return false;
     collection.splice(at, 1);
@@ -934,7 +942,7 @@
     const rows = [['Édition', 'Numéro', 'Nom', 'Version', 'Langue', 'Quantité', 'Prix unitaire (EUR)', 'Valeur (EUR)', 'Variation 7 j (%)', 'Rareté', 'Ajoutée le']].concat(
       collection.map(c => {
         const d = Logic.deltaOf(c, Date.now(), 7);
-        return [c.setName, c.localId, c.name, FINISH[c.finish], Logic.langName(Logic.langOf(c)), c.qty, c.price === null ? '' : num(c.price), c.price === null ? '' : num(c.price * c.qty),
+        return [c.setName, c.localId, c.name, fin(c.finish, c.id), Logic.langName(Logic.langOf(c)), c.qty, c.price === null ? '' : num(c.price), c.price === null ? '' : num(c.price * c.qty),
           d ? num(d.percent) : '', c.rarity || '', c.addedAt ? new Date(c.addedAt).toLocaleDateString('fr-FR') : ''];
       }));
     download('collection.csv', '﻿' + rows.map(r => r.map(Logic.csvCell).join(';')).join('\n'), 'text/csv');
@@ -944,7 +952,7 @@
     // Les sauvegardes de la première version ne contenaient que la liste des cartes.
     const data = Array.isArray(file_) ? file_ : file_ && file_.collection;
     const ok = Array.isArray(data) && data.every(c => c && typeof c.id === 'string' && typeof c.name === 'string' && typeof c.setId === 'string' &&
-      typeof c.setName === 'string' && typeof c.localId === 'string' && FINISH[c.finish] && Number.isInteger(c.qty) && c.qty > 0 &&
+      typeof c.setName === 'string' && typeof c.localId === 'string' && fin(c.finish, c.id) && Number.isInteger(c.qty) && c.qty > 0 &&
       (c.price === null || typeof c.price === 'number'));
     if (!ok || data.some(c => c.setDate && typeof c.setDate !== 'string')) throw new Error();
     if (collection.length && !confirm('Remplacer la collection actuelle par cette sauvegarde ?')) return false;
@@ -1075,11 +1083,18 @@
     if (!name && !number) return status('Saisissez un nom ou un numéro.');
     status('Recherche…'); $('#results').replaceChildren();
     try {
-      const list = await Api.search(name, number);
+      const list = await Api.search(name, number, Games.current());
       status(list.length ? list.length + ' résultat(s). Touchez la bonne carte.' : 'Aucune carte trouvée.');
       await renderResults(list);
     } catch (err) { status(err.message); }
   };
+  { // Choix du jeu pour la recherche (partagé avec la galerie TCG).
+    const sel = $('#q-game');
+    sel.replaceChildren(...Games.GAMES.map(g => el('option', { value: g.id, textContent: g.name })));
+    const sync = () => { sel.value = Games.current(); $('#q-name').placeholder = Games.current() === 'pokemon' ? 'Nom (ex. Pikachu)' : 'Nom de la carte'; };
+    sel.onchange = () => Games.setCurrent(sel.value);
+    Games.onChange(sync); sync();
+  }
   $('#close').onclick = () => $('#sheet').close();
   $('#visual-install').onclick = visualInstall;
   $('#visual-update').onclick = visualInstall;

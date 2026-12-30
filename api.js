@@ -44,6 +44,7 @@
   // Catalogues propres à une langue (japonais, coréen, chinois) : identifiants préfixés « ja: ».
   const tagCard = (c, code) => c && { ...c, id: code + ':' + c.id, lang: code, set: c.set && { ...c.set, id: code + ':' + c.set.id } };
   async function card(id, opts) {
+    if (Games.gameOf(id) !== 'pokemon') return Games.card(id, opts);
     const own = Logic.splitId(id);
     if (own) return tagCard(await get('/cards/' + encodeURIComponent(own.raw), { ...opts, lang: own.lang }), own.code);
     const path = '/cards/' + encodeURIComponent(id);
@@ -56,13 +57,14 @@
 
   // Une carte dans une autre langue européenne : nom, visuel et rareté de cette langue (les prix sont les mêmes).
   async function face(id, lang) {
-    if (!lang || lang === 'fr' || Logic.splitId(id)) return null;
+    if (!lang || lang === 'fr' || Logic.splitId(id) || Games.gameOf(id) !== 'pokemon') return null;
     const c = await get('/cards/' + encodeURIComponent(id), { lang }).catch(() => null);
     return c && { name: c.name, image: c.image || null, rarity: c.rarity, description: c.description, lang };
   }
 
   // Set : en français complété par l'anglais, ou dans une autre langue seule.
   async function set(id, lang) {
+    if (Games.gameOf(id) !== 'pokemon') return Games.set(id);
     const own = Logic.splitId(id);
     if (own) {
       const s = await get('/sets/' + encodeURIComponent(own.raw), { lang: own.lang });
@@ -96,7 +98,8 @@
     return found.flat();
   }
 
-  async function search(name, number) {
+  async function search(name, number, game) {
+    if (game && game !== 'pokemon') return Games.search(game, name, number);
     const parsed = Logic.parseNumbers(number)[0];
     if (parsed) {
       const list = await findByNumber(parsed);
@@ -119,7 +122,8 @@
   // Séries et leurs sets, du plus récent au plus ancien, sans le jeu mobile "Pocket".
   // Sans langue : français complété par l'anglais. Sinon : les sets de cette langue seulement.
   const seriesCache = {};
-  async function series(lang) {
+  async function series(lang, game) {
+    if (game && game !== 'pokemon') return Games.series(game);
     lang = lang || 'fr';
     if (seriesCache[lang]) return seriesCache[lang];
     const own = Logic.ownCatalog(lang);

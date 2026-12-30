@@ -102,6 +102,7 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
     <p id="status" role="status">« Prendre une photo » ouvre l’appareil de votre téléphone, qui fait la mise au point.</p>
     <p id="quality" class="note" hidden></p>
     <form id="search">
+      <select id="q-game" aria-label="Jeu de cartes"></select>
       <input id="q-name" placeholder="Nom (ex. Pikachu)" autocomplete="off">
       <input id="q-number" placeholder="N° (ex. 025/165)" autocomplete="off">
       <button type="submit">Chercher</button>
@@ -113,6 +114,7 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
     <div id="tcg-list">
       <h2 class="title"><span>Tous les sets,</span> toutes les cartes.</h2>
       <p class="note" id="tcg-note">En français quand c’est possible. « EN » signale une version anglaise.</p>
+      <div id="tcg-game" class="segmented chips" role="group" aria-label="Jeu de cartes"></div>
       <div id="tcg-lang" class="segmented chips" role="group" aria-label="Langue des cartes"></div>
       <input id="tcg-filter" type="search" placeholder="Chercher un set ou une série" aria-label="Chercher un set ou une série">
       <div id="tcg-series"></div>
@@ -228,7 +230,7 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
     </div>
     <div class="group">
       <h3>À propos</h3>
-      <p>Projet personnel non officiel, sans lien avec Nintendo ni The Pokémon Company. Prix indicatifs : Cardmarket via TCGdex. Visuels : TCGdex et Pokémon TCG API.</p>
+      <p>Projet personnel non officiel, sans lien avec Nintendo, The Pokémon Company, Wizards of the Coast, Disney, Bandai ni Riot Games. Prix indicatifs. Pokémon : Cardmarket via TCGdex, visuels TCGdex et Pokémon TCG API. Magic : Scryfall. Lorcana : Lorcast. One Piece : optcgapi. Riftbound : Riftcodex.</p>
     </div>
   </section>
 </main>
@@ -272,7 +274,8 @@ var end=function(){s.classList.add('out');setTimeout(function(){s.remove()},500)
 <script src="limitless.js"></script>
 <script src="images.js"></script>
 <script src="sync.js"></script>
-<script src="api.js"></script>
+<script src="games.js"></script>
+  <script src="api.js"></script>
 <script src="descriptor.js"></script>
 <script src="vstore.js"></script>
 <script src="visual.js"></script>

@@ -4,6 +4,10 @@
   const TCGDEX = 'https://assets.tcgdex.net/';
   const OTHER = 'https://images.pokemontcg.io/';
   const LIMITLESS = 'https://limitlesstcg.nyc3.cdn.digitaloceanspaces.com/tpci/';
+  // Visuels des autres jeux (Magic, Lorcana, One Piece, Riftbound).
+  const GAME_HOSTS = ['https://cards.scryfall.io/', 'https://cards.lorcast.io/', 'https://optcgapi.com/media/', 'https://cmsassets.rgpub.io/'];
+  const gameUrl = u => typeof u === 'string' && GAME_HOSTS.some(h => u.startsWith(h)) ? u : null;
+  const lowOf = u => u.replace('/normal/', '/small/');
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const safeUrl = u => typeof u === 'string' && (u.startsWith(TCGDEX) || u.startsWith(OTHER) || u.startsWith(LIMITLESS)) ? u : null;
   // Langue d'une adresse TCGdex (zh-tw → zh).
@@ -45,6 +49,8 @@
 
   // Les visuels d'une carte ({id, image}), du meilleur au dernier recours.
   function sources(card, table = root.SECOURS, table2 = root.LIMITLESS) {
+    const g = gameUrl(card && card.image);
+    if (g) return [{ low: lowOf(g), high: g, lang: 'en' }];
     const u = safeUrl(card && card.image);
     const list = u && u.startsWith(TCGDEX) ? variants(u).map(v => ({ low: v + '/low.webp', high: v + '/high.webp', lang: lang(v) })) : [];
     const last = backup(card && card.id, table);
