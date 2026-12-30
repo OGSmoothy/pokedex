@@ -222,7 +222,7 @@
     },
     async card(id, o) {
       const d = await get(RIFT + 'cards/riftbound/' + encodeURIComponent(id), o);
-      const list = Array.isArray(d) ? d : d && d.items ? d.items : d ? [d] : [];
+      const list = (Array.isArray(d) ? d : d && d.items ? d.items : d ? [d] : []).filter(x => x && x.riftbound_id);
       const c = list.find(x => String(x.riftbound_id).toLowerCase() === String(id).toLowerCase()) || list[0];
       if (!c) return null;
       const full = rift.full(c), pr = await loadRiftPrices(), e = pr && pr.p && pr.p[c.tcgplayer_id];

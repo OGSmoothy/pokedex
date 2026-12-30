@@ -102,7 +102,7 @@
           const b = UI.el('button', { type: 'button', className: 'set-tile' + (n ? ' mine' : ''), onclick: () => openSet(s.id) },
             UI.el('span', { className: 'logo' }, logo(s)),
             UI.el('strong', { textContent: s.name }),
-            UI.el('span', { textContent: n + ' / ' + total + ' cartes' + (s.lang && s.lang !== 'fr' && s.lang !== lang ? ' · ' + s.lang.toUpperCase() : '') }),
+            UI.el('span', { textContent: (total ? n + ' / ' + total + ' cartes' : n + ' carte(s) possédée(s)') + (s.lang && s.lang !== 'fr' && s.lang !== lang ? ' · ' + s.lang.toUpperCase() : '') }),
             progress(n, total));
           b.dataset.set = s.id;
           return b;
