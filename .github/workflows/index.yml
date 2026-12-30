@@ -42,6 +42,8 @@ jobs:
         continue-on-error: true
         run: |
           node tools/bench.mjs --index out --out out/rapport.json --n 400 2>&1 | tee out/bench.log
+      - name: Bases des autres jeux (recopiées telles quelles)
+        run: for g in lor op rift mtg; do [ -d prev/$g ] && cp -r prev/$g out/$g; done; true
       - name: Publication
         run: |
           rm -rf out/.git
