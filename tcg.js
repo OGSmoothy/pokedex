@@ -15,8 +15,8 @@
     it: 'Sets disponibles en italien. Prix Cardmarket identiques à ceux de la version française.',
     pt: 'Sets disponibles en portugais. Prix Cardmarket identiques à ceux de la version française.',
     ja: 'Catalogue japonais : extensions et cartes à part, avec leurs propres prix Cardmarket.',
-    ko: 'Catalogue coréen : extensions et cartes à part. Pas de prix dans la base.',
-    zh: 'Catalogue chinois (traditionnel) : extensions et cartes à part. Pas de prix dans la base.'
+    ko: 'Catalogue coréen : extensions à part, souvent incomplètes dans la base. Pas de prix.',
+    zh: 'Catalogue chinois (traditionnel) : extensions à part, certaines cartes sans visuel. Pas de prix.'
   };
 
   const owned = () => new Set(UI.collection().map(c => c.id));
