@@ -290,13 +290,14 @@
 
   // ---------- Scan visuel ----------
   const mo = n => (n / 1e6).toFixed(0) + ' Mo';
+  const gname = () => Games.nameOf(Games.current());
   async function visualState() {
-    const i = await Visual.info(), box = $('#visual-box'), state = $('#visual-state');
+    const i = await Visual.info(Games.current()), box = $('#visual-box'), state = $('#visual-state');
     box.hidden = i.ready;
     $('#visual-text').textContent = 'Le scan visuel compare la photo à toutes les cartes : bien plus fiable que la lecture du numéro.';
     $('#visual-install').hidden = false;
-    state.textContent = i.ready ? i.n + ' cartes' + (isNaN(new Date(i.built)) ? '' : ' · base du ' + new Date(i.built).toLocaleDateString('fr-FR')) + ' · Toucher pour vérifier les mises à jour.'
-      : 'Pas encore téléchargée. Toucher pour l’installer (environ 13 Mo, une seule fois).';
+    state.textContent = i.ready ? gname() + ' : ' + i.n + ' cartes' + (isNaN(new Date(i.built)) ? '' : ' · base du ' + new Date(i.built).toLocaleDateString('fr-FR')) + ' · Toucher pour vérifier les mises à jour.'
+      : 'Base ' + gname() + ' pas encore téléchargée. Toucher pour l’installer (une seule fois).';
     return i;
   }
   let installing = false;
@@ -307,9 +308,9 @@
     bar.hidden = false; bar.value = 0; $('#visual-install').hidden = true;
     $('#visual-text').textContent = 'Téléchargement de la base visuelle…';
     try {
-      const had = await Visual.info(), last = await Visual.latest();
+      const game = Games.current(), had = await Visual.info(game), last = await Visual.latest(game);
       if (had.ready && last && last.built === had.built) { state.textContent = 'Base à jour (' + had.n + ' cartes).'; return; }
-      await Visual.install((p, got) => { bar.value = p; state.textContent = 'Téléchargement… ' + mo(got); $('#visual-text').textContent = 'Téléchargement de la base visuelle… ' + mo(got); });
+      await Visual.install((p, got) => { bar.value = p; state.textContent = 'Téléchargement… ' + mo(got); $('#visual-text').textContent = 'Téléchargement de la base visuelle… ' + mo(got); }, game);
     } catch (e) {
       state.textContent = e.message || 'Téléchargement impossible.';
       $('#visual-text').textContent = e.message || 'Téléchargement impossible.';
@@ -321,15 +322,16 @@
   const SURE = { score: 0.9, margin: 0.05 };
   async function analyse(canvas) {
     if (busy) return;
-    if (Games.current() !== 'pokemon') { status('Le scan visuel ne gère que les cartes Pokémon pour l’instant : choisissez Pokémon, ou cherchez par nom.'); return; }
+    const game = Games.current();
+    if (game !== 'pokemon' && !(await Visual.info(game)).ready) { status('Pour scanner des cartes ' + gname() + ', installez d’abord la base visuelle (bouton ci-dessus), ou cherchez par nom.'); await visualState(); return; }
     busy = true; $('#camera').classList.add('busy'); $('#shoot').disabled = true; $('#results').replaceChildren();
     cardQuality(canvas);
     try {
       // 1. Comparaison visuelle avec toute la base (si installée).
       let seen = null;
-      if ((await Visual.info()).ready) {
+      if ((await Visual.info(game)).ready) {
         status('Comparaison avec toutes les cartes…');
-        try { seen = await Visual.match(canvas); } catch (e) { console.warn(e); }
+        try { seen = await Visual.match(canvas, game); } catch (e) { console.warn(e); }
         if (seen && seen.length) {
           const first = Logic.rankVisual(seen, null).rows;
           status('Meilleure correspondance : ' + first[0].name + ' n° ' + first[0].localId + '. Je lis aussi le numéro pour confirmer…');
@@ -338,7 +340,8 @@
       }
       // 2. Lecture du nom et du numéro : confirme, ou sert seule si la base visuelle manque.
       let ocr = { name: '', numbers: [] };
-      try { ocr = await Scanner.read(canvas, seen ? () => {} : status); } catch (e) { if (!seen) throw e; }
+      // Les numéros lus par l'OCR suivent le format Pokémon : pour les autres jeux, l'image seule décide.
+      try { if (game === 'pokemon') ocr = await Scanner.read(canvas, seen ? () => {} : status); } catch (e) { if (!seen) throw e; }
       if (seen && seen.length) {
         const { rows, margin } = Logic.rankVisual(seen, ocr);
         const top = rows[0];
@@ -1127,6 +1130,7 @@
     Games.onChange(sync); sync();
   }
   $('#close').onclick = () => $('#sheet').close();
+  Games.onChange(() => visualState());
   $('#visual-install').onclick = visualInstall;
   $('#visual-update').onclick = visualInstall;
   visualState();
