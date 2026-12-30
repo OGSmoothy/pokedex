@@ -1,0 +1,53 @@
+name: Base visuelle Magic
+
+# Une base d'empreintes par jeu (Lorcana, One Piece, Riftbound, Magic), publiée dans un sous-dossier de « index-data ».
+# La base Pokémon (racine de index-data) est gérée par index.yml : ce travail la recopie telle quelle.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 4 3 * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/index-mtg.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: index
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Base actuelle (pour ne recalculer que les nouveautés)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: index-data
+          path: prev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Outils
+        run: cd tools && npm install --no-audit --no-fund
+      - name: Empreintes et précision
+        run: |
+          JEUX="mtg"
+          JEUX="mtg"
+          rm -rf prev/.git; mkdir -p out; cp -r prev/. out/ 2>/dev/null || true
+          for g in $JEUX; do
+            mkdir -p out/$g
+            node tools/build-game.mjs --game $g --out out/$g --prev prev/$g 2>&1 | tee out/$g/build.log | tail -5
+            node tools/bench.mjs --index out/$g --out out/$g/rapport.json --n 300 2>&1 | tee out/$g/bench.log | tail -8 || true
+          done
+      - name: Publication
+        run: |
+          rm -rf out/.git; cd out
+          git init -q -b index-data
+          git config user.name "index-bot"; git config user.email "index-bot@users.noreply.github.com"
+          git add -A; git commit -q -m "Bases visuelles des jeux $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" index-data
