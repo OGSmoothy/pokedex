@@ -218,7 +218,8 @@
     },
     async card(id, o) {
       const d = await get(RIFT + 'cards/riftbound/' + encodeURIComponent(id), o);
-      const c = d && (d.items ? d.items.find(x => String(x.riftbound_id).toLowerCase() === String(id).toLowerCase()) || d.items[0] : d);
+      const list = Array.isArray(d) ? d : d && d.items ? d.items : d ? [d] : [];
+      const c = list.find(x => String(x.riftbound_id).toLowerCase() === String(id).toLowerCase()) || list[0];
       return c && rift.full(c);
     },
     async search(name, number) {
