@@ -1,0 +1,76 @@
+{
+ "built": "2026-12-30T15:45:58.467Z",
+ "cartes": 97485,
+ "tirage": 300,
+ "mode": "full",
+ "niveaux": {
+  "facile": {
+   "exact_top1": 0.86,
+   "exact_top5": 0.99,
+   "exact_top10": 1,
+   "meme_nom_top1": 1,
+   "meme_nom_top5": 1,
+   "exemples_rates": [
+    "mtg:04423fcd-fdfe-477a-9d92-eda91dc16f85 Squirrel Stack → mtg:174ad144-9846-4097-bb51-c473c55b2f74 0.989 | mtg:718b16dc-8c0c-4747-9512-e679f69a9c38 0.985 | mtg:04423fcd-fdfe-477a-9d92-eda91dc16f85 0.983",
+    "mtg:f5c98413-740d-47fd-bed6-2d3d05a72b31 Boomerang → mtg:a1be2414-b493-4e5c-93da-88b1bbaa04b8 0.974 | mtg:f5c98413-740d-47fd-bed6-2d3d05a72b31 0.974 | mtg:ef3c7465-6534-4fa9-a772-8859b7210fdf 0.960",
+    "mtg:4a2d381e-4082-4e7d-a109-a7c700ceddfd Command Tower → mtg:86424491-a372-40c4-bfb5-faa2b2d41d4c 0.958 | mtg:4a2d381e-4082-4e7d-a109-a7c700ceddfd 0.958 | mtg:64e72ac3-2b4f-43d8-9708-afe1b67c5d00 0.955",
+    "mtg:e90d01c9-e76e-42ff-b0fa-8b6786242aae Heliod, God of the Sun → mtg:da8b764a-4de9-4c29-8f75-2babf904c1de 0.973 | mtg:e90d01c9-e76e-42ff-b0fa-8b6786242aae 0.973 | mtg:b83e9693-4996-498c-95f7-884d40341298 0.942",
+    "mtg:acf3b01f-6c67-4396-82ff-f3f416aea7c7 Minion of the Mighty → mtg:ffd0a827-778b-48c3-bb85-4b4acef351d6 0.933 | mtg:acf3b01f-6c67-4396-82ff-f3f416aea7c7 0.932 | mtg:11dafdcc-bead-4c79-acfc-55cf2247a731 0.931",
+    "mtg:76ffbae4-7aad-493c-86a0-c6e6425da8fd Deftblade Elite → mtg:5720acf9-48da-41d1-97a8-c022c8a69755 0.962 | mtg:76ffbae4-7aad-493c-86a0-c6e6425da8fd 0.961 | mtg:b50159f3-47d2-4f10-ad52-3adc751f7be5 0.831",
+    "mtg:c77deaac-7e13-45b4-921d-8116bddf3bb6 Stroke of Genius → mtg:beeb5419-828e-4a84-b4f3-87bc6f4cc594 0.970 | mtg:c77deaac-7e13-45b4-921d-8116bddf3bb6 0.970 | mtg:2a5b8542-f8b9-4b98-89ee-ce577b862bce 0.963",
+    "mtg:128c516b-7eb1-4f81-8b54-428bd0649d92 Graveshifter → mtg:0dfce124-6179-486d-bb81-e15f3e473411 0.939 | mtg:128c516b-7eb1-4f81-8b54-428bd0649d92 0.939 | mtg:b7bb405a-3643-4b3a-95d2-ea7ac9c6a2ff 0.937",
+    "mtg:f4ac8aca-0736-4f7a-a470-575c9094f920 Patron of the Valiant → mtg:12f43272-6681-41dd-8bfd-d18cc68171c1 0.940 | mtg:f4ac8aca-0736-4f7a-a470-575c9094f920 0.937 | mtg:b251797c-8ba7-4011-ad6d-a67f2aabb7d3 0.931",
+    "mtg:b9c8bcb2-8247-4d91-baf6-b08de1eb9cde Spark Elemental → mtg:09e7dfad-aca9-498d-bd1c-5503b411ca5f 0.942 | mtg:b9c8bcb2-8247-4d91-baf6-b08de1eb9cde 0.941 | mtg:90624323-97aa-4ce7-8003-40773a0bc58b 0.870",
+    "mtg:ac07e230-0297-4e1d-bdfe-119010e0ad8e Silent Clearing → mtg:ebe3272f-93ad-4042-b782-3d37eac37266 0.976 | mtg:ac07e230-0297-4e1d-bdfe-119010e0ad8e 0.976 | mtg:7b68c431-ad14-439b-9513-67479af8f2c2 0.865",
+    "mtg:c2bc648d-def5-4442-9cfe-0f93fee631f4 Exotic Orchard → mtg:8d78fb5e-35e9-4759-b783-bf13bae271fa 0.947 | mtg:c2bc648d-def5-4442-9cfe-0f93fee631f4 0.946 | mtg:ad795109-0aaf-452c-80b4-243e8501572d 0.888"
+   ]
+  },
+  "moyen": {
+   "exact_top1": 0.75,
+   "exact_top5": 0.97,
+   "exact_top10": 0.9833,
+   "meme_nom_top1": 0.9833,
+   "meme_nom_top5": 0.9967,
+   "exemples_rates": [
+    "mtg:04423fcd-fdfe-477a-9d92-eda91dc16f85 Squirrel Stack → mtg:174ad144-9846-4097-bb51-c473c55b2f74 0.939 | mtg:de665505-0896-46c6-a6b5-d3b57a9a01e4 0.936 | mtg:4ead87da-b031-41b0-8904-f9069d85ca57 0.936",
+    "mtg:f5c98413-740d-47fd-bed6-2d3d05a72b31 Boomerang → mtg:a1be2414-b493-4e5c-93da-88b1bbaa04b8 0.933 | mtg:f5c98413-740d-47fd-bed6-2d3d05a72b31 0.931 | mtg:ef3c7465-6534-4fa9-a772-8859b7210fdf 0.916",
+    "mtg:1caaa733-6d4c-4e18-a64e-f95851c7063b Meloku the Clouded Mirror → mtg:a19601ac-48a7-40c2-9159-af15af8520ca 0.970 | mtg:1caaa733-6d4c-4e18-a64e-f95851c7063b 0.959 | mtg:60b9db96-a6ab-454b-99a7-910ef77560d7 0.941",
+    "mtg:80b73c66-3b26-4067-bc44-b74fe0f6547e Zealous Persecution → mtg:07d8ae46-14ec-4878-ba8a-a47d4508c6d7 0.937 | mtg:80b73c66-3b26-4067-bc44-b74fe0f6547e 0.933 | mtg:d5725eaf-e77c-4582-a785-1668ae1f4007 0.929",
+    "mtg:6cd91eeb-7abf-4538-91dc-47c736dfc237 Scavenger Grounds → mtg:707d733d-2928-4215-91d2-1340fc9ee903 0.883 | mtg:78748ac8-4726-4156-a97e-023f80fef610 0.881 | mtg:3ebd02f0-d5f6-413b-bd20-7b070b10618a 0.876",
+    "mtg:76ffbae4-7aad-493c-86a0-c6e6425da8fd Deftblade Elite → mtg:bada1968-8bc5-4c75-bd60-91015961907b 0.883 | mtg:5720acf9-48da-41d1-97a8-c022c8a69755 0.876 | mtg:76ffbae4-7aad-493c-86a0-c6e6425da8fd 0.876",
+    "mtg:da35e1ce-cbfa-499d-b4e0-5857b1587506 Sphinx of Magosi → mtg:a2b4f70d-e922-4ecb-9d5a-6253f7a7716c 0.943 | mtg:da35e1ce-cbfa-499d-b4e0-5857b1587506 0.941 | mtg:946afb3c-cc52-4603-b93b-a8f41a4b81cf 0.939",
+    "mtg:9360a01a-a002-4359-9bc4-f3766e9bc4fa Aqueous Form → mtg:c859f7cb-ac12-490e-b769-6f019791f2a5 0.949 | mtg:9360a01a-a002-4359-9bc4-f3766e9bc4fa 0.943 | mtg:ba104245-0483-407f-971b-ad6d8efd9733 0.943",
+    "mtg:c77deaac-7e13-45b4-921d-8116bddf3bb6 Stroke of Genius → mtg:2a5b8542-f8b9-4b98-89ee-ce577b862bce 0.859 | mtg:beeb5419-828e-4a84-b4f3-87bc6f4cc594 0.852 | mtg:c77deaac-7e13-45b4-921d-8116bddf3bb6 0.845",
+    "mtg:128c516b-7eb1-4f81-8b54-428bd0649d92 Graveshifter → mtg:0dfce124-6179-486d-bb81-e15f3e473411 0.933 | mtg:128c516b-7eb1-4f81-8b54-428bd0649d92 0.933 | mtg:1cb2cf27-6b80-4799-84ac-782f70d47656 0.927",
+    "mtg:aae8b50b-4ea2-48e0-bf49-4e4da8b629db Moonglove Extract → mtg:97377416-35e8-4cf3-be1f-edc2ec3f6eb2 0.916 | mtg:aae8b50b-4ea2-48e0-bf49-4e4da8b629db 0.912 | mtg:3ff186d7-0ff8-4c67-b988-2eb208518ba2 0.889",
+    "mtg:4dfcc240-9010-4e0c-afda-7f70c42da7d2 Cinder Wall → mtg:1a7571b8-0b06-4d81-84d6-8e6c593aa4f2 0.941 | mtg:4dfcc240-9010-4e0c-afda-7f70c42da7d2 0.938 | mtg:e9654472-b9b7-48aa-98d3-611807cf6d88 0.935"
+   ]
+  },
+  "difficile": {
+   "exact_top1": 0.6167,
+   "exact_top5": 0.8533,
+   "exact_top10": 0.8733,
+   "meme_nom_top1": 0.85,
+   "meme_nom_top5": 0.8967,
+   "exemples_rates": [
+    "mtg:04423fcd-fdfe-477a-9d92-eda91dc16f85 Squirrel Stack → mtg:174ad144-9846-4097-bb51-c473c55b2f74 0.904 | mtg:04423fcd-fdfe-477a-9d92-eda91dc16f85 0.896 | mtg:de665505-0896-46c6-a6b5-d3b57a9a01e4 0.895",
+    "mtg:a2f498ac-179e-4055-9b83-97bcc5ab1bb9 Zoetic Glyph → mtg:b6c1e9e3-c947-47cc-ac60-dc032d984a67 0.729 | mtg:b969f680-b176-4bfa-a160-714de8e03c25 0.715 | mtg:de42a4e7-317e-480e-9d38-da1c42c47521 0.696",
+    "mtg:aa0412da-ad2a-4895-bceb-c7938c2ae929 Nantuko Monastery → mtg:52ff5051-e24b-4453-aaae-ed4f2bf213ab 0.810 | mtg:d4813f6b-51f9-4d37-ab36-24d9485342b4 0.808 | mtg:f5997e2d-a028-4863-801b-133c2e5ad209 0.805",
+    "mtg:80b73c66-3b26-4067-bc44-b74fe0f6547e Zealous Persecution → mtg:7a5e69fc-9a3e-4830-a0ea-36183274325a 0.826 | mtg:80b73c66-3b26-4067-bc44-b74fe0f6547e 0.822 | mtg:f7226de1-0e05-4baf-8c2f-54297fee43c1 0.821",
+    "mtg:c872459b-9e3e-4843-b61a-668922668d80 Unwavering Initiate → mtg:8a73fe35-68d6-4882-aeab-5c1e7b97b938 0.877 | mtg:c872459b-9e3e-4843-b61a-668922668d80 0.876 | mtg:ba32eee7-10ba-4f0b-8a87-c3ecfa22ae41 0.789",
+    "mtg:4a2d381e-4082-4e7d-a109-a7c700ceddfd Command Tower → mtg:7b2de1d7-0b13-423b-b0ca-31eb38b5b81f 0.923 | mtg:4a2d381e-4082-4e7d-a109-a7c700ceddfd 0.923 | mtg:86424491-a372-40c4-bfb5-faa2b2d41d4c 0.923",
+    "mtg:e90d01c9-e76e-42ff-b0fa-8b6786242aae Heliod, God of the Sun → mtg:b83e9693-4996-498c-95f7-884d40341298 0.907 | mtg:da8b764a-4de9-4c29-8f75-2babf904c1de 0.898 | mtg:e90d01c9-e76e-42ff-b0fa-8b6786242aae 0.898",
+    "mtg:6cd91eeb-7abf-4538-91dc-47c736dfc237 Scavenger Grounds → mtg:f070bcc2-d764-44da-91ab-f2af23aa42e6 0.921 | mtg:78748ac8-4726-4156-a97e-023f80fef610 0.920 | mtg:45147b91-3546-464c-bb53-0f9e28fa600d 0.904",
+    "mtg:27e2a759-971d-455b-845c-2e9b471950bb Screams from Within → mtg:8b0aa3c8-9e11-4917-956b-35b77a100761 0.802 | mtg:428e255d-bdda-4265-91cf-d02962e818e4 0.794 | mtg:2cee747f-4a9e-4752-815a-dc7ebabccd6b 0.790",
+    "mtg:76ffbae4-7aad-493c-86a0-c6e6425da8fd Deftblade Elite → mtg:e79d52e0-dfa6-4ac0-909e-81d1a16b84b4 0.884 | mtg:aa35419c-d46b-493f-844c-e9c2ad3ce07c 0.883 | mtg:eba97681-1d1f-4ab6-a21b-fbbbe63a1c74 0.883",
+    "mtg:da35e1ce-cbfa-499d-b4e0-5857b1587506 Sphinx of Magosi → mtg:a2b4f70d-e922-4ecb-9d5a-6253f7a7716c 0.875 | mtg:946afb3c-cc52-4603-b93b-a8f41a4b81cf 0.872 | mtg:1b92959c-0995-4bcc-b937-fc272c4540e9 0.871",
+    "mtg:9360a01a-a002-4359-9bc4-f3766e9bc4fa Aqueous Form → mtg:ba104245-0483-407f-971b-ad6d8efd9733 0.913 | mtg:9360a01a-a002-4359-9bc4-f3766e9bc4fa 0.913 | mtg:c859f7cb-ac12-490e-b769-6f019791f2a5 0.898"
+   ]
+  }
+ },
+ "jumelles": {
+  "echantillon": 150,
+  "quasi_identiques": 61,
+  "tres_proches": 21
+ }
+}

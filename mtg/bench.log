@@ -1,0 +1,4 @@
+facile {"exact_top1":0.86,"exact_top5":0.99,"exact_top10":1,"meme_nom_top1":1,"meme_nom_top5":1}
+moyen {"exact_top1":0.75,"exact_top5":0.97,"exact_top10":0.9833,"meme_nom_top1":0.9833,"meme_nom_top5":0.9967}
+difficile {"exact_top1":0.6167,"exact_top5":0.8533,"exact_top10":0.8733,"meme_nom_top1":0.85,"meme_nom_top5":0.8967}
+jumelles {"echantillon":150,"quasi_identiques":61,"tres_proches":21}

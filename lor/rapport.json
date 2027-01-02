@@ -1,0 +1,71 @@
+{
+ "built": "2027-01-02T10:50:27.055Z",
+ "cartes": 3515,
+ "tirage": 300,
+ "mode": "full",
+ "niveaux": {
+  "facile": {
+   "exact_top1": 0.9733,
+   "exact_top5": 1,
+   "exact_top10": 1,
+   "meme_nom_top1": 1,
+   "meme_nom_top5": 1,
+   "exemples_rates": [
+    "lor:crd_a5a7e2a876b24835aca7fd5cd5408e0d Flounder - Voice of Reason → lor:crd_62d32921f32d4504b83949a0c78002e7 0.988 | lor:crd_a5a7e2a876b24835aca7fd5cd5408e0d 0.988 | lor:crd_b792d79485f44ddd8d1fb20b25cb19a3 0.916",
+    "lor:crd_541fd75946914a688a54b5fc5f1d966d Sudden Chill → lor:crd_cf7aaffeb44d43fdb372b21fec59ff3b 0.935 | lor:crd_541fd75946914a688a54b5fc5f1d966d 0.932 | lor:crd_1ed8a399822d45b88458a0f029bc4303 0.714",
+    "lor:crd_b7423a2c84b542a58d2605d3a6c28b2b Mufasa - King of the Pride Lands → lor:crd_91e0b5934fad4b74835dd274b02d484d 0.965 | lor:crd_b7423a2c84b542a58d2605d3a6c28b2b 0.964 | lor:crd_824fecbd011140ecaba3b8c8d7c4740a 0.796",
+    "lor:crd_c6998d2082d348b18f01e8a90afde5f1 Heal What Has Been Hurt → lor:crd_d3bdbbdbd842435fa3fa0ac7ec4eb28d 0.895 | lor:crd_c6998d2082d348b18f01e8a90afde5f1 0.890 | lor:crd_46ccfcbf96124424a2467f7f13a2f0c5 0.601",
+    "lor:crd_214cf74b7c2e445282009e4d227b2519 Eeyore - Overstuffed Donkey → lor:crd_3c62b89fbbdc4162b250ee5525e10135 0.935 | lor:crd_214cf74b7c2e445282009e4d227b2519 0.932 | lor:crd_a0dbcc4e038e43ee90773445e70c170c 0.720",
+    "lor:crd_003d1c2326544b7493e1641770d22b0a Rapunzel - Sunshine → lor:crd_ecef763660c74bd49ddb8930fb0ff10b 0.932 | lor:crd_003d1c2326544b7493e1641770d22b0a 0.930 | lor:crd_068db63a90ad43afa91b940fbb546575 0.663",
+    "lor:crd_957cb3e7fff94353971bea94f4d0f154 Wildcat - Mechanic → lor:crd_c7a6168b43fd4c71a441f6f2e236117b 0.986 | lor:crd_957cb3e7fff94353971bea94f4d0f154 0.986 | lor:crd_fb2dc6f12f584032a54f9925f060e059 0.779",
+    "lor:crd_4b656001901d4c34829cfe124d5c166b Ariel - Singing Mermaid → lor:crd_edb9044de69d43319f8a3eabb7111333 0.965 | lor:crd_4b656001901d4c34829cfe124d5c166b 0.964 | lor:crd_c4cc9368ba4d4f488b35ac8f8b0b07a1 0.662"
+   ]
+  },
+  "moyen": {
+   "exact_top1": 0.9633,
+   "exact_top5": 1,
+   "exact_top10": 1,
+   "meme_nom_top1": 0.9967,
+   "meme_nom_top5": 1,
+   "exemples_rates": [
+    "lor:crd_c7a6168b43fd4c71a441f6f2e236117b Wildcat - Mechanic → lor:crd_957cb3e7fff94353971bea94f4d0f154 0.869 | lor:crd_c7a6168b43fd4c71a441f6f2e236117b 0.866 | lor:crd_fb2dc6f12f584032a54f9925f060e059 0.668",
+    "lor:crd_fdde46d849ab42f894ccc15e3cd38f12 Hercules - True Hero → lor:crd_2ae8a63bba494c3e842e54ec56da3021 0.849 | lor:crd_fdde46d849ab42f894ccc15e3cd38f12 0.847 | lor:crd_3d8ce215614244a483a06d6ecf99c2e2 0.684",
+    "lor:crd_24ef95291e2f4379983568b7c01974ff Aladdin - Prince Ali → lor:crd_cae2a3157f7a42d782a2c3cefae01615 0.927 | lor:crd_24ef95291e2f4379983568b7c01974ff 0.927 | lor:crd_f373768f95114e078fb4d77cd3cdead2 0.766",
+    "lor:crd_ecef763660c74bd49ddb8930fb0ff10b Rapunzel - Sunshine → lor:crd_003d1c2326544b7493e1641770d22b0a 0.838 | lor:crd_ecef763660c74bd49ddb8930fb0ff10b 0.838 | lor:crd_06e1e4bd136e4a5b8cd9c93e478f2c4f 0.631",
+    "lor:crd_214cf74b7c2e445282009e4d227b2519 Eeyore - Overstuffed Donkey → lor:crd_3c62b89fbbdc4162b250ee5525e10135 0.882 | lor:crd_214cf74b7c2e445282009e4d227b2519 0.878 | lor:crd_f71295d13f8441589472b5a993df7372 0.738",
+    "lor:crd_51a5b016b78e4a22b0f2b527a65d2147 I Find ’Em, I Flatten ’Em → lor:crd_47f56a5b08b04ccda46e94744710ad9c 0.970 | lor:crd_51a5b016b78e4a22b0f2b527a65d2147 0.969 | lor:crd_c51eb90cb4f54e9dac6596ea653c956d 0.820",
+    "lor:crd_c31abedb3b3b4b0fa489a81a926c5544 Woody - Jungle Guide → lor:crd_6f2320ba4a3d46c682bcde01adf01fc1 0.979 | lor:crd_c31abedb3b3b4b0fa489a81a926c5544 0.979 | lor:crd_4715b6ae170c4deea5b16601457f0ab3 0.511",
+    "lor:crd_957cb3e7fff94353971bea94f4d0f154 Wildcat - Mechanic → lor:crd_c7a6168b43fd4c71a441f6f2e236117b 0.788 | lor:crd_957cb3e7fff94353971bea94f4d0f154 0.785 | lor:crd_cf7781eb1d414b07bdc36ec8ee7acfcf 0.700",
+    "lor:crd_4b656001901d4c34829cfe124d5c166b Ariel - Singing Mermaid → lor:crd_edb9044de69d43319f8a3eabb7111333 0.868 | lor:crd_4b656001901d4c34829cfe124d5c166b 0.865 | lor:crd_aa9fd9e677e946f0ab5f0148b0874568 0.620",
+    "lor:crd_297bfc741b2c4c01b430258d55aef604 Alice - Growing Girl → lor:crd_8619541a52554ab3b8a32dcaf795748e 0.949 | lor:crd_297bfc741b2c4c01b430258d55aef604 0.949 | lor:crd_aa87b77fe87746c591ca72bd326b4a63 0.766",
+    "lor:crd_50ae7c2bc4c94414be98bbe98e01944c Maui's Place of Exile - Hidden Island → lor:crd_f2169b618849493a969102f760825622 0.920 | lor:crd_50ae7c2bc4c94414be98bbe98e01944c 0.918 | lor:crd_107f43772b78405f8a4fb587e8279d14 0.696"
+   ]
+  },
+  "difficile": {
+   "exact_top1": 0.9033,
+   "exact_top5": 0.9967,
+   "exact_top10": 1,
+   "meme_nom_top1": 0.9767,
+   "meme_nom_top5": 0.9967,
+   "exemples_rates": [
+    "lor:crd_a5a7e2a876b24835aca7fd5cd5408e0d Flounder - Voice of Reason → lor:crd_62d32921f32d4504b83949a0c78002e7 0.898 | lor:crd_a5a7e2a876b24835aca7fd5cd5408e0d 0.896 | lor:crd_b792d79485f44ddd8d1fb20b25cb19a3 0.855",
+    "lor:crd_0a746213099d4c5eaf9ea5bf5926a411 Pegasus - Searching High and Low → lor:crd_f3c83bbcb8b9497d84c5a04aa767c0fb 0.764 | lor:crd_0a746213099d4c5eaf9ea5bf5926a411 0.762 | lor:crd_a2d28e5e695747fb95ebe50f891eb0b4 0.751",
+    "lor:crd_fdde46d849ab42f894ccc15e3cd38f12 Hercules - True Hero → lor:crd_2ae8a63bba494c3e842e54ec56da3021 0.709 | lor:crd_fdde46d849ab42f894ccc15e3cd38f12 0.708 | lor:crd_0a76a477c4d142439e5005d76bc01da2 0.632",
+    "lor:crd_4b26cd44ef39414fbcb762fef390a5f3 John Silver - Greedy Treasure Seeker → lor:crd_1dfcefb9ec294a798aabd2a21300d88d 0.750 | lor:crd_4b26cd44ef39414fbcb762fef390a5f3 0.750 | lor:crd_8db5f81d06034612b857a11fc606c5d2 0.749",
+    "lor:crd_4c09dc7e3fdc48aab378abc5e84546a4 Stitch - High Badness Level → lor:crd_7e2cac54dd5d4e0ea2db87cf752df00a 0.828 | lor:crd_4c09dc7e3fdc48aab378abc5e84546a4 0.826 | lor:crd_91d042c887b54b7098c9044a36816008 0.615",
+    "lor:crd_541fd75946914a688a54b5fc5f1d966d Sudden Chill → lor:crd_cf7aaffeb44d43fdb372b21fec59ff3b 0.821 | lor:crd_541fd75946914a688a54b5fc5f1d966d 0.819 | lor:crd_1ed8a399822d45b88458a0f029bc4303 0.637",
+    "lor:crd_eb91a973f3ff4394a919aab77d9c71b9 Develop Your Brain → lor:crd_441f1bb9f8c2478d84c13e70dd62755c 0.896 | lor:crd_eb91a973f3ff4394a919aab77d9c71b9 0.893 | lor:crd_3185489386dc4b9a833fec1e0668d65f 0.778",
+    "lor:crd_cb3483bcb4ae44a387f752e6a54389ca Though I Have to Say Goodbye → lor:crd_1811df26dc33410bbabe5a73314ddb90 0.969 | lor:crd_cb3483bcb4ae44a387f752e6a54389ca 0.956 | lor:crd_bb6b464db7a64c6081cdb443267749e4 0.851",
+    "lor:crd_b1ea1c67fc224e968a4906149590585c Raya - Kumandran Rider → lor:crd_a24dcdebfc7246d4be1faad573e0a23e 0.578 | lor:crd_bdfb73844651458081a8fd9ecd3fa180 0.549 | lor:crd_6e88d3615bd94a6fbf2dab003d75287f 0.490",
+    "lor:crd_e234293cec8f422eb1d613594771e5ee Powerline - Musical Superstar → lor:crd_5f1407a8b5fc45a2954e49b95832de67 0.854 | lor:crd_e234293cec8f422eb1d613594771e5ee 0.846 | lor:crd_bf44f442286c4b5fa783412ae85c3b58 0.691",
+    "lor:crd_2f69538767394390bc91d25fd5948a5b Jafar - Keeper of Secrets → lor:crd_10bcf02ebeea4a3c8aac36e976120e99 0.960 | lor:crd_2f69538767394390bc91d25fd5948a5b 0.959 | lor:crd_fdc463d617dd4b938a2991c4f1e1f542 0.874",
+    "lor:crd_be028c8d6e9144f4ac4f03b17462db1c Cinderella - Knight in Training → lor:crd_4ca99dff350049e6a2a72a72b595d33f 0.786 | lor:crd_be028c8d6e9144f4ac4f03b17462db1c 0.786 | lor:crd_e0a935e3f8394d2b881f48d3c9c46b05 0.572"
+   ]
+  }
+ },
+ "jumelles": {
+  "echantillon": 150,
+  "quasi_identiques": 21,
+  "tres_proches": 4
+ }
+}

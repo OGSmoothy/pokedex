@@ -1,0 +1,76 @@
+{
+ "built": "2027-01-02T10:58:31.437Z",
+ "cartes": 1304,
+ "tirage": 300,
+ "mode": "full",
+ "niveaux": {
+  "facile": {
+   "exact_top1": 0.8667,
+   "exact_top5": 1,
+   "exact_top10": 1,
+   "meme_nom_top1": 0.9567,
+   "meme_nom_top5": 1,
+   "exemples_rates": [
+    "rift:sfd-183-221 Lucian - Purifier → rift:opp-183-221 0.969 | rift:sfd-183-221 0.969 | rift:ven-020-166 0.433",
+    "rift:sfd-009-221 Serrated Dirk → rift:opp-009-221 0.981 | rift:sfd-009-221 0.981 | rift:opp-095-221 0.876",
+    "rift:ven-r04 Body Rune → rift:ogn-126-298 0.947 | rift:opp-126b-298 0.946 | rift:ven-r04 0.946",
+    "rift:opp-013-298 Pouty Poro → rift:ogn-013-298 0.981 | rift:opp-013-298 0.981 | rift:opp-093-219 0.713",
+    "rift:sfd-181-221 Rumble - Mechanized Menace → rift:opp-181-221 0.942 | rift:sfd-181-221 0.942 | rift:unl-185-219 0.444",
+    "rift:opp-058-298 Discipline → rift:ogn-058-298 0.984 | rift:opp-058-298 0.984 | rift:unl-004-219 0.850",
+    "rift:opp-092-298 Riptide Rex → rift:ogn-092-298 0.977 | rift:opp-092-298 0.977 | rift:sfd-069-221 0.858",
+    "rift:unl-016-219 Scorchclaw → rift:opp-016-219 0.984 | rift:unl-016-219 0.984 | rift:sfd-003-221 0.811",
+    "rift:unl-127-219 Mister Root → rift:opp-127-219 0.959 | rift:unl-127-219 0.959 | rift:ven-098-166 0.833",
+    "rift:pr-159a-298 Warwick - Hunter → rift:ogn-159-298 0.965 | rift:pr-159a-298 0.965 | rift:ogn-149-298 0.741",
+    "rift:unl-009-219 Upstage Comedy → rift:opp-009-219 0.957 | rift:unl-009-219 0.957 | rift:ogn-003-298 0.840",
+    "rift:opp-247-298 Kai'Sa - Daughter of the Void (Metal) → rift:ogn-247-298 0.935 | rift:opp-247-298 0.935 | rift:opp-185-221 0.433"
+   ]
+  },
+  "moyen": {
+   "exact_top1": 0.86,
+   "exact_top5": 1,
+   "exact_top10": 1,
+   "meme_nom_top1": 0.9533,
+   "meme_nom_top5": 1,
+   "exemples_rates": [
+    "rift:sfd-183-221 Lucian - Purifier → rift:opp-183-221 0.975 | rift:sfd-183-221 0.975 | rift:ven-020-166 0.422",
+    "rift:sfd-009-221 Serrated Dirk → rift:opp-009-221 0.936 | rift:sfd-009-221 0.936 | rift:sfd-094-221 0.860",
+    "rift:ven-r04 Body Rune → rift:opp-126b-298 0.867 | rift:ven-r04 0.867 | rift:ogn-126-298 0.867",
+    "rift:ogn-007-298 Fury Rune → rift:opp-007b-298 0.905 | rift:ven-r01 0.905 | rift:ogn-007-298 0.903",
+    "rift:opp-013-298 Pouty Poro → rift:ogn-013-298 0.917 | rift:opp-013-298 0.917 | rift:ven-007-166 0.681",
+    "rift:sfd-181-221 Rumble - Mechanized Menace → rift:opp-181-221 0.950 | rift:sfd-181-221 0.950 | rift:unl-185-219 0.386",
+    "rift:opp-058-298 Discipline → rift:ogn-058-298 0.930 | rift:opp-058-298 0.930 | rift:ven-116-166 0.830",
+    "rift:opp-092-298 Riptide Rex → rift:ogn-092-298 0.918 | rift:opp-092-298 0.918 | rift:sfd-069-221 0.846",
+    "rift:unl-016-219 Scorchclaw → rift:opp-016-219 0.949 | rift:unl-016-219 0.949 | rift:sfd-003-221 0.796",
+    "rift:unl-127-219 Mister Root → rift:opp-127-219 0.953 | rift:unl-127-219 0.953 | rift:ven-098-166 0.830",
+    "rift:pr-159a-298 Warwick - Hunter → rift:ogn-159-298 0.960 | rift:pr-159a-298 0.960 | rift:ogn-149-298 0.716",
+    "rift:unl-009-219 Upstage Comedy → rift:opp-009-219 0.937 | rift:unl-009-219 0.937 | rift:ogn-003-298 0.835"
+   ]
+  },
+  "difficile": {
+   "exact_top1": 0.85,
+   "exact_top5": 0.9967,
+   "exact_top10": 0.9967,
+   "meme_nom_top1": 0.94,
+   "meme_nom_top5": 0.9967,
+   "exemples_rates": [
+    "rift:sfd-183-221 Lucian - Purifier → rift:opp-183-221 0.752 | rift:sfd-183-221 0.752 | rift:ogn-250-298 0.524",
+    "rift:sfd-009-221 Serrated Dirk → rift:opp-009-221 0.849 | rift:sfd-009-221 0.849 | rift:sfd-094-221 0.793",
+    "rift:ven-r04 Body Rune → rift:ogn-126-298 0.854 | rift:opp-126b-298 0.854 | rift:ven-r04 0.854",
+    "rift:opp-013-298 Pouty Poro → rift:ogn-013-298 0.801 | rift:opp-013-298 0.801 | rift:ogn-019-298 0.709",
+    "rift:sfd-181-221 Rumble - Mechanized Menace → rift:opp-181-221 0.753 | rift:sfd-181-221 0.753 | rift:ven-196-166 0.360",
+    "rift:opp-058-298 Discipline → rift:ogn-058-298 0.908 | rift:opp-058-298 0.908 | rift:unl-004-219 0.817",
+    "rift:opp-092-298 Riptide Rex → rift:ogn-092-298 0.901 | rift:opp-092-298 0.901 | rift:sfd-069-221 0.808",
+    "rift:unl-016-219 Scorchclaw → rift:opp-016-219 0.921 | rift:unl-016-219 0.921 | rift:ven-006-166 0.726",
+    "rift:unl-127-219 Mister Root → rift:opp-127-219 0.757 | rift:unl-127-219 0.757 | rift:unl-068-219 0.720",
+    "rift:pr-159a-298 Warwick - Hunter → rift:ogn-159-298 0.925 | rift:pr-159a-298 0.925 | rift:ogn-149-298 0.709",
+    "rift:unl-009-219 Upstage Comedy → rift:opp-009-219 0.867 | rift:unl-009-219 0.867 | rift:ven-013-166 0.837",
+    "rift:opp-247-298 Kai'Sa - Daughter of the Void (Metal) → rift:ogn-247-298 0.737 | rift:opp-247-298 0.737 | rift:opp-214b-298 0.347"
+   ]
+  }
+ },
+ "jumelles": {
+  "echantillon": 150,
+  "quasi_identiques": 36,
+  "tres_proches": 2
+ }
+}

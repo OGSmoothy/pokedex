@@ -1,0 +1,76 @@
+{
+ "built": "2027-01-02T10:53:54.590Z",
+ "cartes": 5033,
+ "tirage": 300,
+ "mode": "full",
+ "niveaux": {
+  "facile": {
+   "exact_top1": 0.96,
+   "exact_top5": 0.9967,
+   "exact_top10": 1,
+   "meme_nom_top1": 0.96,
+   "meme_nom_top5": 0.9967,
+   "exemples_rates": [
+    "op:ST10-013_pr2 Eustass\"Captain\"Kid (CS 2023 Top Players Pack) [Finalist] → op:ST10-013_pr1 0.980 | op:ST10-013_pr2 0.980 | op:OP04-072_p1 0.669",
+    "op:OP02-098_pr6 Koby (Offline Regional 2023) [Participant] → op:OP02-098_pr4 0.979 | op:OP02-098_pr6 0.979 | op:OP02-098_pr5 0.975",
+    "op:OP06-109 Denjiro → op:OP06-109_r1 0.959 | op:OP06-109 0.957 | op:OP16-106 0.798",
+    "op:ST02-010_pr1 Basil Hawkins (CS 2023 Top Players Pack) [Finalist] → op:ST02-010_pr2 0.972 | op:ST02-010_pr1 0.972 | op:OP03-024_p1 0.694",
+    "op:OP01-015_pr4 Tony Tony.Chopper (Offline Regional 2024 Vol. 3) [Finalist] → op:OP01-015_pr1 0.973 | op:OP01-015_pr4 0.972 | op:OP01-015_pr2 0.969",
+    "op:ST07-008_pr5 Charlotte Pudding (Offline Regional 2023) [Participant] → op:ST07-008_pr3 0.948 | op:ST07-008_pr5 0.947 | op:ST07-008_pr4 0.940",
+    "op:OP01-004_pr1 Usopp (Demo Deck 2023) → op:OP01-060 0.686 | op:OP17-086 0.642 | op:OP14-060 0.632",
+    "op:OP03-089_pr3 Brannew (Online Regional 2024) [Participant] → op:OP03-089_pr5 0.979 | op:OP03-089_pr3 0.979 | op:OP03-089_pr2 0.978",
+    "op:P-069 Koala (CS 25-26 Winner Card Set 2) → op:P-069_pr1 0.980 | op:P-069 0.980 | op:OP05-007_p3 0.716",
+    "op:OP09-006_r1 Howling Gab (Reprint) → op:OP09-006 0.962 | op:OP09-006_r1 0.960 | op:OP09-004_p1 0.643",
+    "op:OP07-017_r1 Dragon Breath (Reprint) → op:OP07-017 0.952 | op:OP07-017_r1 0.951 | op:OP07-017_p1 0.945",
+    "op:OP04-100_pr1 Capone\"Gang\"Bege (CS 2023 Top Players Pack) → op:OP04-100_pr2 0.956 | op:OP04-100_pr1 0.956 | op:OP04-100_p1 0.711"
+   ]
+  },
+  "moyen": {
+   "exact_top1": 0.9533,
+   "exact_top5": 1,
+   "exact_top10": 1,
+   "meme_nom_top1": 0.9567,
+   "meme_nom_top5": 1,
+   "exemples_rates": [
+    "op:OP07-109_pr1 Monkey.D.Luffy (CS 25-26 Top Player Pack) → op:OP07-109_pr3 0.909 | op:OP07-109_pr1 0.909 | op:PRB02-016 0.660",
+    "op:OP09-077_r2 Gum-Gum Lightning (Reprint) → op:OP09-077 0.929 | op:OP09-077_r1 0.929 | op:OP09-077_r2 0.928",
+    "op:OP06-067_p2 Vinsmoke Yonji (OP06-067) (Jolly Roger Foil) → op:OP06-067_r1 0.969 | op:OP06-067_p2 0.969 | op:OP06-067 0.958",
+    "op:OP02-098_pr6 Koby (Offline Regional 2023) [Participant] → op:OP02-098_pr4 0.963 | op:OP02-098_pr6 0.962 | op:OP02-098_pr5 0.960",
+    "op:OP08-076 It's to Die For → op:OP08-076_r1 0.899 | op:OP08-076_p1 0.897 | op:OP08-076 0.897",
+    "op:OP04-089_p2 Bartolomeo (OP04-089) (Jolly Roger Foil) → op:OP04-089_r1 0.941 | op:OP04-089_p2 0.941 | op:OP04-089 0.897",
+    "op:OP03-089_pr3 Brannew (Online Regional 2024) [Participant] → op:OP03-089_pr2 0.884 | op:OP03-089_pr4 0.884 | op:OP03-089_pr3 0.883",
+    "op:OP09-006_r1 Howling Gab (Reprint) → op:OP09-006 0.890 | op:OP09-006_r1 0.889 | op:OP09-004_p1 0.640",
+    "op:OP12-052 Fullbody → op:OP12-052_r1 0.937 | op:OP12-052 0.935 | op:ST22-004_p1 0.572",
+    "op:P-061_r1 Monkey.D.Luffy (P-061) → op:P-061_pr1 0.963 | op:P-061_r1 0.962 | op:P-061 0.949",
+    "op:OP07-017_r1 Dragon Breath (Reprint) → op:OP07-017 0.892 | op:OP07-017_r1 0.891 | op:OP07-017_p1 0.887",
+    "op:OP08-118_r1 Silvers Rayleigh - OP08-118 (Reprint) → op:OP08-118 0.890 | op:OP08-118_r1 0.886 | op:OP06-009 0.598"
+   ]
+  },
+  "difficile": {
+   "exact_top1": 0.9333,
+   "exact_top5": 0.9967,
+   "exact_top10": 0.9967,
+   "meme_nom_top1": 0.94,
+   "meme_nom_top5": 0.9967,
+   "exemples_rates": [
+    "op:OP07-034 Roronoa Zoro (034) → op:OP07-034_r1 0.782 | op:OP07-034 0.782 | op:OP06-047_pr2 0.667",
+    "op:ST15-002 Edward.Newgate (ST15-002) → op:ST15-002_r1 0.862 | op:ST15-002 0.861 | op:ST35-001 0.632",
+    "op:OP07-109_pr1 Monkey.D.Luffy (CS 25-26 Top Player Pack) → op:OP07-109_pr3 0.924 | op:OP07-109_pr1 0.924 | op:PRB02-016 0.708",
+    "op:OP03-056_p2 Sanji's Pilaf (Jolly Roger Foil) → op:OP03-056_p3 0.905 | op:OP03-056_p2 0.903 | op:OP03-056_r1 0.898",
+    "op:OP02-098_pr6 Koby (Offline Regional 2023) [Participant] → op:OP02-098_pr4 0.892 | op:OP02-098_pr6 0.891 | op:OP02-098_pr5 0.888",
+    "op:OP14-015_r1 Roronoa Zoro → op:OP14-015 0.873 | op:OP14-015_r1 0.859 | op:ST15-001 0.660",
+    "op:OP01-015_pr4 Tony Tony.Chopper (Offline Regional 2024 Vol. 3) [Finalist] → op:OP01-015_pr1 0.795 | op:OP01-015_pr4 0.795 | op:OP01-015_pr2 0.793",
+    "op:OP01-004_pr1 Usopp (Demo Deck 2023) → op:OP01-016_p2 0.666 | op:EB03-008 0.636 | op:OP08-005 0.636",
+    "op:OP06-114 Wyper → op:OP06-114_p2 0.854 | op:OP06-114 0.853 | op:OP06-114_r1 0.848",
+    "op:OP01-077_pr2 Perona (Championship 2024 Top Player Pack) → op:OP01-077_pr3 0.804 | op:OP01-077_pr2 0.802 | op:OP01-077_pr1 0.564",
+    "op:OP04-089_p2 Bartolomeo (OP04-089) (Jolly Roger Foil) → op:OP04-089_r1 0.835 | op:OP04-089_p2 0.834 | op:OP04-089 0.829",
+    "op:OP09-006_r1 Howling Gab (Reprint) → op:OP09-006 0.811 | op:OP09-006_r1 0.810 | op:OP05-007_p3 0.556"
+   ]
+  }
+ },
+ "jumelles": {
+  "echantillon": 150,
+  "quasi_identiques": 22,
+  "tres_proches": 5
+ }
+}

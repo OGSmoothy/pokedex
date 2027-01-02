@@ -1,0 +1,850 @@
+2013bw-1 Phyllali : aucun visuel
+2013bw-10 Baggiguane : aucun visuel
+2013bw-11 Zorua : aucun visuel
+2013bw-12 Évoli : aucun visuel
+2013bw-2 Pyroli : aucun visuel
+2013bw-3 Aquali : aucun visuel
+2013bw-4 Givrali : aucun visuel
+2013bw-5 Pikachu : aucun visuel
+2013bw-6 Voltali : aucun visuel
+2013bw-7 Mentali : aucun visuel
+2013bw-8 Charpenti : aucun visuel
+2013bw-9 Noctali : aucun visuel
+2014xy-1 Aspicot : 404 https://images.pokemontcg.io/mcd14/1.png
+2014xy-10 Sapereau : 404 https://images.pokemontcg.io/mcd14/10.png
+2014xy-11 Passerouge : 404 https://images.pokemontcg.io/mcd14/11.png
+2014xy-12 Couafarel : 404 https://images.pokemontcg.io/mcd14/12.png
+2014xy-2 Marisson : 404 https://images.pokemontcg.io/mcd14/2.png
+2014xy-3 Feunnec : 404 https://images.pokemontcg.io/mcd14/3.png
+2014xy-4 Grenousse : 404 https://images.pokemontcg.io/mcd14/4.png
+2014xy-5 Pikachu : 404 https://images.pokemontcg.io/mcd14/5.png
+2014xy-6 Sepiatop : 404 https://images.pokemontcg.io/mcd14/6.png
+2014xy-7 Monorpale : 404 https://images.pokemontcg.io/mcd14/7.png
+2014xy-8 Snubbull : 404 https://images.pokemontcg.io/mcd14/8.png
+2014xy-9 Sucroquin : 404 https://images.pokemontcg.io/mcd14/9.png
+2015xy-1 Arcko : 404 https://images.pokemontcg.io/mcd15/1.png
+2015xy-10 Marill : 404 https://images.pokemontcg.io/mcd15/10.png
+2015xy-11 Zigzaton : 404 https://images.pokemontcg.io/mcd15/11.png
+2015xy-12 Skitty : 404 https://images.pokemontcg.io/mcd15/12.png
+2015xy-2 Nénupiot : 404 https://images.pokemontcg.io/mcd15/2.png
+2015xy-3 Poussifeu : 404 https://images.pokemontcg.io/mcd15/3.png
+2015xy-4 Stari : 404 https://images.pokemontcg.io/mcd15/4.png
+2015xy-5 Gobou : 404 https://images.pokemontcg.io/mcd15/5.png
+2015xy-6 Pikachu : 404 https://images.pokemontcg.io/mcd15/6.png
+2015xy-7 Dynavolt : 404 https://images.pokemontcg.io/mcd15/7.png
+2015xy-8 Rhinocorne : 404 https://images.pokemontcg.io/mcd15/8.png
+2015xy-9 Méditikka : 404 https://images.pokemontcg.io/mcd15/9.png
+2017sm-1 Brindibou : 404 https://images.pokemontcg.io/mcd17/1.png
+2017sm-10 Bombydou : 404 https://images.pokemontcg.io/mcd17/10.png
+2017sm-11 Picassaut : 404 https://images.pokemontcg.io/mcd17/11.png
+2017sm-12 Manglouton : 404 https://images.pokemontcg.io/mcd17/12.png
+2017sm-2 Larvibule : 404 https://images.pokemontcg.io/mcd17/2.png
+2017sm-3 Flamiaou : 404 https://images.pokemontcg.io/mcd17/3.png
+2017sm-4 Otaquin : 404 https://images.pokemontcg.io/mcd17/4.png
+2017sm-5 Pikachu : 404 https://images.pokemontcg.io/mcd17/5.png
+2017sm-6 Cosmog : 404 https://images.pokemontcg.io/mcd17/6.png
+2017sm-7 Crabagarre : 404 https://images.pokemontcg.io/mcd17/7.png
+2017sm-8 Miaouss d'Alola : 404 https://images.pokemontcg.io/mcd17/8.png
+2017sm-9 Taupiqueur d'Alola : 404 https://images.pokemontcg.io/mcd17/9.png
+2018sm-1 Growlithe : 404 https://images.pokemontcg.io/mcd18/1.png
+2018sm-10 Chansey : 404 https://images.pokemontcg.io/mcd18/10.png
+2018sm-11 Eevee : 404 https://images.pokemontcg.io/mcd18/11.png
+2018sm-12 Porygon : 404 https://images.pokemontcg.io/mcd18/12.png
+2018sm-2 Psyduck : 404 https://images.pokemontcg.io/mcd18/2.png
+2018sm-3 Horsea : 404 https://images.pokemontcg.io/mcd18/3.png
+2018sm-4 Pikachu : 404 https://images.pokemontcg.io/mcd18/4.png
+2018sm-5 Slowpoke : 404 https://images.pokemontcg.io/mcd18/5.png
+2018sm-6 Machop : 404 https://images.pokemontcg.io/mcd18/6.png
+2018sm-7 Cubone : 404 https://images.pokemontcg.io/mcd18/7.png
+2018sm-8 Magnemite : 404 https://images.pokemontcg.io/mcd18/8.png
+2018sm-9 Dratini : 404 https://images.pokemontcg.io/mcd18/9.png
+2018sm-fr-1 Feuillajou : aucun visuel
+2018sm-fr-10 Psykokwak : aucun visuel
+2018sm-fr-11 Ptitard : aucun visuel
+2018sm-fr-12 Cadoizo : aucun visuel
+2018sm-fr-13 Goélise : aucun visuel
+2018sm-fr-14 Wailmer : aucun visuel
+2018sm-fr-15 Flotajou : aucun visuel
+2018sm-fr-16 Froussardine : aucun visuel
+2018sm-fr-17 Pikachu : aucun visuel
+2018sm-fr-18 Racaillou d'Alola : aucun visuel
+2018sm-fr-19 Loupio : aucun visuel
+2018sm-fr-2 Croquine : aucun visuel
+2018sm-fr-20 Togedemaru : aucun visuel
+2018sm-fr-21 Ramoloss : aucun visuel
+2018sm-fr-22 Machoc : aucun visuel
+2018sm-fr-23 Makuhita : aucun visuel
+2018sm-fr-24 Riolu : aucun visuel
+2018sm-fr-25 Rocabot : aucun visuel
+2018sm-fr-26 Tiboudet : aucun visuel
+2018sm-fr-27 Cornèbre : aucun visuel
+2018sm-fr-28 Farfuret : aucun visuel
+2018sm-fr-29 Airmure : aucun visuel
+2018sm-fr-3 Sovkipou : aucun visuel
+2018sm-fr-30 Mélofée : aucun visuel
+2018sm-fr-31 Tarsal : aucun visuel
+2018sm-fr-32 Minidraco : aucun visuel
+2018sm-fr-33 Mucuscule : aucun visuel
+2018sm-fr-34 Bébécaille : aucun visuel
+2018sm-fr-35 Miaouss : aucun visuel
+2018sm-fr-36 Leveinard : aucun visuel
+2018sm-fr-37 Évoli : aucun visuel
+2018sm-fr-38 Passerouge : aucun visuel
+2018sm-fr-39 Passerouge : aucun visuel
+2018sm-fr-4 Salamèche : aucun visuel
+2018sm-fr-40 Nounourson : aucun visuel
+2018sm-fr-5 Caninos : aucun visuel
+2018sm-fr-6 Chartor : aucun visuel
+2018sm-fr-7 Flamajou : aucun visuel
+2018sm-fr-8 Sabelette d'Alola : aucun visuel
+2018sm-fr-9 Goupix d'Alola : aucun visuel
+2019sm-fr-1 Bulbizarre : aucun visuel
+2019sm-fr-10 Magmar : aucun visuel
+2019sm-fr-11 Sulfura : aucun visuel
+2019sm-fr-12 Sabelette d'Alola : aucun visuel
+2019sm-fr-13 Goupix d'Alola : aucun visuel
+2019sm-fr-14 Ramoloss : aucun visuel
+2019sm-fr-15 Hypotrempe : aucun visuel
+2019sm-fr-16 Stari : aucun visuel
+2019sm-fr-17 Magicarpe : aucun visuel
+2019sm-fr-18 Lokhlass : aucun visuel
+2019sm-fr-19 Artikodin : aucun visuel
+2019sm-fr-2 Chenipan : aucun visuel
+2019sm-fr-20 Pikachu : aucun visuel
+2019sm-fr-21 Raichu d'Alola : aucun visuel
+2019sm-fr-22 Racaillou d'Alola : aucun visuel
+2019sm-fr-23 Magnéti : aucun visuel
+2019sm-fr-24 Voltorbe : aucun visuel
+2019sm-fr-25 Élektek : aucun visuel
+2019sm-fr-26 Électhor : aucun visuel
+2019sm-fr-27 Fantominus : aucun visuel
+2019sm-fr-28 Férosinge : aucun visuel
+2019sm-fr-29 Onix : aucun visuel
+2019sm-fr-3 Paras : aucun visuel
+2019sm-fr-30 Osselait : aucun visuel
+2019sm-fr-31 Rhinocorne : aucun visuel
+2019sm-fr-32 Miaouss d'Alola : aucun visuel
+2019sm-fr-33 Taupiqueur d'Alola : aucun visuel
+2019sm-fr-33b Taupiqueur d'Alola : aucun visuel
+2019sm-fr-34 Triopikeur d'Alola : aucun visuel
+2019sm-fr-35 Rondoudou : aucun visuel
+2019sm-fr-36 Minidraco : aucun visuel
+2019sm-fr-37 Excelangue : aucun visuel
+2019sm-fr-38 Leveinard : aucun visuel
+2019sm-fr-39 Kangourex : aucun visuel
+2019sm-fr-4 Chétiflor : aucun visuel
+2019sm-fr-40 Évoli : aucun visuel
+2019sm-fr-5 Noadkoko d'Alola : aucun visuel
+2019sm-fr-6 Saquedeneu : aucun visuel
+2019sm-fr-7 Insécateur : aucun visuel
+2019sm-fr-8 Scarabrute : aucun visuel
+2019sm-fr-9 Salamèche : aucun visuel
+2023sv-1 Poussacha : aucun visuel
+2023sv-10 Dunaconda : aucun visuel
+2023sv-11 Craparoi : aucun visuel
+2023sv-12 Leuphorie : aucun visuel
+2023sv-13 Compagnol : aucun visuel
+2023sv-14 Motorizard : aucun visuel
+2023sv-15 Kirlia : aucun visuel
+2023sv-2 Chochodile : aucun visuel
+2023sv-3 Coiffeton : aucun visuel
+2023sv-4 Piétacé : aucun visuel
+2023sv-5 Balbalèze : aucun visuel
+2023sv-6 Pikachu : aucun visuel
+2023sv-7 Pohm : aucun visuel
+2023sv-8 Fulgulairo : aucun visuel
+2023sv-9 Flotillon : aucun visuel
+2024sv-1 Dracaufeu : aucun visuel
+2024sv-10 Trioxhydre : aucun visuel
+2024sv-11 Rugit-Lune : aucun visuel
+2024sv-12 Dracolosse : aucun visuel
+2024sv-13 Évoli : aucun visuel
+2024sv-14 Rayquaza : aucun visuel
+2024sv-15 Draïeul : aucun visuel
+2024sv-2 Pikachu : aucun visuel
+2024sv-3 Miraidon : aucun visuel
+2024sv-4 Rondoudou : aucun visuel
+2024sv-5 Bibichut : aucun visuel
+2024sv-6 Lanssorien : aucun visuel
+2024sv-7 Maraiste : aucun visuel
+2024sv-8 Koraidon : aucun visuel
+2024sv-9 Noctali : aucun visuel
+30th-B Mew : 404 https://assets.tcgdex.net/en/me/30th/B/low.webp
+30th-G Mew : 404 https://assets.tcgdex.net/en/me/30th/G/low.webp
+30th-R Mew : 404 https://assets.tcgdex.net/en/me/30th/R/low.webp
+B1a-088 Oddish : aucun visuel
+B2a-001 Poussacha : aucun visuel
+B2a-002 Matourgeon : aucun visuel
+B2a-003 Miascarade : aucun visuel
+B2a-004 Tissenboule : aucun visuel
+B2a-005 Filentrappe : aucun visuel
+B2a-006 Lilliterelle : aucun visuel
+B2a-007 Olivini : aucun visuel
+B2a-008 Olivado : aucun visuel
+B2a-009 Arboliva : aucun visuel
+B2a-010 Virovent : aucun visuel
+B2a-011 Virevorreur : aucun visuel
+B2a-012 Pimito : aucun visuel
+B2a-013 Scovilain : aucun visuel
+B2a-014 Léboulérou : aucun visuel
+B2a-015 Chongjian : aucun visuel
+B2a-016 Chochodile : aucun visuel
+B2a-017 Crocogril : aucun visuel
+B2a-018 Flâmigator : aucun visuel
+B2a-019 Charbambin : aucun visuel
+B2a-020 Carmadura : aucun visuel
+B2a-021 Yuyu : aucun visuel
+B2a-022 Coiffeton : aucun visuel
+B2a-023 Canarbello : aucun visuel
+B2a-024 Palmaval : aucun visuel
+B2a-025 Taupikeau : aucun visuel
+B2a-026 Triopikeau : aucun visuel
+B2a-027 Dofin : aucun visuel
+B2a-028 Superdofin : aucun visuel
+B2a-029 Piétacé : aucun visuel
+B2a-030 Balbalèze : aucun visuel
+B2a-031 Délestin : aucun visuel
+B2a-032 Oyacata : aucun visuel
+B2a-033 Nigirigon : aucun visuel
+B2a-034 Frigodo : aucun visuel
+B2a-035 Cryodo : aucun visuel
+B2a-036 Glaivodo : aucun visuel
+B2a-037 Baojian : aucun visuel
+B2a-038 Pohm : aucun visuel
+B2a-039 Pohmotte : aucun visuel
+B2a-040 Pohmarmotte : aucun visuel
+B2a-041 Têtampoule : aucun visuel
+B2a-042 Ampibidou : aucun visuel
+B2a-043 Zapétrel : aucun visuel
+B2a-044 Fulgulairo : aucun visuel
+B2a-045 Miraidon : aucun visuel
+B2a-046 Pâtachiot : aucun visuel
+B2a-047 Briochien : aucun visuel
+B2a-048 Malvalame : aucun visuel
+B2a-049 Bérasca : aucun visuel
+B2a-050 Flotillon : aucun visuel
+B2a-051 Cléopsytra : aucun visuel
+B2a-052 Toutombe : aucun visuel
+B2a-053 Tomberro : aucun visuel
+B2a-054 Mordudor : aucun visuel
+B2a-055 Férosinge : aucun visuel
+B2a-056 Colossinge : aucun visuel
+B2a-057 Courrousinge : aucun visuel
+B2a-058 Tauros de Paldea : aucun visuel
+B2a-059 Terracool : aucun visuel
+B2a-060 Terracruel : aucun visuel
+B2a-061 Craparoi : aucun visuel
+B2a-062 Dinglu : aucun visuel
+B2a-063 Koraidon : aucun visuel
+B2a-064 Axoloto de Paldea : aucun visuel
+B2a-065 Terraiste de Paldea : aucun visuel
+B2a-066 Gambex : aucun visuel
+B2a-067 Grondogue : aucun visuel
+B2a-068 Dogrino : aucun visuel
+B2a-069 Gribouraigne : aucun visuel
+B2a-070 Tag-Tag : aucun visuel
+B2a-071 Lestombaile : aucun visuel
+B2a-072 Forgerette : aucun visuel
+B2a-073 Forgella : aucun visuel
+B2a-074 Forgelina : aucun visuel
+B2a-075 Vrombi : aucun visuel
+B2a-076 Vrombotor : aucun visuel
+B2a-077 Ferdeter : aucun visuel
+B2a-078 Gromago : aucun visuel
+B2a-079 Gourmelet : aucun visuel
+B2a-080 Fragroin : aucun visuel
+B2a-081 Compagnol : aucun visuel
+B2a-082 Famignol : aucun visuel
+B2a-083 Tapatoès : aucun visuel
+B2a-084 Motorizard : aucun visuel
+B2a-085 Flamenroule : aucun visuel
+B2a-086 Générateur Électrique : aucun visuel
+B2a-087 Gros Ballon : aucun visuel
+B2a-088 Sbire de la Team Star : aucun visuel
+B2a-089 Mashynn : aucun visuel
+B2a-090 Menzi : aucun visuel
+B2a-091 Pepper : aucun visuel
+B2a-092 Pania : aucun visuel
+B2a-093 Mesaledo : aucun visuel
+B2a-094 Chochodile : aucun visuel
+B2a-095 Toutombe : aucun visuel
+B2a-096 Mordudor : aucun visuel
+B2a-097 Axoloto de Paldea : aucun visuel
+B2a-098 Ferdeter : aucun visuel
+B2a-099 Famignol : aucun visuel
+B2a-100 Miascarade : aucun visuel
+B2a-101 Carmadura : aucun visuel
+B2a-102 Baojian : aucun visuel
+B2a-103 Ampibidou : aucun visuel
+B2a-104 Gromago : aucun visuel
+B2a-105 Sbire de la Team Star : aucun visuel
+B2a-106 Mashynn : aucun visuel
+B2a-107 Menzi : aucun visuel
+B2a-108 Pepper : aucun visuel
+B2a-109 Pania : aucun visuel
+B2a-110 Miascarade : aucun visuel
+B2a-111 Carmadura : aucun visuel
+B2a-112 Baojian : aucun visuel
+B2a-113 Ampibidou : aucun visuel
+B2a-114 Gromago : aucun visuel
+B2a-115 Pepper : aucun visuel
+B2a-116 Poussacha : aucun visuel
+B2a-117 Matourgeon : aucun visuel
+B2a-118 Miascarade : aucun visuel
+B2a-119 Pohm : aucun visuel
+B2a-120 Pohmotte : aucun visuel
+B2a-121 Pohmarmotte : aucun visuel
+B2a-122 Mordudor : aucun visuel
+B2a-123 Forgerette : aucun visuel
+B2a-124 Forgella : aucun visuel
+B2a-125 Gromago : aucun visuel
+B2a-126 Entei : aucun visuel
+B2a-127 Suicune : aucun visuel
+B2a-128 Raikou : aucun visuel
+B2a-129 Forgelina : aucun visuel
+B2a-130 Glaivodo : aucun visuel
+B2a-131 Générateur Électrique : aucun visuel
+P-A-074 Zeraora : aucun visuel
+P-A-075 Kartana : aucun visuel
+P-A-076 Blacephalon : aucun visuel
+P-A-077 Xurkitree : aucun visuel
+P-A-078 Dawn Wings Necrozma : aucun visuel
+P-A-079 Dusk Mane Necrozma : aucun visuel
+P-A-080 Stakataka : aucun visuel
+P-A-081 Ultra Necrozma ex : aucun visuel
+P-A-082 Poipole : aucun visuel
+P-A-083 Stufful : aucun visuel
+P-A-084 Tapu Koko ex : aucun visuel
+P-A-085 Vanillite : aucun visuel
+P-A-086 Jolteon : aucun visuel
+P-A-087 Alcremie : aucun visuel
+P-A-088 Dragonair : aucun visuel
+P-A-089 Audino : aucun visuel
+P-A-090 Togedemaru : aucun visuel
+P-A-091 Greedent : aucun visuel
+P-A-092 Eevee : aucun visuel
+P-A-093 Cleffa : aucun visuel
+P-A-094 Horsea : aucun visuel
+P-A-095 Chinchou : aucun visuel
+P-A-096 Houndoom : aucun visuel
+P-A-097 Kangaskhan : aucun visuel
+P-A-098 Blissey ex : aucun visuel
+P-A-099 Marill : aucun visuel
+P-A-100 Weavile : aucun visuel
+cel25cc-CC001 Tortank : aucun visuel
+cel25cc-CC002 Dracaufeu : aucun visuel
+cel25cc-CC003 Florizarre : aucun visuel
+cel25cc-CC004 Faux Professeur Chen : aucun visuel
+cel25cc-CC005 Léviator obscur : aucun visuel
+cel25cc-CC006 Et voila les Team Rocket ! : aucun visuel
+cel25cc-CC007 Électhor de Rocket : aucun visuel
+cel25cc-CC008 Pikachu de ________ : aucun visuel
+cel25cc-CC009 Mélo : aucun visuel
+cel25cc-CC010 Magicarpe Brillant : aucun visuel
+cel25cc-CC011 Groudon de Team Magma : aucun visuel
+cel25cc-CC012 Admin Rocket : aucun visuel
+cel25cc-CC013 Mew ex : aucun visuel
+cel25cc-CC014 Gardevoir ex δ : aucun visuel
+cel25cc-CC015 Noctali ☆ : aucun visuel
+cel25cc-CC016 Kaorine : aucun visuel
+cel25cc-CC017 Luxray GL NIV.X : aucun visuel
+cel25cc-CC018 Carchacrok C NIV.X : aucun visuel
+cel25cc-CC019 Donphan : aucun visuel
+cel25cc-CC020 Reshiram : aucun visuel
+cel25cc-CC021 Zekrom : aucun visuel
+cel25cc-CC022 Mewtwo-EX : aucun visuel
+cel25cc-CC023 Xerneas-EX : aucun visuel
+cel25cc-CC024 M-Rayquaza-EX : aucun visuel
+cel25cc-CC025 Tokopiyon-GX : aucun visuel
+ex5.5-1 Treecko : aucun visuel
+ex5.5-2 Wurmple : aucun visuel
+ex5.5-3 Torchic : aucun visuel
+ex5.5-4 Mudkip : aucun visuel
+ex5.5-5 Pikachu : aucun visuel
+exu-%3F Zarbi : aucun visuel
+hgssp-HGSS18 Raz-de-marée tropical : 404 https://images.pokemontcg.io/hsp/HGSS18.png
+mep-093 Pikachu : aucun visuel
+mep-Museum Pikachu at the Museum : aucun visuel
+mfb-1 Bulbasaur : aucun visuel
+mfb-10 Charmeleon : aucun visuel
+mfb-11 Vulpix : aucun visuel
+mfb-12 Ninetales : aucun visuel
+mfb-13 Growlithe : aucun visuel
+mfb-14 Arcanine : aucun visuel
+mfb-15 Magmar : aucun visuel
+mfb-16 Fire Energy : aucun visuel
+mfb-17 Pikachu : aucun visuel
+mfb-18 Raichu : aucun visuel
+mfb-19 Magnemite : aucun visuel
+mfb-2 Ivysaur : aucun visuel
+mfb-20 Magneton : aucun visuel
+mfb-21 Voltorb : aucun visuel
+mfb-22 Electrode : aucun visuel
+mfb-23 Electabuzz : aucun visuel
+mfb-24 Lightning Energy : aucun visuel
+mfb-25 Squirtle : aucun visuel
+mfb-26 Wartortle : aucun visuel
+mfb-27 Poliwag : aucun visuel
+mfb-28 Poliwhirl : aucun visuel
+mfb-29 Magikarp : aucun visuel
+mfb-3 Oddish : aucun visuel
+mfb-30 Gyarados : aucun visuel
+mfb-31 Lapras : aucun visuel
+mfb-32 Water Energy : aucun visuel
+mfb-33 Potion : aucun visuel
+mfb-34 Switch : aucun visuel
+mfb-4 Gloom : aucun visuel
+mfb-5 Exeggcute : aucun visuel
+mfb-6 Exeggutor : aucun visuel
+mfb-7 Scyther : aucun visuel
+mfb-8 Grass Energy : aucun visuel
+mfb-9 Charmander : aucun visuel
+miscp-001 Ancient Mew : aucun visuel
+svp-190 Pikachu : aucun visuel
+svp-191 Poussacha : aucun visuel
+svp-192 Chochodile : aucun visuel
+svp-213 Feraligatr : aucun visuel
+svp-214 Pikachu : aucun visuel
+svp-215 Toxtricity ex : aucun visuel
+svp-225 Pikachu : aucun visuel
+svp-500 Terapagos & Friends : aucun visuel
+swshp-SWSH299 Jirachi V : aucun visuel
+swshp-SWSH300 Zarbi V : aucun visuel
+swshp-SWSH301 Lugia V : aucun visuel
+tk-bw-e-1 Ponchiot : aucun visuel
+tk-bw-e-10 Énergie Combat : aucun visuel
+tk-bw-e-11 Charpenti : aucun visuel
+tk-bw-e-12 Nanméouïe : aucun visuel
+tk-bw-e-13 Rototaupe : aucun visuel
+tk-bw-e-14 Ouvrifier : aucun visuel
+tk-bw-e-15 Potion : aucun visuel
+tk-bw-e-16 PlusPower : aucun visuel
+tk-bw-e-17 Minotaupe : aucun visuel
+tk-bw-e-18 Nanméouïe : aucun visuel
+tk-bw-e-19 Ponchien : aucun visuel
+tk-bw-e-2 Énergie Combat : aucun visuel
+tk-bw-e-20 Énergie Combat : aucun visuel
+tk-bw-e-21 Recherche d’Énergie : aucun visuel
+tk-bw-e-22 Énergie Combat : aucun visuel
+tk-bw-e-23 Potion : aucun visuel
+tk-bw-e-24 Communication Pokémon : aucun visuel
+tk-bw-e-25 Rototaupe : aucun visuel
+tk-bw-e-26 Énergie Combat : aucun visuel
+tk-bw-e-27 Ponchiot : aucun visuel
+tk-bw-e-28 Énergie Combat : aucun visuel
+tk-bw-e-29 Charpenti : aucun visuel
+tk-bw-e-3 Énergie Combat : aucun visuel
+tk-bw-e-30 Minotaupe : aucun visuel
+tk-bw-e-4 Échange d’Énergie : aucun visuel
+tk-bw-e-5 Énergie Combat : aucun visuel
+tk-bw-e-6 Énergie Combat : aucun visuel
+tk-bw-e-7 Énergie Combat : aucun visuel
+tk-bw-e-8 Énergie Combat : aucun visuel
+tk-bw-e-9 Énergie Combat : aucun visuel
+tk-bw-z-1 Chacripan : aucun visuel
+tk-bw-z-10 Énergie Obscurité : aucun visuel
+tk-bw-z-11 PlusPower : aucun visuel
+tk-bw-z-12 Ratentif : aucun visuel
+tk-bw-z-13 Zorua : aucun visuel
+tk-bw-z-14 Poichigeon : aucun visuel
+tk-bw-z-15 Colombeau : aucun visuel
+tk-bw-z-16 Récupération d’Énergie : aucun visuel
+tk-bw-z-17 Zoroark : aucun visuel
+tk-bw-z-18 Communication Pokémon : aucun visuel
+tk-bw-z-19 Chinchidou : aucun visuel
+tk-bw-z-2 Miradar : aucun visuel
+tk-bw-z-20 Énergie Obscurité : aucun visuel
+tk-bw-z-21 Poichigeon : aucun visuel
+tk-bw-z-22 Énergie Obscurité : aucun visuel
+tk-bw-z-23 Zorua : aucun visuel
+tk-bw-z-24 Énergie Obscurité : aucun visuel
+tk-bw-z-25 Chacripan : aucun visuel
+tk-bw-z-26 Énergie Obscurité : aucun visuel
+tk-bw-z-27 Recherche d’Énergie : aucun visuel
+tk-bw-z-28 Énergie Obscurité : aucun visuel
+tk-bw-z-29 Ratentif : aucun visuel
+tk-bw-z-3 Énergie Obscurité : aucun visuel
+tk-bw-z-30 Zoroark : aucun visuel
+tk-bw-z-4 Chinchidou : aucun visuel
+tk-bw-z-5 Énergie Obscurité : aucun visuel
+tk-bw-z-6 Énergie Obscurité : aucun visuel
+tk-bw-z-7 Énergie Obscurité : aucun visuel
+tk-bw-z-8 Énergie Obscurité : aucun visuel
+tk-bw-z-9 Énergie Obscurité : aucun visuel
+tk-dp-l-1 Racaillou : aucun visuel
+tk-dp-l-10 Balle rapide : aucun visuel
+tk-dp-l-11 Énergie Combat : aucun visuel
+tk-dp-l-2 Gravalanch : aucun visuel
+tk-dp-l-3 Lucario : aucun visuel
+tk-dp-l-4 Machopeur : aucun visuel
+tk-dp-l-5 Machoc : aucun visuel
+tk-dp-l-6 Riolu : aucun visuel
+tk-dp-l-7 Etourmi : aucun visuel
+tk-dp-l-8 Recherche d'énergie : aucun visuel
+tk-dp-l-9 Potion : aucun visuel
+tk-dp-m-1 Mustébouée : aucun visuel
+tk-dp-m-10 Recherche d'énergie : aucun visuel
+tk-dp-m-11 Potion : aucun visuel
+tk-dp-m-12 Énergie Eau : aucun visuel
+tk-dp-m-2 Mustéflott : aucun visuel
+tk-dp-m-3 Poissirène : aucun visuel
+tk-dp-m-4 Manaphy : aucun visuel
+tk-dp-m-5 Tiplouf : aucun visuel
+tk-dp-m-6 Prinplouf : aucun visuel
+tk-dp-m-7 Poissoroy : aucun visuel
+tk-dp-m-8 Kaiminus : aucun visuel
+tk-dp-m-9 Sombre Ball : aucun visuel
+tk-hs-g-1 Kaiminus : aucun visuel
+tk-hs-g-10 Énergie Eau : aucun visuel
+tk-hs-g-11 Énergie Eau : aucun visuel
+tk-hs-g-12 Magicarpe : aucun visuel
+tk-hs-g-13 Crocrodil : aucun visuel
+tk-hs-g-14 Kaiminus : aucun visuel
+tk-hs-g-15 Marill : aucun visuel
+tk-hs-g-16 Énergie Eau : aucun visuel
+tk-hs-g-17 Crocrodil : aucun visuel
+tk-hs-g-18 Léo : aucun visuel
+tk-hs-g-19 Magicarpe : aucun visuel
+tk-hs-g-2 Énergie Eau : aucun visuel
+tk-hs-g-20 Léviator : aucun visuel
+tk-hs-g-21 Échange d’Énergie : aucun visuel
+tk-hs-g-22 Communication Pokémon : aucun visuel
+tk-hs-g-23 Poké Ball : aucun visuel
+tk-hs-g-24 Marill : aucun visuel
+tk-hs-g-25 Méthode d'entraînement du Prof. Orme : aucun visuel
+tk-hs-g-26 Énergie Eau : aucun visuel
+tk-hs-g-27 Communication Pokémon : aucun visuel
+tk-hs-g-28 Échange : aucun visuel
+tk-hs-g-29 Énergie Eau : aucun visuel
+tk-hs-g-3 Énergie Eau : aucun visuel
+tk-hs-g-30 Léviator : aucun visuel
+tk-hs-g-4 Énergie Eau : aucun visuel
+tk-hs-g-5 Léo : aucun visuel
+tk-hs-g-6 Énergie Eau : aucun visuel
+tk-hs-g-7 Énergie Eau : aucun visuel
+tk-hs-g-8 Énergie Eau : aucun visuel
+tk-hs-g-9 Énergie Eau : aucun visuel
+tk-hs-r-1 Lait Meumeu : aucun visuel
+tk-hs-r-10 Énergie Électrique : aucun visuel
+tk-hs-r-11 Énergie Électrique : aucun visuel
+tk-hs-r-12 Miaouss : aucun visuel
+tk-hs-r-13 Wattouat : aucun visuel
+tk-hs-r-14 Énergie Électrique : aucun visuel
+tk-hs-r-15 Énergie Électrique : aucun visuel
+tk-hs-r-16 Pikachu : aucun visuel
+tk-hs-r-17 Lainergie : aucun visuel
+tk-hs-r-18 Énergie Électrique : aucun visuel
+tk-hs-r-19 Raichu : aucun visuel
+tk-hs-r-2 Pikachu : aucun visuel
+tk-hs-r-20 Wattouat : aucun visuel
+tk-hs-r-21 Copieuse : aucun visuel
+tk-hs-r-22 Collectionneur de Pokémon : aucun visuel
+tk-hs-r-23 Énergie Électrique : aucun visuel
+tk-hs-r-24 Échange : aucun visuel
+tk-hs-r-25 Poké Ball : aucun visuel
+tk-hs-r-26 Lait Meumeu : aucun visuel
+tk-hs-r-27 Collectionneur de Pokémon : aucun visuel
+tk-hs-r-28 Énergie Électrique : aucun visuel
+tk-hs-r-29 Échange d’Énergie : aucun visuel
+tk-hs-r-3 Lainergie : aucun visuel
+tk-hs-r-30 Raichu : aucun visuel
+tk-hs-r-4 Miaouss : aucun visuel
+tk-hs-r-5 Énergie Électrique : aucun visuel
+tk-hs-r-6 Énergie Électrique : aucun visuel
+tk-hs-r-7 Énergie Électrique : aucun visuel
+tk-hs-r-8 Énergie Électrique : aucun visuel
+tk-hs-r-9 Énergie Électrique : aucun visuel
+tk-sm-l-1 Chenipan : aucun visuel
+tk-sm-l-11 Passerouge : aucun visuel
+tk-sm-l-12 Manglouton : aucun visuel
+tk-sm-l-13 Braisillon : aucun visuel
+tk-sm-l-14 Rocabot : aucun visuel
+tk-sm-l-15 Picassaut : aucun visuel
+tk-sm-l-16 Lougaroc : aucun visuel
+tk-sm-l-18 Makuhita : aucun visuel
+tk-sm-l-19 Tili : aucun visuel
+tk-sm-l-21 Super Ball : aucun visuel
+tk-sm-l-22 Bazoucan : aucun visuel
+tk-sm-l-23 Tili : aucun visuel
+tk-sm-l-25 Super Ball : aucun visuel
+tk-sm-l-27 Malasada Maxi : aucun visuel
+tk-sm-l-29 Rocabot : aucun visuel
+tk-sm-l-30 Lougaroc : aucun visuel
+tk-sm-l-4 Piclairon : aucun visuel
+tk-sm-l-5 Énergie Combat : aucun visuel
+tk-sm-r-1 Lightning Energy : aucun visuel
+tk-sm-r-10 Lightning Energy : aucun visuel
+tk-sm-r-11 Nosferapti : aucun visuel
+tk-sm-r-12 Lightning Energy : aucun visuel
+tk-sm-r-13 Piafabec : aucun visuel
+tk-sm-r-14 Pikachu : aucun visuel
+tk-sm-r-15 Potion : aucun visuel
+tk-sm-r-16 Larvibule : aucun visuel
+tk-sm-r-17 Raichu d’Alola : aucun visuel
+tk-sm-r-18 Chelours : aucun visuel
+tk-sm-r-19 Tili : aucun visuel
+tk-sm-r-2 Énergie Électrique : aucun visuel
+tk-sm-r-20 Énergie Psy : aucun visuel
+tk-sm-r-21 Super Ball : aucun visuel
+tk-sm-r-22 Soporifik : aucun visuel
+tk-sm-r-23 Tili : aucun visuel
+tk-sm-r-24 Psychic Energy : aucun visuel
+tk-sm-r-25 Super Ball : aucun visuel
+tk-sm-r-26 Togedemaru : aucun visuel
+tk-sm-r-27 Psychic Energy : aucun visuel
+tk-sm-r-28 Psychic Energy : aucun visuel
+tk-sm-r-29 Pikachu : aucun visuel
+tk-sm-r-3 Lightning Energy : aucun visuel
+tk-sm-r-30 Raichu d’Alola : aucun visuel
+tk-sm-r-4 Nounourson : aucun visuel
+tk-sm-r-5 Lightning Energy : aucun visuel
+tk-sm-r-6 Nosferalto : aucun visuel
+tk-sm-r-7 Lightning Energy : aucun visuel
+tk-sm-r-8 Lightning Energy : aucun visuel
+tk-sm-r-9 Lightning Energy : aucun visuel
+tk-xy-b-1 Passerouge : aucun visuel
+tk-xy-b-10 Énergie Métal : aucun visuel
+tk-xy-b-11 Monorpale : aucun visuel
+tk-xy-b-12 Keunotor : aucun visuel
+tk-xy-b-13 Scalpion : aucun visuel
+tk-xy-b-14 Dimoclès : aucun visuel
+tk-xy-b-15 Parecool : aucun visuel
+tk-xy-b-16 Scalproie : aucun visuel
+tk-xy-b-17 Ratentif : aucun visuel
+tk-xy-b-18 Énergie Métal : aucun visuel
+tk-xy-b-19 Tierno : aucun visuel
+tk-xy-b-2 Énergie Métal : aucun visuel
+tk-xy-b-20 Trovato : aucun visuel
+tk-xy-b-21 Scalpion : aucun visuel
+tk-xy-b-22 Énergie Métal : aucun visuel
+tk-xy-b-23 Dimoclès : aucun visuel
+tk-xy-b-24 Énergie Métal : aucun visuel
+tk-xy-b-25 Potion : aucun visuel
+tk-xy-b-26 Parecool : aucun visuel
+tk-xy-b-27 Monorpale : aucun visuel
+tk-xy-b-28 Vigoroth : aucun visuel
+tk-xy-b-29 Potion : aucun visuel
+tk-xy-b-3 Énergie Métal : aucun visuel
+tk-xy-b-30 Scalproie : aucun visuel
+tk-xy-b-4 Vigoroth : aucun visuel
+tk-xy-b-5 Énergie Métal : aucun visuel
+tk-xy-b-6 Énergie Métal : aucun visuel
+tk-xy-b-7 Énergie Métal : aucun visuel
+tk-xy-b-8 Énergie Métal : aucun visuel
+tk-xy-b-9 Énergie Métal : aucun visuel
+tk-xy-latia-1 Énergie Plante : aucun visuel
+tk-xy-latia-10 Énergie Psy : aucun visuel
+tk-xy-latia-11 Nénupiot : aucun visuel
+tk-xy-latia-12 Bouldeneu : aucun visuel
+tk-xy-latia-13 Saquedeneu : aucun visuel
+tk-xy-latia-14 Latias : aucun visuel
+tk-xy-latia-15 Potion : aucun visuel
+tk-xy-latia-16 Arakdo : aucun visuel
+tk-xy-latia-17 Énergie Psy : aucun visuel
+tk-xy-latia-18 Massko : aucun visuel
+tk-xy-latia-19 Énergie Plante : aucun visuel
+tk-xy-latia-2 Énergie Plante : aucun visuel
+tk-xy-latia-20 Vélo Cross : aucun visuel
+tk-xy-latia-21 Lombre : aucun visuel
+tk-xy-latia-22 Énergie Psy : aucun visuel
+tk-xy-latia-23 Nénupiot : aucun visuel
+tk-xy-latia-24 Arcko : aucun visuel
+tk-xy-latia-25 Bouldeneu : aucun visuel
+tk-xy-latia-26 Saquedeneu : aucun visuel
+tk-xy-latia-27 Massko : aucun visuel
+tk-xy-latia-28 Énergie Psy : aucun visuel
+tk-xy-latia-29 Vélo Cross : aucun visuel
+tk-xy-latia-3 Énergie Plante : aucun visuel
+tk-xy-latia-30 Latias : aucun visuel
+tk-xy-latia-4 Passerouge : aucun visuel
+tk-xy-latia-5 Énergie Plante : aucun visuel
+tk-xy-latia-6 Lombre : aucun visuel
+tk-xy-latia-7 Arcko : aucun visuel
+tk-xy-latia-8 Énergie Psy : aucun visuel
+tk-xy-latia-9 Énergie Psy : aucun visuel
+tk-xy-latio-1 Skitty : aucun visuel
+tk-xy-latio-10 Énergie Combat : aucun visuel
+tk-xy-latio-11 Machoc : aucun visuel
+tk-xy-latio-12 Solaroc : aucun visuel
+tk-xy-latio-13 Latios : aucun visuel
+tk-xy-latio-14 Machopeur : aucun visuel
+tk-xy-latio-15 Rhinocorne : aucun visuel
+tk-xy-latio-16 Énergie Psy : aucun visuel
+tk-xy-latio-17 Énergie Combat : aucun visuel
+tk-xy-latio-18 Énergie Psy : aucun visuel
+tk-xy-latio-19 Delcatty : aucun visuel
+tk-xy-latio-2 Énergie Combat : aucun visuel
+tk-xy-latio-20 Vélo Cross : aucun visuel
+tk-xy-latio-21 Potion : aucun visuel
+tk-xy-latio-22 Machopeur : aucun visuel
+tk-xy-latio-23 Rhinocorne : aucun visuel
+tk-xy-latio-24 Delcatty : aucun visuel
+tk-xy-latio-25 Rhinoféros : aucun visuel
+tk-xy-latio-26 Solaroc : aucun visuel
+tk-xy-latio-27 Skitty : aucun visuel
+tk-xy-latio-28 Machoc : aucun visuel
+tk-xy-latio-29 Énergie Psy : aucun visuel
+tk-xy-latio-3 Énergie Combat : aucun visuel
+tk-xy-latio-30 Latios : aucun visuel
+tk-xy-latio-4 Rhinoféros : aucun visuel
+tk-xy-latio-5 Énergie Combat : aucun visuel
+tk-xy-latio-6 Énergie Combat : aucun visuel
+tk-xy-latio-7 Énergie Combat : aucun visuel
+tk-xy-latio-8 Énergie Combat : aucun visuel
+tk-xy-latio-9 Énergie Combat : aucun visuel
+tk-xy-n-1 Spoink : aucun visuel
+tk-xy-n-10 Énergie Psy : aucun visuel
+tk-xy-n-11 Pitrouille : aucun visuel
+tk-xy-n-12 Sonistrelle : aucun visuel
+tk-xy-n-13 Bruyverne : aucun visuel
+tk-xy-n-14 Attrape-Pokémon : aucun visuel
+tk-xy-n-15 Potion : aucun visuel
+tk-xy-n-16 Abo : aucun visuel
+tk-xy-n-17 Énergie Psy : aucun visuel
+tk-xy-n-18 Pitrouille : aucun visuel
+tk-xy-n-19 Énergie Obscurité : aucun visuel
+tk-xy-n-2 Banshitrouye : aucun visuel
+tk-xy-n-20 Couafarel : aucun visuel
+tk-xy-n-21 Poké Ball : aucun visuel
+tk-xy-n-22 Énergie Obscurité : aucun visuel
+tk-xy-n-23 Sonistrelle : aucun visuel
+tk-xy-n-24 Lettre du Professeur : aucun visuel
+tk-xy-n-25 Énergie Psy : aucun visuel
+tk-xy-n-26 Énergie Obscurité : aucun visuel
+tk-xy-n-27 Potion : aucun visuel
+tk-xy-n-28 Énergie Obscurité : aucun visuel
+tk-xy-n-29 Échange : aucun visuel
+tk-xy-n-3 Arbok : aucun visuel
+tk-xy-n-30 Bruyverne : aucun visuel
+tk-xy-n-4 Sapereau : aucun visuel
+tk-xy-n-5 Énergie Psy : aucun visuel
+tk-xy-n-6 Énergie Psy : aucun visuel
+tk-xy-n-7 Énergie Psy : aucun visuel
+tk-xy-n-8 Énergie Psy : aucun visuel
+tk-xy-n-9 Énergie Psy : aucun visuel
+tk-xy-p-1 Chaglam : aucun visuel
+tk-xy-p-10 Énergie Électrique : aucun visuel
+tk-xy-p-11 Dynavolt : aucun visuel
+tk-xy-p-12 Zébibron : aucun visuel
+tk-xy-p-13 Élecsprint : aucun visuel
+tk-xy-p-14 Pikachu Catcheur : aucun visuel
+tk-xy-p-15 Élektek : aucun visuel
+tk-xy-p-16 Passerouge : aucun visuel
+tk-xy-p-17 Énergie Électrique : aucun visuel
+tk-xy-p-18 Énergie Électrique : aucun visuel
+tk-xy-p-19 Chaffreux : aucun visuel
+tk-xy-p-2 Énergie Électrique : aucun visuel
+tk-xy-p-20 Tierno : aucun visuel
+tk-xy-p-21 Potion : aucun visuel
+tk-xy-p-22 Élecsprint : aucun visuel
+tk-xy-p-23 Élektek : aucun visuel
+tk-xy-p-24 Chaffreux : aucun visuel
+tk-xy-p-25 Élekable : aucun visuel
+tk-xy-p-26 Zébibron : aucun visuel
+tk-xy-p-27 Chaglam : aucun visuel
+tk-xy-p-28 Dynavolt : aucun visuel
+tk-xy-p-29 Énergie Électrique : aucun visuel
+tk-xy-p-3 Énergie Électrique : aucun visuel
+tk-xy-p-30 Pikachu Catcheur : aucun visuel
+tk-xy-p-4 Élekable : aucun visuel
+tk-xy-p-5 Énergie Électrique : aucun visuel
+tk-xy-p-6 Énergie Électrique : aucun visuel
+tk-xy-p-7 Nirondelle : aucun visuel
+tk-xy-p-8 Énergie Électrique : aucun visuel
+tk-xy-p-9 Énergie Électrique : aucun visuel
+tk-xy-su-1 Énergie Eau : aucun visuel
+tk-xy-su-10 Énergie Eau : aucun visuel
+tk-xy-su-11 Grenousse : aucun visuel
+tk-xy-su-12 Poissoroy : aucun visuel
+tk-xy-su-13 Poissirène : aucun visuel
+tk-xy-su-14 Suicune : aucun visuel
+tk-xy-su-15 Potion : aucun visuel
+tk-xy-su-16 Tiplouf : aucun visuel
+tk-xy-su-17 Énergie Eau : aucun visuel
+tk-xy-su-18 Lakmécygne : aucun visuel
+tk-xy-su-19 Énergie Eau : aucun visuel
+tk-xy-su-2 Énergie Eau : aucun visuel
+tk-xy-su-20 Tierno : aucun visuel
+tk-xy-su-21 Croâporal : aucun visuel
+tk-xy-su-22 Énergie Eau : aucun visuel
+tk-xy-su-23 Grenousse : aucun visuel
+tk-xy-su-24 Couaneton : aucun visuel
+tk-xy-su-25 Poissoroy : aucun visuel
+tk-xy-su-26 Poissirène : aucun visuel
+tk-xy-su-27 Lakmécygne : aucun visuel
+tk-xy-su-28 Énergie Eau : aucun visuel
+tk-xy-su-29 Tierno : aucun visuel
+tk-xy-su-3 Énergie Eau : aucun visuel
+tk-xy-su-30 Suicune : aucun visuel
+tk-xy-su-4 Évoli : aucun visuel
+tk-xy-su-5 Énergie Eau : aucun visuel
+tk-xy-su-6 Croâporal : aucun visuel
+tk-xy-su-7 Couaneton : aucun visuel
+tk-xy-su-8 Énergie Eau : aucun visuel
+tk-xy-su-9 Énergie Eau : aucun visuel
+tk-xy-sy-1 Passerouge : aucun visuel
+tk-xy-sy-10 Énergie Fée : aucun visuel
+tk-xy-sy-11 Snubbull : aucun visuel
+tk-xy-sy-12 Énergie Fée : aucun visuel
+tk-xy-sy-13 Évoli : aucun visuel
+tk-xy-sy-14 Granbull : aucun visuel
+tk-xy-sy-15 Nymphali : aucun visuel
+tk-xy-sy-16 Couafarel : aucun visuel
+tk-xy-sy-17 Énergie Fée : aucun visuel
+tk-xy-sy-18 Énergie Fée : aucun visuel
+tk-xy-sy-19 Passerouge : aucun visuel
+tk-xy-sy-2 Énergie Fée : aucun visuel
+tk-xy-sy-20 Potion : aucun visuel
+tk-xy-sy-21 Évoli : aucun visuel
+tk-xy-sy-22 Couafarel : aucun visuel
+tk-xy-sy-23 Attrape-Pokémon : aucun visuel
+tk-xy-sy-24 Potion : aucun visuel
+tk-xy-sy-25 Énergie Fée : aucun visuel
+tk-xy-sy-26 Poké Ball : aucun visuel
+tk-xy-sy-27 Snubbull : aucun visuel
+tk-xy-sy-28 Lettre du Professeur : aucun visuel
+tk-xy-sy-29 Granbull : aucun visuel
+tk-xy-sy-3 Énergie Fée : aucun visuel
+tk-xy-sy-30 Nymphali : aucun visuel
+tk-xy-sy-4 Échange : aucun visuel
+tk-xy-sy-5 Énergie Fée : aucun visuel
+tk-xy-sy-6 Énergie Fée : aucun visuel
+tk-xy-sy-7 Énergie Fée : aucun visuel
+tk-xy-sy-8 Énergie Fée : aucun visuel
+tk-xy-sy-9 Énergie Fée : aucun visuel
+tk-xy-w-1 Sucroquin : aucun visuel
+tk-xy-w-10 Énergie Fée : aucun visuel
+tk-xy-w-11 Roucool : aucun visuel
+tk-xy-w-12 Rondoudou : aucun visuel
+tk-xy-w-13 Mélofée : aucun visuel
+tk-xy-w-14 Grodoudou : aucun visuel
+tk-xy-w-15 Potion : aucun visuel
+tk-xy-w-16 Mélodelfe : aucun visuel
+tk-xy-w-17 Énergie Fée : aucun visuel
+tk-xy-w-18 Sucroquin : aucun visuel
+tk-xy-w-19 Mélofée : aucun visuel
+tk-xy-w-2 Roucoups : aucun visuel
+tk-xy-w-20 Potion : aucun visuel
+tk-xy-w-21 Énergie Fée : aucun visuel
+tk-xy-w-22 Énergie Fée : aucun visuel
+tk-xy-w-23 Roucoups : aucun visuel
+tk-xy-w-24 Trovato : aucun visuel
+tk-xy-w-25 Rondoudou : aucun visuel
+tk-xy-w-26 Tierno : aucun visuel
+tk-xy-w-27 Énergie Fée : aucun visuel
+tk-xy-w-28 Mélodelfe : aucun visuel
+tk-xy-w-29 Roucool : aucun visuel
+tk-xy-w-3 Énergie Fée : aucun visuel
+tk-xy-w-30 Grodoudou : aucun visuel
+tk-xy-w-4 Fouinette : aucun visuel
+tk-xy-w-5 Énergie Fée : aucun visuel
+tk-xy-w-6 Énergie Fée : aucun visuel
+tk-xy-w-7 Énergie Fée : aucun visuel
+tk-xy-w-8 Énergie Fée : aucun visuel
+tk-xy-w-9 Énergie Fée : aucun visuel
+xya-107a Professeur Platane : aucun visuel
+xya-24a M-Élecsprint-ex : aucun visuel
+xya-28a Voltali-ex : aucun visuel
+xya-54a Zygarde-ex : aucun visuel
+xya-55a M-Lucario-ex : aucun visuel
+xya-92a Courrier du Dresseur : aucun visuel
